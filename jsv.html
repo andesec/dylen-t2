@@ -3,7 +3,7 @@
 
 <head>
 	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 	<title>JSON Explorer — Dylen T2</title>
 	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 	<meta http-equiv="Pragma" content="no-cache" />
@@ -135,13 +135,13 @@
 				<div class="app-header-logo-badge">
 					<i class="ph ph-code text-lg text-white"></i>
 				</div>
-				<h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--text-primary)]">JS Explorer</h1>
+				<h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--text-primary)]">JSON Explorer</h1>
 			</div>
 
 			<!-- Right Edge: File Actions (New, Open, Save) -->
 			<div class="flex items-center gap-1.5 justify-end">
 				<input type="file" id="file-input" multiple accept=".js,.json,.ts,.txt" class="hidden" />
-				<button id="new-btn" class="btn btn-primary btn-sm" data-browser-only>
+				<button id="new-btn" class="btn btn-sm" data-browser-only>
 					<i class="ph ph-file-plus text-base"></i>
 					<span class="btn-text">New</span>
 				</button>
@@ -150,7 +150,7 @@
 					<span id="btn-text" class="btn-text">Open</span>
 				</button>
 
-				<div class="save-dropdown-wrapper shrink-0" id="save-dropdown-wrapper" style="z-index: 90;">
+				<div class="save-dropdown-wrapper shrink-0 z-[90]" id="save-dropdown-wrapper">
 					<button id="download-btn" class="save-main-btn btn btn-primary btn-sm">
 						<i class="ph ph-floppy-disk text-base"></i>
 						<span class="btn-text">Save</span>
@@ -218,6 +218,8 @@
 							class="w-full text-left px-4 py-2 hover:bg-[var(--bg-surface-hover)] text-xs jsv-menu-item-info">Escape JSON String</button>
 						<button onclick="transform('unescapeJSON')"
 							class="w-full text-left px-4 py-2 hover:bg-[var(--bg-surface-hover)] text-xs jsv-menu-item-info">Unescape JSON String</button>
+						<button onclick="transform('resolveNewlines')"
+							class="w-full text-left px-4 py-2 hover:bg-[var(--bg-surface-hover)] text-xs jsv-menu-item-info">Unescape Newlines</button>
 						<div class="save-dropdown-divider"></div>
 						<button onclick="copyJsonAsMarkdown()"
 							class="w-full text-left px-4 py-2 hover:bg-[var(--bg-surface-hover)] text-xs jsv-menu-item-accent">Copy as MD</button>
@@ -252,10 +254,6 @@
 					<i class="ph ph-brackets-curly text-base"></i>
 					<span class="btn-text">Format</span>
 				</button>
-				<button onclick="transform('resolveNewlines')" class="btn btn-sm jsv-btn-resolve" data-browser-only>
-					<i class="ph ph-magic-wand text-base"></i>
-					<span class="btn-text">Resolve</span>
-				</button>
 				<button onclick="toggleWrap()" id="wrap-toggle-btn" class="btn-icon" title="Toggle Word Wrap" aria-label="Toggle Word Wrap">
 					<i class="ph ph-arrows-in-line-horizontal text-base"></i>
 				</button>
@@ -265,7 +263,7 @@
 					<span class="btn-text">Copy</span>
 				</button>
 				<button id="send-to-md-btn" onclick="sendJsonToMarkdown()" data-browser-only
-					class="btn btn-sm btn-primary"
+					class="btn btn-sm"
 					title="Transform JSON to Markdown and open in MD Explorer">
 					<i class="ph ph-arrow-square-out text-base"></i>
 					<span class="btn-text">Export MD</span>
@@ -572,24 +570,24 @@
 		const toolsBtn = document.getElementById('tools-menu-btn');
 
 		function positionToolbarDropdown(menu, btn) {
-			if (window.innerWidth >= 768) return;
 			const r = btn.getBoundingClientRect();
 			const vw = window.innerWidth;
 			const width = menu.offsetWidth || 200;
 			let left = r.left;
-			if (left + width > vw) left = Math.max(8, vw - width - 8);
+			if (left + width > vw - 8) left = Math.max(8, vw - width - 8);
 			menu.style.position = 'fixed';
-			menu.style.top = `${r.bottom + 4}px`;
-			menu.style.left = `${left}px`;
+			menu.style.top = `${Math.round(r.bottom + 4)}px`;
+			menu.style.left = `${Math.round(left)}px`;
+			menu.style.zIndex = '1000';
 		}
 
 		instanceBtn.addEventListener('click', (e) => {
 			e.stopPropagation();
 			const isHidden = instanceDropdown.classList.contains('hidden');
-			toolsDropdown.classList.add('hidden'); // Close the other dropdown
+			toolsDropdown.classList.add('hidden');
 			if (isHidden) {
-				positionToolbarDropdown(instanceDropdown, instanceBtn);
 				instanceDropdown.classList.remove('hidden');
+				positionToolbarDropdown(instanceDropdown, instanceBtn);
 			} else {
 				instanceDropdown.classList.add('hidden');
 			}
@@ -598,10 +596,10 @@
 		toolsBtn.addEventListener('click', (e) => {
 			e.stopPropagation();
 			const isHidden = toolsDropdown.classList.contains('hidden');
-			instanceDropdown.classList.add('hidden'); // Close the other dropdown
+			instanceDropdown.classList.add('hidden');
 			if (isHidden) {
-				positionToolbarDropdown(toolsDropdown, toolsBtn);
 				toolsDropdown.classList.remove('hidden');
+				positionToolbarDropdown(toolsDropdown, toolsBtn);
 			} else {
 				toolsDropdown.classList.add('hidden');
 			}

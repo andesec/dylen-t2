@@ -4744,104 +4744,362 @@
 }
 
 /* ══════════════════════════════════════════════════════════════
-   THEME 1: FOCUS (Default Theme replacing old black/purple)
+   THEME 1: CLASSIC (Dylen Orbit Palette)
    ══════════════════════════════════════════════════════════════ */
+
+:root[data-theme="classic"][data-mode="dark"],
+:root[data-color-theme="classic"][data-theme="dark"],
+:root[data-color-theme="classic"][data-mode="dark"] {
+  color-scheme: dark;
+  --bg-primary: 33, 33, 33;
+  --bg-secondary: 23, 23, 23;
+  --bg-tertiary: 48, 48, 48;
+  --input-disabled-bg: 23, 23, 23;
+  --input-disabled-text: 96, 96, 96;
+  --bg-surface-elevated: 47, 47, 47;
+  --glass-bg: 23, 23, 23;
+  --glass-bg-surface: 23, 23, 23;
+  --bg-progress-track: rgb(48, 48, 48);
+  --bg-progress-fill: rgb(96, 165, 250);
+  --bg-header-contrast: rgb(236, 236, 236);
+
+  --text-main: 236, 236, 236;
+  --text-muted: 154, 154, 154;
+  --text-contrast: 13, 13, 13;
+  --text-accent: 96, 165, 250;
+
+  --border-default-rgb: 60, 60, 60;
+  --border-focus-rgb: 96, 165, 250;
+  --border-glass-rgb: 60, 60, 60;
+
+  --bg-root: rgb(33, 33, 33);
+  --bg-content: rgb(33, 33, 33);
+  --bg-tabs-bar: rgb(32, 32, 32);
+  --bg-header-row: rgb(23, 23, 23);
+  --bg-toolbar: rgb(30, 30, 30);
+  --bg-sidebar: rgb(23, 23, 23);
+  --bg-surface: rgb(47, 47, 47);
+  --bg-surface-raised: rgb(48, 48, 48);
+  --bg-surface-hover: rgb(42, 42, 42);
+  --bg-table-stripe: rgb(28, 28, 28);
+
+  --border-default: rgb(60, 60, 60);
+  --border-subtle: rgb(51, 51, 51);
+  --border-strong: rgb(95, 95, 95);
+  --border-focus: rgb(96, 165, 250);
+  --border-glass: rgb(60, 60, 60);
+
+  --text-primary: rgb(236, 236, 236);
+  --text-secondary: rgb(154, 154, 154);
+  --text-tertiary: rgb(125, 125, 125);
+  --text-disabled: rgb(96, 96, 96);
+
+  --accent: rgb(96, 165, 250);
+  --accent-hover: rgb(121, 179, 251);
+  --accent-muted: rgb(46, 59, 76);
+  --accent-text: rgb(96, 165, 250);
+
+  --btn-primary-bg: rgb(236, 236, 236);
+  --btn-primary-border: rgb(236, 236, 236);
+  --btn-primary-text: rgb(13, 13, 13);
+  --btn-primary-hover-bg: rgb(208, 208, 208);
+  --btn-primary-hover-border: rgb(208, 208, 208);
+  --btn-primary-hover-text: rgb(13, 13, 13);
+
+  --btn-secondary-bg: rgb(48, 48, 48);
+  --btn-secondary-border: rgb(60, 60, 60);
+  --btn-secondary-text: rgb(236, 236, 236);
+  --btn-secondary-hover-bg: rgb(42, 42, 42);
+
+  --btn-tertiary-bg: rgb(23, 23, 23);
+  --btn-tertiary-border: rgb(60, 60, 60);
+  --btn-tertiary-text: rgb(236, 236, 236);
+  --btn-tertiary-hover-bg: rgb(42, 42, 42);
+
+  --btn-ghost-bg: rgb(33, 33, 33);
+  --btn-ghost-border: rgb(60, 60, 60);
+  --btn-ghost-text: rgb(154, 154, 154);
+  --btn-ghost-hover-bg: rgb(42, 42, 42);
+
+  --btn-disabled-bg: rgb(23, 23, 23);
+  --btn-disabled-text: rgb(96, 96, 96);
+  --btn-disabled-border: rgb(60, 60, 60);
+
+  --code-bg: rgb(19, 19, 19);
+  --code-inline-bg: rgb(48, 48, 48);
+  --code-inline-text: rgb(96, 165, 250);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-color-theme="classic"]:not([data-mode="dark"]) {
+    color-scheme: light;
+    --bg-primary: 255, 255, 255;
+    --bg-secondary: 249, 249, 249;
+    --bg-tertiary: 242, 242, 242;
+    --input-disabled-bg: 249, 249, 249;
+    --input-disabled-text: 194, 194, 194;
+    --bg-surface-elevated: 255, 255, 255;
+    --glass-bg: 249, 249, 249;
+    --glass-bg-surface: 249, 249, 249;
+    --bg-progress-track: rgb(242, 242, 242);
+    --bg-progress-fill: rgb(37, 99, 235);
+    --bg-header-contrast: rgb(13, 13, 13);
+
+    --text-main: 13, 13, 13;
+    --text-muted: 138, 138, 138;
+    --text-contrast: 255, 255, 255;
+    --text-accent: 37, 99, 235;
+
+    --border-default-rgb: 227, 227, 227;
+    --border-focus-rgb: 37, 99, 235;
+    --border-glass-rgb: 227, 227, 227;
+
+    --bg-root: rgb(255, 255, 255);
+    --bg-content: rgb(255, 255, 255);
+    --bg-tabs-bar: rgb(247, 247, 247);
+    --bg-header-row: rgb(250, 250, 250);
+    --bg-toolbar: rgb(250, 250, 250);
+    --bg-sidebar: rgb(249, 249, 249);
+    --bg-surface: rgb(255, 255, 255);
+    --bg-surface-raised: rgb(250, 250, 250);
+    --bg-surface-hover: rgb(236, 236, 236);
+    --bg-table-stripe: rgb(252, 252, 252);
+
+    --border-default: rgb(227, 227, 227);
+    --border-subtle: rgb(239, 239, 239);
+    --border-strong: rgb(180, 180, 180);
+    --border-focus: rgb(37, 99, 235);
+    --border-glass: rgb(227, 227, 227);
+
+    --text-primary: rgb(13, 13, 13);
+    --text-secondary: rgb(138, 138, 138);
+    --text-tertiary: rgb(166, 166, 166);
+    --text-disabled: rgb(194, 194, 194);
+
+    --accent: rgb(37, 99, 235);
+    --accent-hover: rgb(33, 85, 199);
+    --accent-muted: rgb(224, 233, 252);
+    --accent-text: rgb(37, 99, 235);
+
+    --btn-primary-bg: rgb(13, 13, 13);
+    --btn-primary-border: rgb(13, 13, 13);
+    --btn-primary-text: rgb(255, 255, 255);
+    --btn-primary-hover-bg: rgb(17, 17, 17);
+    --btn-primary-hover-border: rgb(17, 17, 17);
+    --btn-primary-hover-text: rgb(255, 255, 255);
+
+    --btn-secondary-bg: rgb(250, 250, 250);
+    --btn-secondary-border: rgb(227, 227, 227);
+    --btn-secondary-text: rgb(13, 13, 13);
+    --btn-secondary-hover-bg: rgb(236, 236, 236);
+
+    --btn-tertiary-bg: rgb(249, 249, 249);
+    --btn-tertiary-border: rgb(227, 227, 227);
+    --btn-tertiary-text: rgb(13, 13, 13);
+    --btn-tertiary-hover-bg: rgb(236, 236, 236);
+
+    --btn-ghost-bg: rgb(255, 255, 255);
+    --btn-ghost-border: rgb(227, 227, 227);
+    --btn-ghost-text: rgb(138, 138, 138);
+    --btn-ghost-hover-bg: rgb(236, 236, 236);
+
+    --btn-disabled-bg: rgb(249, 249, 249);
+    --btn-disabled-text: rgb(194, 194, 194);
+    --btn-disabled-border: rgb(227, 227, 227);
+
+    --code-bg: rgb(251, 251, 251);
+    --code-inline-bg: rgb(242, 242, 242);
+    --code-inline-text: rgb(37, 99, 235);
+  }
+}
+
+:root[data-theme="classic"][data-mode="light"],
+:root[data-color-theme="classic"][data-theme="light"],
+:root[data-color-theme="classic"][data-mode="light"] {
+  color-scheme: light;
+  --bg-primary: 255, 255, 255;
+  --bg-secondary: 249, 249, 249;
+  --bg-tertiary: 242, 242, 242;
+  --input-disabled-bg: 249, 249, 249;
+  --input-disabled-text: 194, 194, 194;
+  --bg-surface-elevated: 255, 255, 255;
+  --glass-bg: 249, 249, 249;
+  --glass-bg-surface: 249, 249, 249;
+  --bg-progress-track: rgb(242, 242, 242);
+  --bg-progress-fill: rgb(37, 99, 235);
+  --bg-header-contrast: rgb(13, 13, 13);
+
+  --text-main: 13, 13, 13;
+  --text-muted: 138, 138, 138;
+  --text-contrast: 255, 255, 255;
+  --text-accent: 37, 99, 235;
+
+  --border-default-rgb: 227, 227, 227;
+  --border-focus-rgb: 37, 99, 235;
+  --border-glass-rgb: 227, 227, 227;
+
+  --bg-root: rgb(255, 255, 255);
+  --bg-content: rgb(255, 255, 255);
+  --bg-tabs-bar: rgb(247, 247, 247);
+  --bg-header-row: rgb(250, 250, 250);
+  --bg-toolbar: rgb(250, 250, 250);
+  --bg-sidebar: rgb(249, 249, 249);
+  --bg-surface: rgb(255, 255, 255);
+  --bg-surface-raised: rgb(250, 250, 250);
+  --bg-surface-hover: rgb(236, 236, 236);
+  --bg-table-stripe: rgb(252, 252, 252);
+
+  --border-default: rgb(227, 227, 227);
+  --border-subtle: rgb(239, 239, 239);
+  --border-strong: rgb(180, 180, 180);
+  --border-focus: rgb(37, 99, 235);
+  --border-glass: rgb(227, 227, 227);
+
+  --text-primary: rgb(13, 13, 13);
+  --text-secondary: rgb(138, 138, 138);
+  --text-tertiary: rgb(166, 166, 166);
+  --text-disabled: rgb(194, 194, 194);
+
+  --accent: rgb(37, 99, 235);
+  --accent-hover: rgb(33, 85, 199);
+  --accent-muted: rgb(224, 233, 252);
+  --accent-text: rgb(37, 99, 235);
+
+  --btn-primary-bg: rgb(13, 13, 13);
+  --btn-primary-border: rgb(13, 13, 13);
+  --btn-primary-text: rgb(255, 255, 255);
+  --btn-primary-hover-bg: rgb(17, 17, 17);
+  --btn-primary-hover-border: rgb(17, 17, 17);
+  --btn-primary-hover-text: rgb(255, 255, 255);
+
+  --btn-secondary-bg: rgb(250, 250, 250);
+  --btn-secondary-border: rgb(227, 227, 227);
+  --btn-secondary-text: rgb(13, 13, 13);
+  --btn-secondary-hover-bg: rgb(236, 236, 236);
+
+  --btn-tertiary-bg: rgb(249, 249, 249);
+  --btn-tertiary-border: rgb(227, 227, 227);
+  --btn-tertiary-text: rgb(13, 13, 13);
+  --btn-tertiary-hover-bg: rgb(236, 236, 236);
+
+  --btn-ghost-bg: rgb(255, 255, 255);
+  --btn-ghost-border: rgb(227, 227, 227);
+  --btn-ghost-text: rgb(138, 138, 138);
+  --btn-ghost-hover-bg: rgb(236, 236, 236);
+
+  --btn-disabled-bg: rgb(249, 249, 249);
+  --btn-disabled-text: rgb(194, 194, 194);
+  --btn-disabled-border: rgb(227, 227, 227);
+
+  --code-bg: rgb(251, 251, 251);
+  --code-inline-bg: rgb(242, 242, 242);
+  --code-inline-text: rgb(37, 99, 235);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   THEME 2: FOCUS (Dylen Orbit Palette)
+   ══════════════════════════════════════════════════════════════ */
+
 :root,
 :root[data-theme="focus"][data-mode="dark"],
 :root[data-color-theme="focus"][data-theme="dark"],
 :root[data-color-theme="focus"][data-mode="dark"],
 :root[data-mode="dark"]:not([data-color-theme]) {
-  --bg-primary: 11, 13, 16;
-  --bg-secondary: 22, 24, 29;
-  --bg-tertiary: 30, 33, 40;
-  --input-disabled-bg: 22, 24, 29;
-  --input-disabled-text: 90, 90, 90;
-  --bg-surface-elevated: 26, 28, 34;
-  --glass-bg: 16, 18, 22;
-  --glass-bg-surface: 16, 18, 22;
-  --bg-progress-track: rgb(30, 33, 40);
-  --bg-progress-fill: rgb(59, 130, 246);
-  --bg-header-contrast: rgb(10, 10, 12);
+  color-scheme: dark;
+  --bg-primary: 16, 17, 20;
+  --bg-secondary: 22, 22, 26;
+  --bg-tertiary: 30, 30, 36;
+  --input-disabled-bg: 22, 22, 26;
+  --input-disabled-text: 85, 86, 90;
+  --bg-surface-elevated: 26, 26, 30;
+  --glass-bg: 22, 22, 26;
+  --glass-bg-surface: 22, 22, 26;
+  --bg-progress-track: rgb(30, 30, 36);
+  --bg-progress-fill: rgb(96, 165, 250);
+  --bg-header-contrast: rgb(242, 242, 242);
 
   --text-main: 242, 242, 242;
   --text-muted: 148, 150, 155;
   --text-contrast: 255, 255, 255;
   --text-accent: 96, 165, 250;
 
-  --border-default-rgb: 38, 42, 50;
-  --border-focus-rgb: 59, 130, 246;
-  --border-glass-rgb: 38, 42, 50;
+  --border-default-rgb: 38, 40, 46;
+  --border-focus-rgb: 96, 165, 250;
+  --border-glass-rgb: 38, 40, 46;
 
-  --bg-root: rgb(11, 13, 16);
-  --bg-content: rgb(11, 13, 16);
-  --bg-tabs-bar: rgb(22, 24, 29);
-  --bg-header-row: rgb(17, 18, 22);
-  --bg-toolbar: rgb(24, 26, 32);
-  --bg-sidebar: rgb(17, 18, 22);
-  --bg-surface: rgb(22, 24, 29);
-  --bg-surface-raised: rgb(30, 33, 40);
-  --bg-surface-hover: rgb(36, 40, 48);
-  --bg-table-stripe: rgb(39, 43, 52);
+  --bg-root: rgb(16, 17, 20);
+  --bg-content: rgb(16, 17, 20);
+  --bg-tabs-bar: rgb(25, 25, 30);
+  --bg-header-row: rgb(22, 22, 26);
+  --bg-toolbar: rgb(22, 22, 26);
+  --bg-sidebar: rgb(22, 22, 26);
+  --bg-surface: rgb(26, 26, 30);
+  --bg-surface-raised: rgb(30, 30, 36);
+  --bg-surface-hover: rgb(30, 30, 36);
+  --bg-table-stripe: rgb(19, 20, 23);
 
-  --border-default: rgb(38, 42, 50);
-  --border-subtle: rgb(28, 30, 36);
-  --border-strong: rgb(59, 130, 246);
-  --border-focus: rgb(59, 130, 246);
-  --border-glass: rgb(38, 42, 50);
+  --border-default: rgb(38, 40, 46);
+  --border-subtle: rgb(30, 32, 37);
+  --border-strong: rgb(79, 80, 85);
+  --border-focus: rgb(96, 165, 250);
+  --border-glass: rgb(38, 40, 46);
 
   --text-primary: rgb(242, 242, 242);
   --text-secondary: rgb(148, 150, 155);
-  --text-tertiary: rgb(110, 112, 118);
-  --text-disabled: rgb(88, 88, 88);
+  --text-tertiary: rgb(116, 118, 123);
+  --text-disabled: rgb(85, 86, 90);
 
-  --accent: rgb(59, 130, 246);
-  --accent-hover: rgb(96, 165, 250);
-  --accent-muted: rgb(24, 38, 70);
+  --accent: rgb(96, 165, 250);
+  --accent-hover: rgb(121, 179, 251);
+  --accent-muted: rgb(32, 47, 66);
   --accent-text: rgb(96, 165, 250);
 
   --btn-primary-bg: rgb(37, 99, 235);
+  --btn-primary-border: rgb(37, 99, 235);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(59, 130, 246);
+  --btn-primary-hover-bg: rgb(34, 88, 205);
+  --btn-primary-hover-border: rgb(34, 88, 205);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
-  --btn-secondary-bg: rgb(30, 33, 40);
-  --btn-secondary-border: rgb(46, 50, 60);
+  --btn-secondary-bg: rgb(30, 30, 36);
+  --btn-secondary-border: rgb(38, 40, 46);
   --btn-secondary-text: rgb(242, 242, 242);
-  --btn-secondary-hover-bg: rgb(38, 42, 50);
+  --btn-secondary-hover-bg: rgb(30, 30, 36);
 
-  --btn-tertiary-bg: rgb(22, 24, 29);
-  --btn-tertiary-border: rgb(38, 42, 50);
+  --btn-tertiary-bg: rgb(22, 22, 26);
+  --btn-tertiary-border: rgb(38, 40, 46);
   --btn-tertiary-text: rgb(242, 242, 242);
-  --btn-tertiary-hover-bg: rgb(30, 33, 40);
+  --btn-tertiary-hover-bg: rgb(30, 30, 36);
 
-  --btn-ghost-bg: rgb(16, 18, 22);
-  --btn-ghost-border: rgb(38, 42, 50);
+  --btn-ghost-bg: rgb(16, 17, 20);
+  --btn-ghost-border: rgb(38, 40, 46);
   --btn-ghost-text: rgb(148, 150, 155);
-  --btn-ghost-hover-bg: rgb(24, 26, 32);
+  --btn-ghost-hover-bg: rgb(30, 30, 36);
 
-  --btn-disabled-bg: rgb(22, 24, 29);
-  --btn-disabled-text: rgb(88, 88, 88);
-  --btn-disabled-border: rgb(38, 42, 50);
+  --btn-disabled-bg: rgb(22, 22, 26);
+  --btn-disabled-text: rgb(85, 86, 90);
+  --btn-disabled-border: rgb(38, 40, 46);
 
-  --code-bg: rgb(11, 13, 16);
-  --code-inline-bg: rgb(24, 28, 38);
+  --code-bg: rgb(18, 18, 21);
+  --code-inline-bg: rgb(30, 30, 36);
   --code-inline-text: rgb(96, 165, 250);
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-mode="dark"]):not([data-color-theme]),
   :root[data-color-theme="focus"]:not([data-mode="dark"]) {
+    color-scheme: light;
     --bg-primary: 255, 255, 255;
     --bg-secondary: 246, 248, 250;
     --bg-tertiary: 234, 238, 242;
-    --input-disabled-bg: 234, 238, 242;
-    --input-disabled-text: 130, 138, 150;
+    --input-disabled-bg: 246, 248, 250;
+    --input-disabled-text: 169, 174, 180;
     --bg-surface-elevated: 255, 255, 255;
-    --glass-bg: 255, 255, 255;
-    --glass-bg-surface: 255, 255, 255;
-    --bg-progress-track: rgb(209, 217, 224);
+    --glass-bg: 246, 248, 250;
+    --glass-bg-surface: 246, 248, 250;
+    --bg-progress-track: rgb(234, 238, 242);
     --bg-progress-fill: rgb(9, 105, 218);
-    --bg-header-contrast: rgb(20, 20, 20);
+    --bg-header-contrast: rgb(31, 35, 40);
 
     --text-main: 31, 35, 40;
     --text-muted: 89, 99, 110;
@@ -4854,33 +5112,36 @@
 
     --bg-root: rgb(255, 255, 255);
     --bg-content: rgb(255, 255, 255);
-    --bg-tabs-bar: rgb(238, 241, 245);
-    --bg-header-row: rgb(248, 249, 251);
-    --bg-toolbar: rgb(242, 244, 248);
-    --bg-sidebar: rgb(248, 249, 251);
-    --bg-surface: rgb(246, 248, 250);
-    --bg-surface-raised: rgb(234, 238, 242);
-    --bg-surface-hover: rgb(226, 232, 238);
+    --bg-tabs-bar: rgb(242, 244, 247);
+    --bg-header-row: rgb(246, 248, 250);
+    --bg-toolbar: rgb(246, 248, 250);
+    --bg-sidebar: rgb(246, 248, 250);
+    --bg-surface: rgb(255, 255, 255);
+    --bg-surface-raised: rgb(246, 248, 250);
+    --bg-surface-hover: rgb(234, 238, 242);
+    --bg-table-stripe: rgb(250, 251, 252);
 
     --border-default: rgb(209, 217, 224);
-    --border-subtle: rgb(228, 233, 239);
-    --border-strong: rgb(180, 190, 202);
+    --border-subtle: rgb(228, 233, 237);
+    --border-strong: rgb(170, 177, 184);
     --border-focus: rgb(9, 105, 218);
     --border-glass: rgb(209, 217, 224);
 
     --text-primary: rgb(31, 35, 40);
     --text-secondary: rgb(89, 99, 110);
-    --text-tertiary: rgb(130, 138, 150);
-    --text-disabled: rgb(175, 183, 193);
+    --text-tertiary: rgb(129, 136, 145);
+    --text-disabled: rgb(169, 174, 180);
 
     --accent: rgb(9, 105, 218);
-    --accent-hover: rgb(14, 120, 240);
-    --accent-muted: rgb(230, 242, 255);
+    --accent-hover: rgb(13, 94, 190);
+    --accent-muted: rgb(221, 234, 250);
     --accent-text: rgb(9, 105, 218);
 
     --btn-primary-bg: rgb(9, 105, 218);
+    --btn-primary-border: rgb(9, 105, 218);
     --btn-primary-text: rgb(255, 255, 255);
-    --btn-primary-hover-bg: rgb(14, 120, 240);
+    --btn-primary-hover-bg: rgb(14, 97, 194);
+    --btn-primary-hover-border: rgb(14, 97, 194);
     --btn-primary-hover-text: rgb(255, 255, 255);
 
     --btn-secondary-bg: rgb(246, 248, 250);
@@ -4888,22 +5149,22 @@
     --btn-secondary-text: rgb(31, 35, 40);
     --btn-secondary-hover-bg: rgb(234, 238, 242);
 
-    --btn-tertiary-bg: rgb(234, 238, 242);
+    --btn-tertiary-bg: rgb(246, 248, 250);
     --btn-tertiary-border: rgb(209, 217, 224);
     --btn-tertiary-text: rgb(31, 35, 40);
-    --btn-tertiary-hover-bg: rgb(222, 228, 234);
+    --btn-tertiary-hover-bg: rgb(234, 238, 242);
 
     --btn-ghost-bg: rgb(255, 255, 255);
     --btn-ghost-border: rgb(209, 217, 224);
     --btn-ghost-text: rgb(89, 99, 110);
-    --btn-ghost-hover-bg: rgb(246, 248, 250);
+    --btn-ghost-hover-bg: rgb(234, 238, 242);
 
     --btn-disabled-bg: rgb(246, 248, 250);
-    --btn-disabled-text: rgb(145, 155, 165);
+    --btn-disabled-text: rgb(169, 174, 180);
     --btn-disabled-border: rgb(209, 217, 224);
 
-    --code-bg: rgb(246, 248, 250);
-    --code-inline-bg: rgb(234, 238, 244);
+    --code-bg: rgb(249, 250, 252);
+    --code-inline-bg: rgb(234, 238, 242);
     --code-inline-text: rgb(9, 105, 218);
   }
 }
@@ -4912,17 +5173,18 @@
 :root[data-color-theme="focus"][data-theme="light"],
 :root[data-color-theme="focus"][data-mode="light"],
 :root[data-mode="light"]:not([data-color-theme]) {
+  color-scheme: light;
   --bg-primary: 255, 255, 255;
   --bg-secondary: 246, 248, 250;
   --bg-tertiary: 234, 238, 242;
-  --input-disabled-bg: 234, 238, 242;
-  --input-disabled-text: 130, 138, 150;
+  --input-disabled-bg: 246, 248, 250;
+  --input-disabled-text: 169, 174, 180;
   --bg-surface-elevated: 255, 255, 255;
-  --glass-bg: 255, 255, 255;
-  --glass-bg-surface: 255, 255, 255;
-  --bg-progress-track: rgb(209, 217, 224);
+  --glass-bg: 246, 248, 250;
+  --glass-bg-surface: 246, 248, 250;
+  --bg-progress-track: rgb(234, 238, 242);
   --bg-progress-fill: rgb(9, 105, 218);
-  --bg-header-contrast: rgb(20, 20, 20);
+  --bg-header-contrast: rgb(31, 35, 40);
 
   --text-main: 31, 35, 40;
   --text-muted: 89, 99, 110;
@@ -4935,33 +5197,36 @@
 
   --bg-root: rgb(255, 255, 255);
   --bg-content: rgb(255, 255, 255);
-  --bg-tabs-bar: rgb(238, 241, 245);
-  --bg-header-row: rgb(248, 249, 251);
-  --bg-toolbar: rgb(242, 244, 248);
-  --bg-sidebar: rgb(248, 249, 251);
-  --bg-surface: rgb(246, 248, 250);
-  --bg-surface-raised: rgb(234, 238, 242);
-  --bg-surface-hover: rgb(226, 232, 238);
+  --bg-tabs-bar: rgb(242, 244, 247);
+  --bg-header-row: rgb(246, 248, 250);
+  --bg-toolbar: rgb(246, 248, 250);
+  --bg-sidebar: rgb(246, 248, 250);
+  --bg-surface: rgb(255, 255, 255);
+  --bg-surface-raised: rgb(246, 248, 250);
+  --bg-surface-hover: rgb(234, 238, 242);
+  --bg-table-stripe: rgb(250, 251, 252);
 
   --border-default: rgb(209, 217, 224);
-  --border-subtle: rgb(228, 233, 239);
-  --border-strong: rgb(180, 190, 202);
+  --border-subtle: rgb(228, 233, 237);
+  --border-strong: rgb(170, 177, 184);
   --border-focus: rgb(9, 105, 218);
   --border-glass: rgb(209, 217, 224);
 
   --text-primary: rgb(31, 35, 40);
   --text-secondary: rgb(89, 99, 110);
-  --text-tertiary: rgb(130, 138, 150);
-  --text-disabled: rgb(175, 183, 193);
+  --text-tertiary: rgb(129, 136, 145);
+  --text-disabled: rgb(169, 174, 180);
 
   --accent: rgb(9, 105, 218);
-  --accent-hover: rgb(14, 120, 240);
-  --accent-muted: rgb(230, 242, 255);
+  --accent-hover: rgb(13, 94, 190);
+  --accent-muted: rgb(221, 234, 250);
   --accent-text: rgb(9, 105, 218);
 
   --btn-primary-bg: rgb(9, 105, 218);
+  --btn-primary-border: rgb(9, 105, 218);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(14, 120, 240);
+  --btn-primary-hover-bg: rgb(14, 97, 194);
+  --btn-primary-hover-border: rgb(14, 97, 194);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
   --btn-secondary-bg: rgb(246, 248, 250);
@@ -4969,122 +5234,210 @@
   --btn-secondary-text: rgb(31, 35, 40);
   --btn-secondary-hover-bg: rgb(234, 238, 242);
 
-  --btn-tertiary-bg: rgb(234, 238, 242);
+  --btn-tertiary-bg: rgb(246, 248, 250);
   --btn-tertiary-border: rgb(209, 217, 224);
   --btn-tertiary-text: rgb(31, 35, 40);
-  --btn-tertiary-hover-bg: rgb(222, 228, 234);
+  --btn-tertiary-hover-bg: rgb(234, 238, 242);
 
   --btn-ghost-bg: rgb(255, 255, 255);
   --btn-ghost-border: rgb(209, 217, 224);
   --btn-ghost-text: rgb(89, 99, 110);
-  --btn-ghost-hover-bg: rgb(246, 248, 250);
+  --btn-ghost-hover-bg: rgb(234, 238, 242);
 
   --btn-disabled-bg: rgb(246, 248, 250);
-  --btn-disabled-text: rgb(145, 155, 165);
+  --btn-disabled-text: rgb(169, 174, 180);
   --btn-disabled-border: rgb(209, 217, 224);
 
-  --code-bg: rgb(246, 248, 250);
-  --code-inline-bg: rgb(234, 238, 244);
+  --code-bg: rgb(249, 250, 252);
+  --code-inline-bg: rgb(234, 238, 242);
   --code-inline-text: rgb(9, 105, 218);
 }
 
 /* ══════════════════════════════════════════════════════════════
-   THEME 2: FOREST
+   THEME 3: FOREST (Dylen Orbit Palette)
    ══════════════════════════════════════════════════════════════ */
+
 :root[data-theme="forest"][data-mode="dark"],
 :root[data-color-theme="forest"][data-theme="dark"],
 :root[data-color-theme="forest"][data-mode="dark"] {
-  --bg-primary: 10, 18, 12;
-  --bg-secondary: 24, 36, 27;
-  --bg-tertiary: 35, 52, 40;
-  --input-disabled-bg: 18, 28, 20;
-  --input-disabled-text: 90, 115, 95;
-  --bg-surface-elevated: 32, 48, 36;
-  --glass-bg: 20, 32, 23;
-  --glass-bg-surface: 20, 32, 23;
-  --bg-progress-track: rgb(55, 75, 62);
-  --bg-progress-fill: rgb(72, 205, 88);
-  --bg-header-contrast: rgb(45, 65, 52);
+  color-scheme: dark;
+  --bg-primary: 18, 28, 20;
+  --bg-secondary: 30, 45, 35;
+  --bg-tertiary: 45, 65, 52;
+  --input-disabled-bg: 30, 45, 35;
+  --input-disabled-text: 78, 101, 83;
+  --bg-surface-elevated: 38, 56, 44;
+  --glass-bg: 30, 45, 35;
+  --glass-bg-surface: 30, 45, 35;
+  --bg-progress-track: rgb(45, 65, 52);
+  --bg-progress-fill: rgb(165, 128, 88);
+  --bg-header-contrast: rgb(240, 250, 240);
 
   --text-main: 240, 250, 240;
   --text-muted: 134, 168, 142;
   --text-contrast: 255, 255, 255;
-  --text-accent: 205, 160, 105;
+  --text-accent: 165, 128, 88;
 
-  --border-default-rgb: 42, 60, 48;
-  --border-focus-rgb: 185, 142, 88;
-  --border-glass-rgb: 42, 60, 48;
+  --border-default-rgb: 45, 65, 52;
+  --border-focus-rgb: 165, 128, 88;
+  --border-glass-rgb: 45, 65, 52;
 
-  --bg-root: rgb(10, 18, 12);
-  --bg-content: rgb(10, 18, 12);
-  --bg-tabs-bar: rgb(26, 38, 29);
-  --bg-header-row: rgb(18, 28, 20);
-  --bg-toolbar: rgb(28, 43, 33);
-  --bg-sidebar: rgb(18, 28, 20);
-  --bg-surface: rgb(24, 36, 27);
-  --bg-surface-raised: rgb(35, 52, 40);
-  --bg-surface-hover: rgb(42, 62, 48);
-  --bg-table-stripe: rgb(45, 67, 52);
+  --bg-root: rgb(18, 28, 20);
+  --bg-content: rgb(18, 28, 20);
+  --bg-tabs-bar: rgb(35, 52, 41);
+  --bg-header-row: rgb(30, 45, 35);
+  --bg-toolbar: rgb(30, 45, 35);
+  --bg-sidebar: rgb(30, 45, 35);
+  --bg-surface: rgb(38, 56, 44);
+  --bg-surface-raised: rgb(45, 65, 52);
+  --bg-surface-hover: rgb(45, 65, 52);
+  --bg-table-stripe: rgb(25, 37, 28);
 
-  --border-default: rgb(42, 60, 48);
-  --border-subtle: rgb(30, 45, 35);
-  --border-strong: rgb(68, 95, 78);
-  --border-focus: rgb(185, 142, 88);
-  --border-glass: rgb(42, 60, 48);
+  --border-default: rgb(45, 65, 52);
+  --border-subtle: rgb(36, 52, 41);
+  --border-strong: rgb(84, 102, 90);
+  --border-focus: rgb(165, 128, 88);
+  --border-glass: rgb(45, 65, 52);
 
   --text-primary: rgb(240, 250, 240);
   --text-secondary: rgb(134, 168, 142);
-  --text-tertiary: rgb(100, 135, 110);
-  --text-disabled: rgb(85, 115, 90);
+  --text-tertiary: rgb(106, 134, 113);
+  --text-disabled: rgb(78, 101, 83);
 
-  --accent: rgb(185, 142, 88);
-  --accent-hover: rgb(205, 160, 105);
-  --accent-muted: rgb(55, 42, 32);
-  --accent-text: rgb(205, 160, 105);
+  --accent: rgb(165, 128, 88);
+  --accent-hover: rgb(179, 148, 115);
+  --accent-muted: rgb(47, 48, 34);
+  --accent-text: rgb(165, 128, 88);
 
-  --btn-primary-bg: rgb(185, 142, 88);
+  --btn-primary-bg: rgb(152, 112, 75);
+  --btn-primary-border: rgb(152, 112, 75);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(205, 160, 105);
+  --btn-primary-hover-bg: rgb(133, 100, 67);
+  --btn-primary-hover-border: rgb(133, 100, 67);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
-  --btn-secondary-bg: rgb(35, 52, 40);
-  --btn-secondary-border: rgb(52, 76, 59);
+  --btn-secondary-bg: rgb(45, 65, 52);
+  --btn-secondary-border: rgb(45, 65, 52);
   --btn-secondary-text: rgb(240, 250, 240);
   --btn-secondary-hover-bg: rgb(45, 65, 52);
 
-  --btn-tertiary-bg: rgb(24, 36, 27);
-  --btn-tertiary-border: rgb(42, 60, 48);
+  --btn-tertiary-bg: rgb(30, 45, 35);
+  --btn-tertiary-border: rgb(45, 65, 52);
   --btn-tertiary-text: rgb(240, 250, 240);
-  --btn-tertiary-hover-bg: rgb(32, 48, 36);
+  --btn-tertiary-hover-bg: rgb(45, 65, 52);
 
   --btn-ghost-bg: rgb(18, 28, 20);
-  --btn-ghost-border: rgb(42, 60, 48);
+  --btn-ghost-border: rgb(45, 65, 52);
   --btn-ghost-text: rgb(134, 168, 142);
-  --btn-ghost-hover-bg: rgb(26, 38, 29);
+  --btn-ghost-hover-bg: rgb(45, 65, 52);
 
-  --btn-disabled-bg: rgb(24, 36, 27);
-  --btn-disabled-text: rgb(85, 115, 90);
-  --btn-disabled-border: rgb(35, 52, 40);
+  --btn-disabled-bg: rgb(30, 45, 35);
+  --btn-disabled-text: rgb(78, 101, 83);
+  --btn-disabled-border: rgb(45, 65, 52);
 
-  --code-bg: rgb(10, 18, 12);
-  --code-inline-bg: rgb(28, 40, 30);
-  --code-inline-text: rgb(205, 160, 105);
+  --code-bg: rgb(25, 37, 29);
+  --code-inline-bg: rgb(45, 65, 52);
+  --code-inline-text: rgb(165, 128, 88);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-color-theme="forest"]:not([data-mode="dark"]) {
+    color-scheme: light;
+    --bg-primary: 247, 252, 247;
+    --bg-secondary: 233, 244, 233;
+    --bg-tertiary: 220, 233, 220;
+    --input-disabled-bg: 233, 244, 233;
+    --input-disabled-text: 147, 163, 147;
+    --bg-surface-elevated: 255, 255, 254;
+    --glass-bg: 233, 244, 233;
+    --glass-bg-surface: 233, 244, 233;
+    --bg-progress-track: rgb(220, 233, 220);
+    --bg-progress-fill: rgb(124, 88, 52);
+    --bg-header-contrast: rgb(35, 60, 40);
+
+    --text-main: 35, 60, 40;
+    --text-muted: 55, 80, 55;
+    --text-contrast: 255, 255, 255;
+    --text-accent: 124, 88, 52;
+
+    --border-default-rgb: 202, 220, 202;
+    --border-focus-rgb: 124, 88, 52;
+    --border-glass-rgb: 202, 220, 202;
+
+    --bg-root: rgb(247, 252, 247);
+    --bg-content: rgb(247, 252, 247);
+    --bg-tabs-bar: rgb(228, 240, 228);
+    --bg-header-row: rgb(240, 248, 240);
+    --bg-toolbar: rgb(236, 246, 236);
+    --bg-sidebar: rgb(233, 244, 233);
+    --bg-surface: rgb(255, 255, 254);
+    --bg-surface-raised: rgb(240, 248, 240);
+    --bg-surface-hover: rgb(228, 241, 228);
+    --bg-table-stripe: rgb(239, 248, 239);
+
+    --border-default: rgb(202, 220, 202);
+    --border-subtle: rgb(221, 233, 221);
+    --border-strong: rgb(165, 185, 166);
+    --border-focus: rgb(124, 88, 52);
+    --border-glass: rgb(202, 220, 202);
+
+    --text-primary: rgb(35, 60, 40);
+    --text-secondary: rgb(55, 80, 55);
+    --text-tertiary: rgb(101, 121, 101);
+    --text-disabled: rgb(147, 163, 147);
+
+    --accent: rgb(124, 88, 52);
+    --accent-hover: rgb(110, 84, 50);
+    --accent-muted: rgb(230, 229, 220);
+    --accent-text: rgb(124, 88, 52);
+
+    --btn-primary-bg: rgb(124, 88, 52);
+    --btn-primary-border: rgb(124, 88, 52);
+    --btn-primary-text: rgb(255, 255, 255);
+    --btn-primary-hover-bg: rgb(113, 82, 51);
+    --btn-primary-hover-border: rgb(113, 82, 51);
+    --btn-primary-hover-text: rgb(255, 255, 255);
+
+    --btn-secondary-bg: rgb(240, 248, 240);
+    --btn-secondary-border: rgb(202, 220, 202);
+    --btn-secondary-text: rgb(35, 60, 40);
+    --btn-secondary-hover-bg: rgb(228, 241, 228);
+
+    --btn-tertiary-bg: rgb(233, 244, 233);
+    --btn-tertiary-border: rgb(202, 220, 202);
+    --btn-tertiary-text: rgb(35, 60, 40);
+    --btn-tertiary-hover-bg: rgb(228, 241, 228);
+
+    --btn-ghost-bg: rgb(247, 252, 247);
+    --btn-ghost-border: rgb(202, 220, 202);
+    --btn-ghost-text: rgb(55, 80, 55);
+    --btn-ghost-hover-bg: rgb(228, 241, 228);
+
+    --btn-disabled-bg: rgb(233, 244, 233);
+    --btn-disabled-text: rgb(147, 163, 147);
+    --btn-disabled-border: rgb(202, 220, 202);
+
+    --code-bg: rgb(237, 246, 237);
+    --code-inline-bg: rgb(220, 233, 220);
+    --code-inline-text: rgb(124, 88, 52);
+  }
 }
 
 :root[data-theme="forest"][data-mode="light"],
 :root[data-color-theme="forest"][data-theme="light"],
 :root[data-color-theme="forest"][data-mode="light"] {
+  color-scheme: light;
   --bg-primary: 247, 252, 247;
   --bg-secondary: 233, 244, 233;
   --bg-tertiary: 220, 233, 220;
-  --input-disabled-bg: 208, 225, 208;
-  --input-disabled-text: 110, 140, 110;
+  --input-disabled-bg: 233, 244, 233;
+  --input-disabled-text: 147, 163, 147;
   --bg-surface-elevated: 255, 255, 254;
-  --glass-bg: 250, 254, 250;
-  --glass-bg-surface: 250, 254, 250;
-  --bg-progress-track: rgb(180, 200, 180);
-  --bg-progress-fill: rgb(55, 170, 68);
-  --bg-header-contrast: rgb(20, 50, 30);
+  --glass-bg: 233, 244, 233;
+  --glass-bg-surface: 233, 244, 233;
+  --bg-progress-track: rgb(220, 233, 220);
+  --bg-progress-fill: rgb(124, 88, 52);
+  --bg-header-contrast: rgb(35, 60, 40);
 
   --text-main: 35, 60, 40;
   --text-muted: 55, 80, 55;
@@ -5093,322 +5446,504 @@
 
   --border-default-rgb: 202, 220, 202;
   --border-focus-rgb: 124, 88, 52;
-  --border-glass-rgb: 220, 235, 220;
+  --border-glass-rgb: 202, 220, 202;
 
-  --bg-root: rgb(252, 255, 252);
-  --bg-content: rgb(252, 255, 252);
-  --bg-tabs-bar: rgb(224, 236, 224);
-  --bg-header-row: rgb(244, 250, 244);
-  --bg-toolbar: rgb(234, 244, 234);
-  --bg-sidebar: rgb(244, 250, 244);
-  --bg-surface: rgb(233, 244, 233);
-  --bg-surface-raised: rgb(220, 233, 220);
-  --bg-surface-hover: rgb(210, 226, 210);
+  --bg-root: rgb(247, 252, 247);
+  --bg-content: rgb(247, 252, 247);
+  --bg-tabs-bar: rgb(228, 240, 228);
+  --bg-header-row: rgb(240, 248, 240);
+  --bg-toolbar: rgb(236, 246, 236);
+  --bg-sidebar: rgb(233, 244, 233);
+  --bg-surface: rgb(255, 255, 254);
+  --bg-surface-raised: rgb(240, 248, 240);
+  --bg-surface-hover: rgb(228, 241, 228);
+  --bg-table-stripe: rgb(239, 248, 239);
 
   --border-default: rgb(202, 220, 202);
-  --border-subtle: rgb(218, 232, 218);
-  --border-strong: rgb(175, 198, 175);
+  --border-subtle: rgb(221, 233, 221);
+  --border-strong: rgb(165, 185, 166);
   --border-focus: rgb(124, 88, 52);
-  --border-glass: rgb(220, 235, 220);
+  --border-glass: rgb(202, 220, 202);
 
   --text-primary: rgb(35, 60, 40);
   --text-secondary: rgb(55, 80, 55);
-  --text-tertiary: rgb(90, 120, 90);
-  --text-disabled: rgb(140, 165, 140);
+  --text-tertiary: rgb(101, 121, 101);
+  --text-disabled: rgb(147, 163, 147);
 
   --accent: rgb(124, 88, 52);
-  --accent-hover: rgb(138, 100, 62);
-  --accent-muted: rgb(240, 232, 222);
+  --accent-hover: rgb(110, 84, 50);
+  --accent-muted: rgb(230, 229, 220);
   --accent-text: rgb(124, 88, 52);
 
   --btn-primary-bg: rgb(124, 88, 52);
+  --btn-primary-border: rgb(124, 88, 52);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(138, 100, 62);
+  --btn-primary-hover-bg: rgb(113, 82, 51);
+  --btn-primary-hover-border: rgb(113, 82, 51);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
-  --btn-secondary-bg: rgb(220, 237, 220);
-  --btn-secondary-border: rgb(187, 209, 187);
-  --btn-secondary-text: rgb(20, 50, 30);
-  --btn-secondary-hover-bg: rgb(210, 230, 210);
+  --btn-secondary-bg: rgb(240, 248, 240);
+  --btn-secondary-border: rgb(202, 220, 202);
+  --btn-secondary-text: rgb(35, 60, 40);
+  --btn-secondary-hover-bg: rgb(228, 241, 228);
 
   --btn-tertiary-bg: rgb(233, 244, 233);
-  --btn-tertiary-border: rgb(210, 226, 210);
-  --btn-tertiary-text: rgb(20, 50, 30);
-  --btn-tertiary-hover-bg: rgb(223, 237, 223);
+  --btn-tertiary-border: rgb(202, 220, 202);
+  --btn-tertiary-text: rgb(35, 60, 40);
+  --btn-tertiary-hover-bg: rgb(228, 241, 228);
 
   --btn-ghost-bg: rgb(247, 252, 247);
-  --btn-ghost-border: rgb(210, 226, 210);
-  --btn-ghost-text: rgb(107, 142, 107);
-  --btn-ghost-hover-bg: rgb(240, 248, 240);
+  --btn-ghost-border: rgb(202, 220, 202);
+  --btn-ghost-text: rgb(55, 80, 55);
+  --btn-ghost-hover-bg: rgb(228, 241, 228);
 
-  --btn-disabled-bg: rgb(215, 228, 215);
-  --btn-disabled-text: rgb(140, 165, 140);
-  --btn-disabled-border: rgb(198, 214, 198);
+  --btn-disabled-bg: rgb(233, 244, 233);
+  --btn-disabled-text: rgb(147, 163, 147);
+  --btn-disabled-border: rgb(202, 220, 202);
 
-  --code-bg: rgb(247, 252, 247);
-  --code-inline-bg: rgb(226, 236, 226);
+  --code-bg: rgb(237, 246, 237);
+  --code-inline-bg: rgb(220, 233, 220);
   --code-inline-text: rgb(124, 88, 52);
 }
 
 /* ══════════════════════════════════════════════════════════════
-   THEME 3: OCEAN
+   THEME 4: OCEAN (Dylen Orbit Palette)
    ══════════════════════════════════════════════════════════════ */
+
 :root[data-theme="ocean"][data-mode="dark"],
 :root[data-color-theme="ocean"][data-theme="dark"],
 :root[data-color-theme="ocean"][data-mode="dark"] {
-  --bg-primary: 6, 16, 26;
-  --bg-secondary: 18, 36, 56;
-  --bg-tertiary: 28, 50, 74;
-  --input-disabled-bg: 12, 24, 38;
-  --input-disabled-text: 85, 120, 148;
-  --bg-surface-elevated: 24, 44, 66;
-  --glass-bg: 14, 28, 44;
-  --glass-bg-surface: 14, 28, 44;
-  --bg-progress-track: rgb(45, 70, 95);
-  --bg-progress-fill: rgb(220, 175, 40);
-  --bg-header-contrast: rgb(35, 60, 85);
+  color-scheme: dark;
+  --bg-primary: 10, 25, 40;
+  --bg-secondary: 20, 40, 60;
+  --bg-tertiary: 35, 60, 85;
+  --input-disabled-bg: 20, 40, 60;
+  --input-disabled-text: 70, 95, 118;
+  --bg-surface-elevated: 28, 50, 72;
+  --glass-bg: 20, 40, 60;
+  --glass-bg-surface: 20, 40, 60;
+  --bg-progress-track: rgb(35, 60, 85);
+  --bg-progress-fill: rgb(56, 168, 220);
+  --bg-header-contrast: rgb(240, 248, 255);
 
   --text-main: 240, 248, 255;
   --text-muted: 125, 160, 190;
   --text-contrast: 255, 255, 255;
-  --text-accent: 235, 185, 50;
+  --text-accent: 56, 168, 220;
 
   --border-default-rgb: 35, 60, 85;
-  --border-focus-rgb: 220, 175, 40;
+  --border-focus-rgb: 56, 168, 220;
   --border-glass-rgb: 35, 60, 85;
 
-  --bg-root: rgb(6, 16, 26);
-  --bg-content: rgb(6, 16, 26);
-  --bg-tabs-bar: rgb(18, 35, 54);
-  --bg-header-row: rgb(12, 25, 40);
-  --bg-toolbar: rgb(22, 42, 64);
-  --bg-sidebar: rgb(12, 25, 40);
-  --bg-surface: rgb(18, 36, 56);
-  --bg-surface-raised: rgb(28, 50, 74);
-  --bg-surface-hover: rgb(38, 64, 92);
-  --bg-table-stripe: rgb(41, 69, 99);
+  --bg-root: rgb(10, 25, 40);
+  --bg-content: rgb(10, 25, 40);
+  --bg-tabs-bar: rgb(25, 47, 69);
+  --bg-header-row: rgb(20, 40, 60);
+  --bg-toolbar: rgb(20, 40, 60);
+  --bg-sidebar: rgb(20, 40, 60);
+  --bg-surface: rgb(28, 50, 72);
+  --bg-surface-raised: rgb(35, 60, 85);
+  --bg-surface-hover: rgb(35, 60, 85);
+  --bg-table-stripe: rgb(16, 33, 51);
 
   --border-default: rgb(35, 60, 85);
-  --border-subtle: rgb(24, 44, 66);
-  --border-strong: rgb(56, 88, 120);
-  --border-focus: rgb(220, 175, 40);
+  --border-subtle: rgb(26, 48, 69);
+  --border-strong: rgb(76, 98, 119);
+  --border-focus: rgb(56, 168, 220);
   --border-glass: rgb(35, 60, 85);
 
   --text-primary: rgb(240, 248, 255);
   --text-secondary: rgb(125, 160, 190);
-  --text-tertiary: rgb(95, 130, 160);
-  --text-disabled: rgb(72, 105, 138);
+  --text-tertiary: rgb(97, 128, 154);
+  --text-disabled: rgb(70, 95, 118);
 
-  --accent: rgb(220, 175, 40);
-  --accent-hover: rgb(235, 190, 55);
-  --accent-muted: rgb(55, 45, 15);
-  --accent-text: rgb(235, 185, 50);
+  --accent: rgb(56, 168, 220);
+  --accent-hover: rgb(88, 182, 226);
+  --accent-muted: rgb(19, 54, 76);
+  --accent-text: rgb(56, 168, 220);
 
-  --btn-primary-bg: rgb(220, 175, 40);
+  --btn-primary-bg: rgb(190, 148, 28);
+  --btn-primary-border: rgb(190, 148, 28);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(235, 190, 55);
+  --btn-primary-hover-bg: rgb(165, 131, 30);
+  --btn-primary-hover-border: rgb(165, 131, 30);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
-  --btn-secondary-bg: rgb(28, 50, 74);
-  --btn-secondary-border: rgb(45, 72, 100);
+  --btn-secondary-bg: rgb(35, 60, 85);
+  --btn-secondary-border: rgb(35, 60, 85);
   --btn-secondary-text: rgb(240, 248, 255);
-  --btn-secondary-hover-bg: rgb(38, 64, 92);
+  --btn-secondary-hover-bg: rgb(35, 60, 85);
 
-  --btn-tertiary-bg: rgb(18, 36, 56);
+  --btn-tertiary-bg: rgb(20, 40, 60);
   --btn-tertiary-border: rgb(35, 60, 85);
   --btn-tertiary-text: rgb(240, 248, 255);
-  --btn-tertiary-hover-bg: rgb(24, 44, 66);
+  --btn-tertiary-hover-bg: rgb(35, 60, 85);
 
-  --btn-ghost-bg: rgb(12, 25, 40);
+  --btn-ghost-bg: rgb(10, 25, 40);
   --btn-ghost-border: rgb(35, 60, 85);
   --btn-ghost-text: rgb(125, 160, 190);
-  --btn-ghost-hover-bg: rgb(18, 35, 54);
+  --btn-ghost-hover-bg: rgb(35, 60, 85);
 
-  --btn-disabled-bg: rgb(18, 36, 56);
-  --btn-disabled-text: rgb(72, 105, 138);
-  --btn-disabled-border: rgb(28, 50, 74);
+  --btn-disabled-bg: rgb(20, 40, 60);
+  --btn-disabled-text: rgb(70, 95, 118);
+  --btn-disabled-border: rgb(35, 60, 85);
 
-  --code-bg: rgb(6, 16, 26);
-  --code-inline-bg: rgb(16, 32, 48);
-  --code-inline-text: rgb(235, 185, 50);
+  --code-bg: rgb(16, 33, 49);
+  --code-inline-bg: rgb(35, 60, 85);
+  --code-inline-text: rgb(56, 168, 220);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-color-theme="ocean"]:not([data-mode="dark"]) {
+    color-scheme: light;
+    --bg-primary: 246, 251, 255;
+    --bg-secondary: 232, 242, 246;
+    --bg-tertiary: 218, 232, 238;
+    --input-disabled-bg: 232, 242, 246;
+    --input-disabled-text: 144, 159, 172;
+    --bg-surface-elevated: 255, 255, 255;
+    --glass-bg: 232, 242, 246;
+    --glass-bg-surface: 232, 242, 246;
+    --bg-progress-track: rgb(218, 232, 238);
+    --bg-progress-fill: rgb(14, 116, 144);
+    --bg-header-contrast: rgb(25, 55, 82);
+
+    --text-main: 25, 55, 82;
+    --text-muted: 50, 75, 95;
+    --text-contrast: 255, 255, 255;
+    --text-accent: 14, 116, 144;
+
+    --border-default-rgb: 198, 225, 240;
+    --border-focus-rgb: 14, 116, 144;
+    --border-glass-rgb: 198, 225, 240;
+
+    --bg-root: rgb(246, 251, 255);
+    --bg-content: rgb(246, 251, 255);
+    --bg-tabs-bar: rgb(227, 238, 243);
+    --bg-header-row: rgb(240, 248, 252);
+    --bg-toolbar: rgb(236, 245, 249);
+    --bg-sidebar: rgb(232, 242, 246);
+    --bg-surface: rgb(255, 255, 255);
+    --bg-surface-raised: rgb(240, 248, 252);
+    --bg-surface-hover: rgb(228, 241, 248);
+    --bg-table-stripe: rgb(238, 246, 250);
+
+    --border-default: rgb(198, 225, 240);
+    --border-subtle: rgb(218, 236, 246);
+    --border-strong: rgb(160, 188, 205);
+    --border-focus: rgb(14, 116, 144);
+    --border-glass: rgb(198, 225, 240);
+
+    --text-primary: rgb(25, 55, 82);
+    --text-secondary: rgb(50, 75, 95);
+    --text-tertiary: rgb(97, 117, 133);
+    --text-disabled: rgb(144, 159, 172);
+
+    --accent: rgb(14, 116, 144);
+    --accent-hover: rgb(16, 106, 134);
+    --accent-muted: rgb(214, 232, 239);
+    --accent-text: rgb(14, 116, 144);
+
+    --btn-primary-bg: rgb(210, 170, 55);
+    --btn-primary-border: rgb(210, 170, 55);
+    --btn-primary-text: rgb(255, 255, 255);
+    --btn-primary-hover-bg: rgb(187, 152, 54);
+    --btn-primary-hover-border: rgb(187, 152, 54);
+    --btn-primary-hover-text: rgb(255, 255, 255);
+
+    --btn-secondary-bg: rgb(240, 248, 252);
+    --btn-secondary-border: rgb(198, 225, 240);
+    --btn-secondary-text: rgb(25, 55, 82);
+    --btn-secondary-hover-bg: rgb(228, 241, 248);
+
+    --btn-tertiary-bg: rgb(232, 242, 246);
+    --btn-tertiary-border: rgb(198, 225, 240);
+    --btn-tertiary-text: rgb(25, 55, 82);
+    --btn-tertiary-hover-bg: rgb(228, 241, 248);
+
+    --btn-ghost-bg: rgb(246, 251, 255);
+    --btn-ghost-border: rgb(198, 225, 240);
+    --btn-ghost-text: rgb(50, 75, 95);
+    --btn-ghost-hover-bg: rgb(228, 241, 248);
+
+    --btn-disabled-bg: rgb(232, 242, 246);
+    --btn-disabled-text: rgb(144, 159, 172);
+    --btn-disabled-border: rgb(198, 225, 240);
+
+    --code-bg: rgb(236, 245, 249);
+    --code-inline-bg: rgb(218, 232, 238);
+    --code-inline-text: rgb(14, 116, 144);
+  }
 }
 
 :root[data-theme="ocean"][data-mode="light"],
 :root[data-color-theme="ocean"][data-theme="light"],
 :root[data-color-theme="ocean"][data-mode="light"] {
+  color-scheme: light;
   --bg-primary: 246, 251, 255;
   --bg-secondary: 232, 242, 246;
   --bg-tertiary: 218, 232, 238;
-  --input-disabled-bg: 205, 225, 235;
-  --input-disabled-text: 100, 135, 160;
+  --input-disabled-bg: 232, 242, 246;
+  --input-disabled-text: 144, 159, 172;
   --bg-surface-elevated: 255, 255, 255;
-  --glass-bg: 249, 252, 255;
-  --glass-bg-surface: 249, 252, 255;
-  --bg-progress-track: rgb(180, 210, 230);
-  --bg-progress-fill: rgb(210, 170, 55);
-  --bg-header-contrast: rgb(12, 45, 75);
+  --glass-bg: 232, 242, 246;
+  --glass-bg-surface: 232, 242, 246;
+  --bg-progress-track: rgb(218, 232, 238);
+  --bg-progress-fill: rgb(14, 116, 144);
+  --bg-header-contrast: rgb(25, 55, 82);
 
   --text-main: 25, 55, 82;
   --text-muted: 50, 75, 95;
   --text-contrast: 255, 255, 255;
-  --text-accent: 175, 120, 15;
+  --text-accent: 14, 116, 144;
 
   --border-default-rgb: 198, 225, 240;
-  --border-focus-rgb: 180, 130, 20;
-  --border-glass-rgb: 220, 238, 248;
+  --border-focus-rgb: 14, 116, 144;
+  --border-glass-rgb: 198, 225, 240;
 
-  --bg-root: rgb(250, 253, 255);
-  --bg-content: rgb(250, 253, 255);
-  --bg-tabs-bar: rgb(222, 235, 244);
-  --bg-header-row: rgb(242, 248, 253);
-  --bg-toolbar: rgb(232, 242, 248);
-  --bg-sidebar: rgb(242, 248, 253);
-  --bg-surface: rgb(232, 242, 246);
-  --bg-surface-raised: rgb(218, 232, 238);
-  --bg-surface-hover: rgb(205, 222, 230);
+  --bg-root: rgb(246, 251, 255);
+  --bg-content: rgb(246, 251, 255);
+  --bg-tabs-bar: rgb(227, 238, 243);
+  --bg-header-row: rgb(240, 248, 252);
+  --bg-toolbar: rgb(236, 245, 249);
+  --bg-sidebar: rgb(232, 242, 246);
+  --bg-surface: rgb(255, 255, 255);
+  --bg-surface-raised: rgb(240, 248, 252);
+  --bg-surface-hover: rgb(228, 241, 248);
+  --bg-table-stripe: rgb(238, 246, 250);
 
   --border-default: rgb(198, 225, 240);
-  --border-subtle: rgb(215, 233, 244);
-  --border-strong: rgb(168, 204, 222);
-  --border-focus: rgb(180, 130, 20);
-  --border-glass: rgb(220, 238, 248);
+  --border-subtle: rgb(218, 236, 246);
+  --border-strong: rgb(160, 188, 205);
+  --border-focus: rgb(14, 116, 144);
+  --border-glass: rgb(198, 225, 240);
 
   --text-primary: rgb(25, 55, 82);
   --text-secondary: rgb(50, 75, 95);
-  --text-tertiary: rgb(90, 120, 145);
-  --text-disabled: rgb(140, 160, 178);
+  --text-tertiary: rgb(97, 117, 133);
+  --text-disabled: rgb(144, 159, 172);
 
-  --accent: rgb(210, 170, 55);
-  --accent-hover: rgb(195, 155, 42);
-  --accent-muted: rgb(255, 248, 228);
-  --accent-text: rgb(175, 120, 15);
+  --accent: rgb(14, 116, 144);
+  --accent-hover: rgb(16, 106, 134);
+  --accent-muted: rgb(214, 232, 239);
+  --accent-text: rgb(14, 116, 144);
 
   --btn-primary-bg: rgb(210, 170, 55);
+  --btn-primary-border: rgb(210, 170, 55);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(195, 155, 42);
+  --btn-primary-hover-bg: rgb(187, 152, 54);
+  --btn-primary-hover-border: rgb(187, 152, 54);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
-  --btn-secondary-bg: rgb(220, 238, 248);
-  --btn-secondary-border: rgb(186, 218, 235);
-  --btn-secondary-text: rgb(12, 45, 75);
-  --btn-secondary-hover-bg: rgb(207, 230, 243);
+  --btn-secondary-bg: rgb(240, 248, 252);
+  --btn-secondary-border: rgb(198, 225, 240);
+  --btn-secondary-text: rgb(25, 55, 82);
+  --btn-secondary-hover-bg: rgb(228, 241, 248);
 
   --btn-tertiary-bg: rgb(232, 242, 246);
-  --btn-tertiary-border: rgb(210, 228, 238);
-  --btn-tertiary-text: rgb(12, 45, 75);
-  --btn-tertiary-hover-bg: rgb(222, 235, 242);
+  --btn-tertiary-border: rgb(198, 225, 240);
+  --btn-tertiary-text: rgb(25, 55, 82);
+  --btn-tertiary-hover-bg: rgb(228, 241, 248);
 
   --btn-ghost-bg: rgb(246, 251, 255);
-  --btn-ghost-border: rgb(210, 228, 238);
-  --btn-ghost-text: rgb(100, 135, 165);
-  --btn-ghost-hover-bg: rgb(240, 248, 253);
+  --btn-ghost-border: rgb(198, 225, 240);
+  --btn-ghost-text: rgb(50, 75, 95);
+  --btn-ghost-hover-bg: rgb(228, 241, 248);
 
-  --btn-disabled-bg: rgb(215, 228, 238);
-  --btn-disabled-text: rgb(140, 160, 178);
-  --btn-disabled-border: rgb(198, 215, 228);
+  --btn-disabled-bg: rgb(232, 242, 246);
+  --btn-disabled-text: rgb(144, 159, 172);
+  --btn-disabled-border: rgb(198, 225, 240);
 
-  --code-bg: rgb(246, 251, 255);
-  --code-inline-bg: rgb(226, 238, 246);
-  --code-inline-text: rgb(175, 120, 15);
+  --code-bg: rgb(236, 245, 249);
+  --code-inline-bg: rgb(218, 232, 238);
+  --code-inline-text: rgb(14, 116, 144);
 }
 
 /* ══════════════════════════════════════════════════════════════
-   THEME 4: CLIFF
+   THEME 5: CLIFF (Dylen Orbit Palette)
    ══════════════════════════════════════════════════════════════ */
+
 :root[data-theme="cliff"][data-mode="dark"],
 :root[data-color-theme="cliff"][data-theme="dark"],
 :root[data-color-theme="cliff"][data-mode="dark"] {
-  --bg-primary: 20, 14, 14;
-  --bg-secondary: 38, 28, 28;
-  --bg-tertiary: 52, 40, 38;
-  --input-disabled-bg: 24, 18, 18;
-  --input-disabled-text: 110, 94, 90;
-  --bg-surface-elevated: 46, 34, 34;
-  --glass-bg: 30, 22, 22;
-  --glass-bg-surface: 30, 22, 22;
-  --bg-progress-track: rgb(68, 54, 52);
+  color-scheme: dark;
+  --bg-primary: 32, 24, 24;
+  --bg-secondary: 46, 36, 34;
+  --bg-tertiary: 62, 48, 46;
+  --input-disabled-bg: 46, 36, 34;
+  --input-disabled-text: 99, 84, 81;
+  --bg-surface-elevated: 58, 44, 42;
+  --glass-bg: 46, 36, 34;
+  --glass-bg-surface: 46, 36, 34;
+  --bg-progress-track: rgb(62, 48, 46);
   --bg-progress-fill: rgb(42, 175, 182);
-  --bg-header-contrast: rgb(64, 46, 46);
+  --bg-header-contrast: rgb(250, 242, 230);
 
   --text-main: 250, 242, 230;
   --text-muted: 160, 140, 134;
   --text-contrast: 255, 255, 255;
-  --text-accent: 52, 195, 202;
+  --text-accent: 42, 175, 182;
 
   --border-default-rgb: 62, 48, 46;
   --border-focus-rgb: 42, 175, 182;
   --border-glass-rgb: 62, 48, 46;
 
-  --bg-root: rgb(20, 14, 14);
-  --bg-content: rgb(20, 14, 14);
-  --bg-tabs-bar: rgb(42, 32, 30);
-  --bg-header-row: rgb(30, 22, 22);
-  --bg-toolbar: rgb(48, 38, 36);
-  --bg-sidebar: rgb(30, 22, 22);
-  --bg-surface: rgb(38, 28, 28);
-  --bg-surface-raised: rgb(52, 40, 38);
-  --bg-surface-hover: rgb(66, 50, 48);
-  --bg-table-stripe: rgb(71, 54, 52);
+  --bg-root: rgb(32, 24, 24);
+  --bg-content: rgb(32, 24, 24);
+  --bg-tabs-bar: rgb(52, 40, 38);
+  --bg-header-row: rgb(46, 36, 34);
+  --bg-toolbar: rgb(46, 36, 34);
+  --bg-sidebar: rgb(46, 36, 34);
+  --bg-surface: rgb(58, 44, 42);
+  --bg-surface-raised: rgb(62, 48, 46);
+  --bg-surface-hover: rgb(62, 48, 46);
+  --bg-table-stripe: rgb(40, 31, 30);
 
   --border-default: rgb(62, 48, 46);
-  --border-subtle: rgb(45, 34, 32);
-  --border-strong: rgb(92, 74, 70);
+  --border-subtle: rgb(52, 40, 38);
+  --border-strong: rgb(100, 87, 83);
   --border-focus: rgb(42, 175, 182);
   --border-glass: rgb(62, 48, 46);
 
   --text-primary: rgb(250, 242, 230);
   --text-secondary: rgb(160, 140, 134);
-  --text-tertiary: rgb(125, 108, 102);
-  --text-disabled: rgb(105, 86, 80);
+  --text-tertiary: rgb(129, 112, 108);
+  --text-disabled: rgb(99, 84, 81);
 
-  --accent: rgb(246, 90, 68);
-  --accent-hover: rgb(252, 108, 86);
-  --accent-muted: rgb(65, 30, 26);
-  --accent-text: rgb(52, 195, 202);
+  --accent: rgb(42, 175, 182);
+  --accent-hover: rgb(76, 188, 194);
+  --accent-muted: rgb(34, 54, 56);
+  --accent-text: rgb(42, 175, 182);
 
   --btn-primary-bg: rgb(246, 90, 68);
+  --btn-primary-border: rgb(246, 90, 68);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(252, 108, 86);
+  --btn-primary-hover-bg: rgb(216, 81, 62);
+  --btn-primary-hover-border: rgb(216, 81, 62);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
-  --btn-secondary-bg: rgb(52, 40, 38);
-  --btn-secondary-border: rgb(72, 56, 52);
+  --btn-secondary-bg: rgb(62, 48, 46);
+  --btn-secondary-border: rgb(62, 48, 46);
   --btn-secondary-text: rgb(250, 242, 230);
-  --btn-secondary-hover-bg: rgb(66, 50, 48);
+  --btn-secondary-hover-bg: rgb(62, 48, 46);
 
-  --btn-tertiary-bg: rgb(38, 28, 28);
-  --btn-tertiary-border: rgb(52, 40, 38);
+  --btn-tertiary-bg: rgb(46, 36, 34);
+  --btn-tertiary-border: rgb(62, 48, 46);
   --btn-tertiary-text: rgb(250, 242, 230);
-  --btn-tertiary-hover-bg: rgb(46, 34, 34);
+  --btn-tertiary-hover-bg: rgb(62, 48, 46);
 
-  --btn-ghost-bg: rgb(30, 22, 22);
-  --btn-ghost-border: rgb(52, 40, 38);
+  --btn-ghost-bg: rgb(32, 24, 24);
+  --btn-ghost-border: rgb(62, 48, 46);
   --btn-ghost-text: rgb(160, 140, 134);
-  --btn-ghost-hover-bg: rgb(38, 28, 28);
+  --btn-ghost-hover-bg: rgb(62, 48, 46);
 
-  --btn-disabled-bg: rgb(32, 24, 24);
-  --btn-disabled-text: rgb(105, 86, 80);
-  --btn-disabled-border: rgb(45, 34, 32);
+  --btn-disabled-bg: rgb(46, 36, 34);
+  --btn-disabled-text: rgb(99, 84, 81);
+  --btn-disabled-border: rgb(62, 48, 46);
 
-  --code-bg: rgb(20, 14, 14);
-  --code-inline-bg: rgb(34, 26, 26);
-  --code-inline-text: rgb(52, 195, 202);
+  --code-bg: rgb(38, 30, 28);
+  --code-inline-bg: rgb(62, 48, 46);
+  --code-inline-text: rgb(42, 175, 182);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-color-theme="cliff"]:not([data-mode="dark"]) {
+    color-scheme: light;
+    --bg-primary: 252, 248, 242;
+    --bg-secondary: 240, 233, 220;
+    --bg-tertiary: 228, 220, 206;
+    --input-disabled-bg: 240, 233, 220;
+    --input-disabled-text: 176, 162, 157;
+    --bg-surface-elevated: 255, 253, 248;
+    --glass-bg: 240, 233, 220;
+    --glass-bg-surface: 240, 233, 220;
+    --bg-progress-track: rgb(228, 220, 206);
+    --bg-progress-fill: rgb(22, 118, 122);
+    --bg-header-contrast: rgb(74, 48, 42);
+
+    --text-main: 74, 48, 42;
+    --text-muted: 106, 82, 78;
+    --text-contrast: 255, 255, 255;
+    --text-accent: 22, 118, 122;
+
+    --border-default-rgb: 215, 200, 182;
+    --border-focus-rgb: 22, 118, 122;
+    --border-glass-rgb: 215, 200, 182;
+
+    --bg-root: rgb(252, 248, 242);
+    --bg-content: rgb(252, 248, 242);
+    --bg-tabs-bar: rgb(236, 228, 215);
+    --bg-header-row: rgb(247, 242, 234);
+    --bg-toolbar: rgb(244, 238, 227);
+    --bg-sidebar: rgb(240, 233, 220);
+    --bg-surface: rgb(255, 253, 248);
+    --bg-surface-raised: rgb(247, 242, 234);
+    --bg-surface-hover: rgb(237, 230, 218);
+    --bg-table-stripe: rgb(245, 240, 230);
+
+    --border-default: rgb(215, 200, 182);
+    --border-subtle: rgb(231, 220, 207);
+    --border-strong: rgb(184, 167, 151);
+    --border-focus: rgb(22, 118, 122);
+    --border-glass: rgb(215, 200, 182);
+
+    --text-primary: rgb(74, 48, 42);
+    --text-secondary: rgb(106, 82, 78);
+    --text-tertiary: rgb(141, 122, 117);
+    --text-disabled: rgb(176, 162, 157);
+
+    --accent: rgb(22, 118, 122);
+    --accent-hover: rgb(30, 107, 109);
+    --accent-muted: rgb(220, 230, 225);
+    --accent-text: rgb(22, 118, 122);
+
+    --btn-primary-bg: rgb(196, 62, 40);
+    --btn-primary-border: rgb(196, 62, 40);
+    --btn-primary-text: rgb(255, 255, 255);
+    --btn-primary-hover-bg: rgb(175, 60, 41);
+    --btn-primary-hover-border: rgb(175, 60, 41);
+    --btn-primary-hover-text: rgb(255, 255, 255);
+
+    --btn-secondary-bg: rgb(247, 242, 234);
+    --btn-secondary-border: rgb(215, 200, 182);
+    --btn-secondary-text: rgb(74, 48, 42);
+    --btn-secondary-hover-bg: rgb(237, 230, 218);
+
+    --btn-tertiary-bg: rgb(240, 233, 220);
+    --btn-tertiary-border: rgb(215, 200, 182);
+    --btn-tertiary-text: rgb(74, 48, 42);
+    --btn-tertiary-hover-bg: rgb(237, 230, 218);
+
+    --btn-ghost-bg: rgb(252, 248, 242);
+    --btn-ghost-border: rgb(215, 200, 182);
+    --btn-ghost-text: rgb(106, 82, 78);
+    --btn-ghost-hover-bg: rgb(237, 230, 218);
+
+    --btn-disabled-bg: rgb(240, 233, 220);
+    --btn-disabled-text: rgb(176, 162, 157);
+    --btn-disabled-border: rgb(215, 200, 182);
+
+    --code-bg: rgb(244, 238, 227);
+    --code-inline-bg: rgb(228, 220, 206);
+    --code-inline-text: rgb(22, 118, 122);
+  }
 }
 
 :root[data-theme="cliff"][data-mode="light"],
 :root[data-color-theme="cliff"][data-theme="light"],
 :root[data-color-theme="cliff"][data-mode="light"] {
+  color-scheme: light;
   --bg-primary: 252, 248, 242;
   --bg-secondary: 240, 233, 220;
   --bg-tertiary: 228, 220, 206;
-  --input-disabled-bg: 215, 205, 190;
-  --input-disabled-text: 140, 118, 100;
+  --input-disabled-bg: 240, 233, 220;
+  --input-disabled-text: 176, 162, 157;
   --bg-surface-elevated: 255, 253, 248;
-  --glass-bg: 254, 250, 246;
-  --glass-bg-surface: 254, 250, 246;
-  --bg-progress-track: rgb(200, 185, 165);
+  --glass-bg: 240, 233, 220;
+  --glass-bg-surface: 240, 233, 220;
+  --bg-progress-track: rgb(228, 220, 206);
   --bg-progress-fill: rgb(22, 118, 122);
-  --bg-header-contrast: rgb(62, 36, 30);
+  --bg-header-contrast: rgb(74, 48, 42);
 
   --text-main: 74, 48, 42;
   --text-muted: 106, 82, 78;
@@ -5417,385 +5952,570 @@
 
   --border-default-rgb: 215, 200, 182;
   --border-focus-rgb: 22, 118, 122;
-  --border-glass-rgb: 235, 220, 205;
+  --border-glass-rgb: 215, 200, 182;
 
-  --bg-root: rgb(254, 251, 246);
-  --bg-content: rgb(254, 251, 246);
-  --bg-tabs-bar: rgb(232, 223, 208);
-  --bg-header-row: rgb(248, 243, 235);
-  --bg-toolbar: rgb(240, 233, 222);
-  --bg-sidebar: rgb(248, 243, 235);
-  --bg-surface: rgb(240, 233, 220);
-  --bg-surface-raised: rgb(228, 220, 206);
-  --bg-surface-hover: rgb(218, 208, 192);
+  --bg-root: rgb(252, 248, 242);
+  --bg-content: rgb(252, 248, 242);
+  --bg-tabs-bar: rgb(236, 228, 215);
+  --bg-header-row: rgb(247, 242, 234);
+  --bg-toolbar: rgb(244, 238, 227);
+  --bg-sidebar: rgb(240, 233, 220);
+  --bg-surface: rgb(255, 253, 248);
+  --bg-surface-raised: rgb(247, 242, 234);
+  --bg-surface-hover: rgb(237, 230, 218);
+  --bg-table-stripe: rgb(245, 240, 230);
 
   --border-default: rgb(215, 200, 182);
-  --border-subtle: rgb(228, 218, 202);
-  --border-strong: rgb(188, 172, 150);
+  --border-subtle: rgb(231, 220, 207);
+  --border-strong: rgb(184, 167, 151);
   --border-focus: rgb(22, 118, 122);
-  --border-glass: rgb(235, 220, 205);
+  --border-glass: rgb(215, 200, 182);
 
   --text-primary: rgb(74, 48, 42);
   --text-secondary: rgb(106, 82, 78);
-  --text-tertiary: rgb(140, 115, 108);
-  --text-disabled: rgb(158, 138, 118);
+  --text-tertiary: rgb(141, 122, 117);
+  --text-disabled: rgb(176, 162, 157);
 
-  --accent: rgb(196, 62, 40);
-  --accent-hover: rgb(210, 76, 54);
-  --accent-muted: rgb(254, 232, 228);
+  --accent: rgb(22, 118, 122);
+  --accent-hover: rgb(30, 107, 109);
+  --accent-muted: rgb(220, 230, 225);
   --accent-text: rgb(22, 118, 122);
 
   --btn-primary-bg: rgb(196, 62, 40);
+  --btn-primary-border: rgb(196, 62, 40);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(210, 76, 54);
+  --btn-primary-hover-bg: rgb(175, 60, 41);
+  --btn-primary-hover-border: rgb(175, 60, 41);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
-  --btn-secondary-bg: rgb(230, 215, 195);
-  --btn-secondary-border: rgb(203, 188, 168);
-  --btn-secondary-text: rgb(62, 36, 30);
-  --btn-secondary-hover-bg: rgb(220, 205, 185);
+  --btn-secondary-bg: rgb(247, 242, 234);
+  --btn-secondary-border: rgb(215, 200, 182);
+  --btn-secondary-text: rgb(74, 48, 42);
+  --btn-secondary-hover-bg: rgb(237, 230, 218);
 
   --btn-tertiary-bg: rgb(240, 233, 220);
-  --btn-tertiary-border: rgb(220, 210, 195);
-  --btn-tertiary-text: rgb(62, 36, 30);
-  --btn-tertiary-hover-bg: rgb(232, 225, 210);
+  --btn-tertiary-border: rgb(215, 200, 182);
+  --btn-tertiary-text: rgb(74, 48, 42);
+  --btn-tertiary-hover-bg: rgb(237, 230, 218);
 
   --btn-ghost-bg: rgb(252, 248, 242);
-  --btn-ghost-border: rgb(220, 210, 195);
-  --btn-ghost-text: rgb(120, 100, 85);
-  --btn-ghost-hover-bg: rgb(247, 242, 234);
+  --btn-ghost-border: rgb(215, 200, 182);
+  --btn-ghost-text: rgb(106, 82, 78);
+  --btn-ghost-hover-bg: rgb(237, 230, 218);
 
-  --btn-disabled-bg: rgb(228, 218, 205);
-  --btn-disabled-text: rgb(158, 138, 118);
-  --btn-disabled-border: rgb(210, 200, 185);
+  --btn-disabled-bg: rgb(240, 233, 220);
+  --btn-disabled-text: rgb(176, 162, 157);
+  --btn-disabled-border: rgb(215, 200, 182);
 
-  --code-bg: rgb(252, 248, 242);
-  --code-inline-bg: rgb(232, 224, 212);
+  --code-bg: rgb(244, 238, 227);
+  --code-inline-bg: rgb(228, 220, 206);
   --code-inline-text: rgb(22, 118, 122);
 }
 
 /* ══════════════════════════════════════════════════════════════
-   THEME 5: LIBRARY
+   THEME 6: LIBRARY (Dylen Orbit Palette)
    ══════════════════════════════════════════════════════════════ */
+
 :root[data-theme="library"][data-mode="dark"],
 :root[data-color-theme="library"][data-theme="dark"],
 :root[data-color-theme="library"][data-mode="dark"] {
-  --bg-primary: 18, 16, 12;
-  --bg-secondary: 36, 32, 26;
-  --bg-tertiary: 50, 44, 36;
-  --input-disabled-bg: 22, 20, 16;
-  --input-disabled-text: 108, 98, 82;
-  --bg-surface-elevated: 44, 38, 30;
-  --glass-bg: 28, 25, 20;
-  --glass-bg-surface: 28, 25, 20;
-  --bg-progress-track: rgb(62, 56, 48);
-  --bg-progress-fill: rgb(217, 158, 63);
-  --bg-header-contrast: rgb(58, 52, 44);
+  color-scheme: dark;
+  --bg-primary: 30, 27, 22;
+  --bg-secondary: 44, 40, 32;
+  --bg-tertiary: 58, 52, 44;
+  --input-disabled-bg: 44, 40, 32;
+  --input-disabled-text: 95, 88, 77;
+  --bg-surface-elevated: 54, 48, 40;
+  --glass-bg: 44, 40, 32;
+  --glass-bg-surface: 44, 40, 32;
+  --bg-progress-track: rgb(58, 52, 44);
+  --bg-progress-fill: rgb(105, 135, 220);
+  --bg-header-contrast: rgb(245, 238, 225);
 
   --text-main: 245, 238, 225;
   --text-muted: 155, 145, 128;
   --text-contrast: 255, 255, 255;
-  --text-accent: 225, 170, 75;
+  --text-accent: 105, 135, 220;
 
   --border-default-rgb: 58, 52, 44;
-  --border-focus-rgb: 217, 158, 63;
+  --border-focus-rgb: 105, 135, 220;
   --border-glass-rgb: 58, 52, 44;
 
-  --bg-root: rgb(18, 16, 12);
-  --bg-content: rgb(18, 16, 12);
-  --bg-tabs-bar: rgb(40, 36, 28);
-  --bg-header-row: rgb(28, 25, 20);
-  --bg-toolbar: rgb(46, 41, 33);
-  --bg-sidebar: rgb(28, 25, 20);
-  --bg-surface: rgb(36, 32, 26);
-  --bg-surface-raised: rgb(50, 44, 36);
-  --bg-surface-hover: rgb(64, 56, 46);
-  --bg-table-stripe: rgb(69, 60, 50);
+  --bg-root: rgb(30, 27, 22);
+  --bg-content: rgb(30, 27, 22);
+  --bg-tabs-bar: rgb(49, 44, 36);
+  --bg-header-row: rgb(44, 40, 32);
+  --bg-toolbar: rgb(44, 40, 32);
+  --bg-sidebar: rgb(44, 40, 32);
+  --bg-surface: rgb(54, 48, 40);
+  --bg-surface-raised: rgb(58, 52, 44);
+  --bg-surface-hover: rgb(58, 52, 44);
+  --bg-table-stripe: rgb(38, 34, 28);
 
   --border-default: rgb(58, 52, 44);
-  --border-subtle: rgb(44, 39, 32);
-  --border-strong: rgb(88, 78, 66);
-  --border-focus: rgb(217, 158, 63);
+  --border-subtle: rgb(48, 43, 36);
+  --border-strong: rgb(95, 89, 80);
+  --border-focus: rgb(105, 135, 220);
   --border-glass: rgb(58, 52, 44);
 
   --text-primary: rgb(245, 238, 225);
   --text-secondary: rgb(155, 145, 128);
-  --text-tertiary: rgb(120, 110, 95);
-  --text-disabled: rgb(102, 92, 75);
+  --text-tertiary: rgb(125, 117, 103);
+  --text-disabled: rgb(95, 88, 77);
 
-  --accent: rgb(217, 158, 63);
-  --accent-hover: rgb(227, 172, 85);
-  --accent-muted: rgb(65, 48, 22);
-  --accent-text: rgb(225, 170, 75);
+  --accent: rgb(105, 135, 220);
+  --accent-hover: rgb(129, 154, 226);
+  --accent-muted: rgb(45, 49, 62);
+  --accent-text: rgb(105, 135, 220);
 
   --btn-primary-bg: rgb(217, 158, 63);
+  --btn-primary-border: rgb(217, 158, 63);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(227, 172, 85);
+  --btn-primary-hover-bg: rgb(191, 140, 57);
+  --btn-primary-hover-border: rgb(191, 140, 57);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
-  --btn-secondary-bg: rgb(50, 44, 36);
-  --btn-secondary-border: rgb(70, 62, 50);
+  --btn-secondary-bg: rgb(58, 52, 44);
+  --btn-secondary-border: rgb(58, 52, 44);
   --btn-secondary-text: rgb(245, 238, 225);
-  --btn-secondary-hover-bg: rgb(64, 56, 46);
+  --btn-secondary-hover-bg: rgb(58, 52, 44);
 
-  --btn-tertiary-bg: rgb(36, 32, 26);
-  --btn-tertiary-border: rgb(50, 44, 36);
+  --btn-tertiary-bg: rgb(44, 40, 32);
+  --btn-tertiary-border: rgb(58, 52, 44);
   --btn-tertiary-text: rgb(245, 238, 225);
-  --btn-tertiary-hover-bg: rgb(44, 38, 30);
+  --btn-tertiary-hover-bg: rgb(58, 52, 44);
 
-  --btn-ghost-bg: rgb(28, 25, 20);
-  --btn-ghost-border: rgb(50, 44, 36);
+  --btn-ghost-bg: rgb(30, 27, 22);
+  --btn-ghost-border: rgb(58, 52, 44);
   --btn-ghost-text: rgb(155, 145, 128);
-  --btn-ghost-hover-bg: rgb(36, 32, 26);
+  --btn-ghost-hover-bg: rgb(58, 52, 44);
 
-  --btn-disabled-bg: rgb(30, 27, 22);
-  --btn-disabled-text: rgb(102, 92, 75);
-  --btn-disabled-border: rgb(44, 39, 32);
+  --btn-disabled-bg: rgb(44, 40, 32);
+  --btn-disabled-text: rgb(95, 88, 77);
+  --btn-disabled-border: rgb(58, 52, 44);
 
-  --code-bg: rgb(18, 16, 12);
-  --code-inline-bg: rgb(32, 28, 22);
-  --code-inline-text: rgb(225, 170, 75);
+  --code-bg: rgb(36, 33, 26);
+  --code-inline-bg: rgb(58, 52, 44);
+  --code-inline-text: rgb(105, 135, 220);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-color-theme="library"]:not([data-mode="dark"]) {
+    color-scheme: light;
+    --bg-primary: 250, 247, 240;
+    --bg-secondary: 238, 233, 218;
+    --bg-tertiary: 228, 220, 204;
+    --input-disabled-bg: 238, 233, 218;
+    --input-disabled-text: 172, 165, 153;
+    --bg-surface-elevated: 255, 253, 248;
+    --glass-bg: 238, 233, 218;
+    --glass-bg-surface: 238, 233, 218;
+    --bg-progress-track: rgb(228, 220, 204);
+    --bg-progress-fill: rgb(52, 70, 128);
+    --bg-header-contrast: rgb(62, 50, 35);
+
+    --text-main: 62, 50, 35;
+    --text-muted: 100, 90, 72;
+    --text-contrast: 255, 255, 255;
+    --text-accent: 52, 70, 128;
+
+    --border-default-rgb: 212, 200, 182;
+    --border-focus-rgb: 52, 70, 128;
+    --border-glass-rgb: 212, 200, 182;
+
+    --bg-root: rgb(250, 247, 240);
+    --bg-content: rgb(250, 247, 240);
+    --bg-tabs-bar: rgb(234, 228, 213);
+    --bg-header-row: rgb(245, 240, 230);
+    --bg-toolbar: rgb(242, 236, 224);
+    --bg-sidebar: rgb(238, 233, 218);
+    --bg-surface: rgb(255, 253, 248);
+    --bg-surface-raised: rgb(245, 240, 230);
+    --bg-surface-hover: rgb(233, 226, 210);
+    --bg-table-stripe: rgb(243, 239, 228);
+
+    --border-default: rgb(212, 200, 182);
+    --border-subtle: rgb(228, 220, 206);
+    --border-strong: rgb(179, 167, 150);
+    --border-focus: rgb(52, 70, 128);
+    --border-glass: rgb(212, 200, 182);
+
+    --text-primary: rgb(62, 50, 35);
+    --text-secondary: rgb(100, 90, 72);
+    --text-tertiary: rgb(136, 128, 112);
+    --text-disabled: rgb(172, 165, 153);
+
+    --accent: rgb(52, 70, 128);
+    --accent-hover: rgb(54, 67, 113);
+    --accent-muted: rgb(222, 222, 224);
+    --accent-text: rgb(52, 70, 128);
+
+    --btn-primary-bg: rgb(133, 77, 14);
+    --btn-primary-border: rgb(133, 77, 14);
+    --btn-primary-text: rgb(255, 255, 255);
+    --btn-primary-hover-bg: rgb(121, 73, 18);
+    --btn-primary-hover-border: rgb(121, 73, 18);
+    --btn-primary-hover-text: rgb(255, 255, 255);
+
+    --btn-secondary-bg: rgb(245, 240, 230);
+    --btn-secondary-border: rgb(212, 200, 182);
+    --btn-secondary-text: rgb(62, 50, 35);
+    --btn-secondary-hover-bg: rgb(233, 226, 210);
+
+    --btn-tertiary-bg: rgb(238, 233, 218);
+    --btn-tertiary-border: rgb(212, 200, 182);
+    --btn-tertiary-text: rgb(62, 50, 35);
+    --btn-tertiary-hover-bg: rgb(233, 226, 210);
+
+    --btn-ghost-bg: rgb(250, 247, 240);
+    --btn-ghost-border: rgb(212, 200, 182);
+    --btn-ghost-text: rgb(100, 90, 72);
+    --btn-ghost-hover-bg: rgb(233, 226, 210);
+
+    --btn-disabled-bg: rgb(238, 233, 218);
+    --btn-disabled-text: rgb(172, 165, 153);
+    --btn-disabled-border: rgb(212, 200, 182);
+
+    --code-bg: rgb(242, 237, 225);
+    --code-inline-bg: rgb(228, 220, 204);
+    --code-inline-text: rgb(52, 70, 128);
+  }
 }
 
 :root[data-theme="library"][data-mode="light"],
 :root[data-color-theme="library"][data-theme="light"],
 :root[data-color-theme="library"][data-mode="light"] {
+  color-scheme: light;
   --bg-primary: 250, 247, 240;
   --bg-secondary: 238, 233, 218;
   --bg-tertiary: 228, 220, 204;
-  --input-disabled-bg: 215, 206, 188;
-  --input-disabled-text: 135, 120, 98;
+  --input-disabled-bg: 238, 233, 218;
+  --input-disabled-text: 172, 165, 153;
   --bg-surface-elevated: 255, 253, 248;
-  --glass-bg: 252, 250, 244;
-  --glass-bg-surface: 252, 250, 244;
-  --bg-progress-track: rgb(200, 190, 175);
-  --bg-progress-fill: rgb(133, 77, 14);
-  --bg-header-contrast: rgb(50, 38, 25);
+  --glass-bg: 238, 233, 218;
+  --glass-bg-surface: 238, 233, 218;
+  --bg-progress-track: rgb(228, 220, 204);
+  --bg-progress-fill: rgb(52, 70, 128);
+  --bg-header-contrast: rgb(62, 50, 35);
 
   --text-main: 62, 50, 35;
   --text-muted: 100, 90, 72;
   --text-contrast: 255, 255, 255;
-  --text-accent: 133, 77, 14;
+  --text-accent: 52, 70, 128;
 
   --border-default-rgb: 212, 200, 182;
-  --border-focus-rgb: 133, 77, 14;
-  --border-glass-rgb: 232, 220, 200;
+  --border-focus-rgb: 52, 70, 128;
+  --border-glass-rgb: 212, 200, 182;
 
-  --bg-root: rgb(253, 250, 244);
-  --bg-content: rgb(253, 250, 244);
-  --bg-tabs-bar: rgb(230, 224, 208);
-  --bg-header-row: rgb(246, 242, 232);
-  --bg-toolbar: rgb(238, 233, 220);
-  --bg-sidebar: rgb(246, 242, 232);
-  --bg-surface: rgb(238, 233, 218);
-  --bg-surface-raised: rgb(228, 220, 204);
-  --bg-surface-hover: rgb(218, 208, 190);
+  --bg-root: rgb(250, 247, 240);
+  --bg-content: rgb(250, 247, 240);
+  --bg-tabs-bar: rgb(234, 228, 213);
+  --bg-header-row: rgb(245, 240, 230);
+  --bg-toolbar: rgb(242, 236, 224);
+  --bg-sidebar: rgb(238, 233, 218);
+  --bg-surface: rgb(255, 253, 248);
+  --bg-surface-raised: rgb(245, 240, 230);
+  --bg-surface-hover: rgb(233, 226, 210);
+  --bg-table-stripe: rgb(243, 239, 228);
 
   --border-default: rgb(212, 200, 182);
-  --border-subtle: rgb(226, 216, 198);
-  --border-strong: rgb(185, 172, 150);
-  --border-focus: rgb(133, 77, 14);
-  --border-glass: rgb(232, 220, 200);
+  --border-subtle: rgb(228, 220, 206);
+  --border-strong: rgb(179, 167, 150);
+  --border-focus: rgb(52, 70, 128);
+  --border-glass: rgb(212, 200, 182);
 
   --text-primary: rgb(62, 50, 35);
   --text-secondary: rgb(100, 90, 72);
-  --text-tertiary: rgb(135, 122, 100);
-  --text-disabled: rgb(155, 140, 118);
+  --text-tertiary: rgb(136, 128, 112);
+  --text-disabled: rgb(172, 165, 153);
 
-  --accent: rgb(133, 77, 14);
-  --accent-hover: rgb(146, 90, 28);
-  --accent-muted: rgb(248, 236, 218);
-  --accent-text: rgb(133, 77, 14);
+  --accent: rgb(52, 70, 128);
+  --accent-hover: rgb(54, 67, 113);
+  --accent-muted: rgb(222, 222, 224);
+  --accent-text: rgb(52, 70, 128);
 
   --btn-primary-bg: rgb(133, 77, 14);
+  --btn-primary-border: rgb(133, 77, 14);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(146, 90, 28);
+  --btn-primary-hover-bg: rgb(121, 73, 18);
+  --btn-primary-hover-border: rgb(121, 73, 18);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
-  --btn-secondary-bg: rgb(228, 215, 190);
-  --btn-secondary-border: rgb(200, 188, 168);
-  --btn-secondary-text: rgb(50, 38, 25);
-  --btn-secondary-hover-bg: rgb(218, 205, 180);
+  --btn-secondary-bg: rgb(245, 240, 230);
+  --btn-secondary-border: rgb(212, 200, 182);
+  --btn-secondary-text: rgb(62, 50, 35);
+  --btn-secondary-hover-bg: rgb(233, 226, 210);
 
   --btn-tertiary-bg: rgb(238, 233, 218);
-  --btn-tertiary-border: rgb(218, 210, 192);
-  --btn-tertiary-text: rgb(50, 38, 25);
-  --btn-tertiary-hover-bg: rgb(228, 222, 206);
+  --btn-tertiary-border: rgb(212, 200, 182);
+  --btn-tertiary-text: rgb(62, 50, 35);
+  --btn-tertiary-hover-bg: rgb(233, 226, 210);
 
   --btn-ghost-bg: rgb(250, 247, 240);
-  --btn-ghost-border: rgb(218, 210, 192);
-  --btn-ghost-text: rgb(115, 105, 90);
-  --btn-ghost-hover-bg: rgb(244, 240, 232);
+  --btn-ghost-border: rgb(212, 200, 182);
+  --btn-ghost-text: rgb(100, 90, 72);
+  --btn-ghost-hover-bg: rgb(233, 226, 210);
 
-  --btn-disabled-bg: rgb(228, 220, 205);
-  --btn-disabled-text: rgb(155, 140, 118);
-  --btn-disabled-border: rgb(210, 202, 185);
+  --btn-disabled-bg: rgb(238, 233, 218);
+  --btn-disabled-text: rgb(172, 165, 153);
+  --btn-disabled-border: rgb(212, 200, 182);
 
-  --code-bg: rgb(250, 247, 240);
-  --code-inline-bg: rgb(232, 225, 210);
-  --code-inline-text: rgb(133, 77, 14);
+  --code-bg: rgb(242, 237, 225);
+  --code-inline-bg: rgb(228, 220, 204);
+  --code-inline-text: rgb(52, 70, 128);
 }
 
 /* ══════════════════════════════════════════════════════════════
-   THEME 6: AURORA
+   THEME 7: AURORA (Dylen Orbit Palette)
    ══════════════════════════════════════════════════════════════ */
+
 :root[data-theme="aurora"][data-mode="dark"],
 :root[data-color-theme="aurora"][data-theme="dark"],
 :root[data-color-theme="aurora"][data-mode="dark"] {
-  --bg-primary: 10, 8, 18;
-  --bg-secondary: 24, 18, 38;
-  --bg-tertiary: 36, 28, 56;
-  --input-disabled-bg: 18, 14, 28;
-  --input-disabled-text: 110, 100, 135;
-  --bg-surface-elevated: 30, 24, 48;
-  --glass-bg: 20, 16, 32;
-  --glass-bg-surface: 20, 16, 32;
-  --bg-progress-track: rgb(48, 38, 70);
-  --bg-progress-fill: rgb(52, 211, 153);
-  --bg-header-contrast: rgb(12, 9, 20);
+  color-scheme: dark;
+  --bg-primary: 18, 14, 28;
+  --bg-secondary: 26, 20, 42;
+  --bg-tertiary: 36, 28, 58;
+  --input-disabled-bg: 26, 20, 42;
+  --input-disabled-text: 95, 89, 115;
+  --bg-surface-elevated: 32, 25, 52;
+  --glass-bg: 26, 20, 42;
+  --glass-bg-surface: 26, 20, 42;
+  --bg-progress-track: rgb(36, 28, 58);
+  --bg-progress-fill: rgb(96, 165, 250);
+  --bg-header-contrast: rgb(245, 243, 255);
 
   --text-main: 245, 243, 255;
   --text-muted: 167, 158, 196;
   --text-contrast: 255, 255, 255;
-  --text-accent: 82, 225, 170;
+  --text-accent: 96, 165, 250;
 
   --border-default-rgb: 58, 46, 84;
-  --border-focus-rgb: 82, 225, 170;
+  --border-focus-rgb: 96, 165, 250;
   --border-glass-rgb: 58, 46, 84;
 
-  --bg-root: rgb(10, 8, 18);
-  --bg-content: rgb(10, 8, 18);
-  --bg-tabs-bar: rgb(26, 20, 42);
-  --bg-header-row: rgb(16, 12, 26);
-  --bg-toolbar: rgb(32, 25, 50);
-  --bg-sidebar: rgb(16, 12, 26);
-  --bg-surface: rgb(24, 18, 38);
-  --bg-surface-raised: rgb(36, 28, 56);
-  --bg-surface-hover: rgb(48, 38, 74);
-  --bg-table-stripe: rgb(52, 41, 80);
+  --bg-root: rgb(18, 14, 28);
+  --bg-content: rgb(18, 14, 28);
+  --bg-tabs-bar: rgb(30, 23, 48);
+  --bg-header-row: rgb(26, 20, 42);
+  --bg-toolbar: rgb(26, 20, 42);
+  --bg-sidebar: rgb(26, 20, 42);
+  --bg-surface: rgb(32, 25, 52);
+  --bg-surface-raised: rgb(36, 28, 58);
+  --bg-surface-hover: rgb(30, 35, 66);
+  --bg-table-stripe: rgb(22, 17, 36);
 
   --border-default: rgb(58, 46, 84);
-  --border-subtle: rgb(38, 30, 56);
-  --border-strong: rgb(82, 66, 115);
-  --border-focus: rgb(82, 225, 170);
+  --border-subtle: rgb(44, 35, 64);
+  --border-strong: rgb(95, 85, 118);
+  --border-focus: rgb(96, 165, 250);
   --border-glass: rgb(58, 46, 84);
 
   --text-primary: rgb(245, 243, 255);
   --text-secondary: rgb(167, 158, 196);
-  --text-tertiary: rgb(130, 120, 160);
-  --text-disabled: rgb(98, 90, 125);
+  --text-tertiary: rgb(131, 123, 156);
+  --text-disabled: rgb(95, 89, 115);
 
-  --accent: rgb(112, 88, 186);
-  --accent-hover: rgb(126, 102, 200);
-  --accent-muted: rgb(48, 36, 76);
-  --accent-text: rgb(82, 225, 170);
+  --accent: rgb(96, 165, 250);
+  --accent-hover: rgb(121, 179, 251);
+  --accent-muted: rgb(34, 44, 72);
+  --accent-text: rgb(96, 165, 250);
 
   --btn-primary-bg: rgb(112, 88, 186);
+  --btn-primary-border: rgb(112, 88, 186);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(126, 102, 200);
+  --btn-primary-hover-bg: rgb(99, 78, 164);
+  --btn-primary-hover-border: rgb(99, 78, 164);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
-  --btn-secondary-bg: rgb(24, 52, 42);
-  --btn-secondary-border: rgb(42, 110, 84);
-  --btn-secondary-text: rgb(110, 231, 183);
-  --btn-secondary-hover-bg: rgb(32, 68, 54);
+  --btn-secondary-bg: rgb(36, 28, 58);
+  --btn-secondary-border: rgb(58, 46, 84);
+  --btn-secondary-text: rgb(245, 243, 255);
+  --btn-secondary-hover-bg: rgb(30, 35, 66);
 
-  --btn-tertiary-bg: rgb(36, 28, 56);
+  --btn-tertiary-bg: rgb(26, 20, 42);
   --btn-tertiary-border: rgb(58, 46, 84);
   --btn-tertiary-text: rgb(245, 243, 255);
-  --btn-tertiary-hover-bg: rgb(44, 34, 68);
+  --btn-tertiary-hover-bg: rgb(30, 35, 66);
 
-  --btn-ghost-bg: rgb(20, 16, 32);
+  --btn-ghost-bg: rgb(18, 14, 28);
   --btn-ghost-border: rgb(58, 46, 84);
   --btn-ghost-text: rgb(167, 158, 196);
-  --btn-ghost-hover-bg: rgb(26, 20, 42);
+  --btn-ghost-hover-bg: rgb(30, 35, 66);
 
-  --btn-disabled-bg: rgb(24, 18, 38);
-  --btn-disabled-text: rgb(98, 90, 125);
-  --btn-disabled-border: rgb(48, 40, 68);
+  --btn-disabled-bg: rgb(26, 20, 42);
+  --btn-disabled-text: rgb(95, 89, 115);
+  --btn-disabled-border: rgb(58, 46, 84);
 
-  --code-bg: rgb(10, 8, 18);
-  --code-inline-bg: rgb(22, 16, 34);
-  --code-inline-text: rgb(82, 225, 170);
+  --code-bg: rgb(21, 16, 34);
+  --code-inline-bg: rgb(36, 28, 58);
+  --code-inline-text: rgb(96, 165, 250);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-color-theme="aurora"]:not([data-mode="dark"]) {
+    color-scheme: light;
+    --bg-primary: 250, 250, 254;
+    --bg-secondary: 243, 244, 252;
+    --bg-tertiary: 235, 237, 248;
+    --input-disabled-bg: 243, 244, 252;
+    --input-disabled-text: 174, 172, 191;
+    --bg-surface-elevated: 255, 255, 255;
+    --glass-bg: 243, 244, 252;
+    --glass-bg-surface: 243, 244, 252;
+    --bg-progress-track: rgb(235, 237, 248);
+    --bg-progress-fill: rgb(37, 99, 235);
+    --bg-header-contrast: rgb(18, 14, 28);
+
+    --text-main: 18, 14, 28;
+    --text-muted: 104, 100, 132;
+    --text-contrast: 255, 255, 255;
+    --text-accent: 37, 99, 235;
+
+    --border-default-rgb: 216, 220, 238;
+    --border-focus-rgb: 37, 99, 235;
+    --border-glass-rgb: 216, 220, 238;
+
+    --bg-root: rgb(250, 250, 254);
+    --bg-content: rgb(250, 250, 254);
+    --bg-tabs-bar: rgb(240, 242, 251);
+    --bg-header-row: rgb(240, 242, 252);
+    --bg-toolbar: rgb(242, 243, 252);
+    --bg-sidebar: rgb(243, 244, 252);
+    --bg-surface: rgb(255, 255, 255);
+    --bg-surface-raised: rgb(240, 242, 252);
+    --bg-surface-hover: rgb(240, 249, 255);
+    --bg-table-stripe: rgb(246, 247, 253);
+
+    --border-default: rgb(216, 220, 238);
+    --border-subtle: rgb(230, 233, 245);
+    --border-strong: rgb(172, 175, 192);
+    --border-focus: rgb(37, 99, 235);
+    --border-glass: rgb(216, 220, 238);
+
+    --text-primary: rgb(18, 14, 28);
+    --text-secondary: rgb(104, 100, 132);
+    --text-tertiary: rgb(139, 136, 161);
+    --text-disabled: rgb(174, 172, 191);
+
+    --accent: rgb(37, 99, 235);
+    --accent-hover: rgb(34, 85, 202);
+    --accent-muted: rgb(220, 229, 251);
+    --accent-text: rgb(37, 99, 235);
+
+    --btn-primary-bg: rgb(102, 88, 190);
+    --btn-primary-border: rgb(102, 88, 190);
+    --btn-primary-text: rgb(255, 255, 255);
+    --btn-primary-hover-bg: rgb(94, 82, 170);
+    --btn-primary-hover-border: rgb(94, 82, 170);
+    --btn-primary-hover-text: rgb(255, 255, 255);
+
+    --btn-secondary-bg: rgb(240, 242, 252);
+    --btn-secondary-border: rgb(216, 220, 238);
+    --btn-secondary-text: rgb(18, 14, 28);
+    --btn-secondary-hover-bg: rgb(240, 249, 255);
+
+    --btn-tertiary-bg: rgb(243, 244, 252);
+    --btn-tertiary-border: rgb(216, 220, 238);
+    --btn-tertiary-text: rgb(18, 14, 28);
+    --btn-tertiary-hover-bg: rgb(240, 249, 255);
+
+    --btn-ghost-bg: rgb(250, 250, 254);
+    --btn-ghost-border: rgb(216, 220, 238);
+    --btn-ghost-text: rgb(104, 100, 132);
+    --btn-ghost-hover-bg: rgb(240, 249, 255);
+
+    --btn-disabled-bg: rgb(243, 244, 252);
+    --btn-disabled-text: rgb(174, 172, 191);
+    --btn-disabled-border: rgb(216, 220, 238);
+
+    --code-bg: rgb(245, 246, 253);
+    --code-inline-bg: rgb(235, 237, 248);
+    --code-inline-text: rgb(37, 99, 235);
+  }
 }
 
 :root[data-theme="aurora"][data-mode="light"],
 :root[data-color-theme="aurora"][data-theme="light"],
 :root[data-color-theme="aurora"][data-mode="light"] {
+  color-scheme: light;
   --bg-primary: 250, 250, 254;
   --bg-secondary: 243, 244, 252;
   --bg-tertiary: 235, 237, 248;
-  --input-disabled-bg: 228, 232, 244;
-  --input-disabled-text: 148, 154, 178;
+  --input-disabled-bg: 243, 244, 252;
+  --input-disabled-text: 174, 172, 191;
   --bg-surface-elevated: 255, 255, 255;
-  --glass-bg: 255, 255, 255;
-  --glass-bg-surface: 255, 255, 255;
-  --bg-progress-track: rgb(218, 224, 236);
-  --bg-progress-fill: rgb(16, 185, 129);
-  --bg-header-contrast: rgb(45, 40, 66);
+  --glass-bg: 243, 244, 252;
+  --glass-bg-surface: 243, 244, 252;
+  --bg-progress-track: rgb(235, 237, 248);
+  --bg-progress-fill: rgb(37, 99, 235);
+  --bg-header-contrast: rgb(18, 14, 28);
 
   --text-main: 18, 14, 28;
   --text-muted: 104, 100, 132;
   --text-contrast: 255, 255, 255;
-  --text-accent: 5, 150, 105;
+  --text-accent: 37, 99, 235;
 
   --border-default-rgb: 216, 220, 238;
-  --border-focus-rgb: 102, 88, 190;
-  --border-glass-rgb: 220, 225, 242;
+  --border-focus-rgb: 37, 99, 235;
+  --border-glass-rgb: 216, 220, 238;
 
-  --bg-root: rgb(252, 252, 255);
-  --bg-content: rgb(252, 252, 255);
-  --bg-tabs-bar: rgb(230, 232, 246);
-  --bg-header-row: rgb(246, 247, 254);
-  --bg-toolbar: rgb(239, 240, 250);
-  --bg-sidebar: rgb(246, 247, 254);
-  --bg-surface: rgb(243, 244, 252);
-  --bg-surface-raised: rgb(235, 237, 248);
-  --bg-surface-hover: rgb(225, 228, 244);
+  --bg-root: rgb(250, 250, 254);
+  --bg-content: rgb(250, 250, 254);
+  --bg-tabs-bar: rgb(240, 242, 251);
+  --bg-header-row: rgb(240, 242, 252);
+  --bg-toolbar: rgb(242, 243, 252);
+  --bg-sidebar: rgb(243, 244, 252);
+  --bg-surface: rgb(255, 255, 255);
+  --bg-surface-raised: rgb(240, 242, 252);
+  --bg-surface-hover: rgb(240, 249, 255);
+  --bg-table-stripe: rgb(246, 247, 253);
 
   --border-default: rgb(216, 220, 238);
-  --border-subtle: rgb(228, 232, 246);
-  --border-strong: rgb(190, 196, 224);
-  --border-focus: rgb(102, 88, 190);
-  --border-glass: rgb(220, 225, 242);
+  --border-subtle: rgb(230, 233, 245);
+  --border-strong: rgb(172, 175, 192);
+  --border-focus: rgb(37, 99, 235);
+  --border-glass: rgb(216, 220, 238);
 
   --text-primary: rgb(18, 14, 28);
   --text-secondary: rgb(104, 100, 132);
-  --text-tertiary: rgb(135, 130, 165);
-  --text-disabled: rgb(148, 154, 178);
+  --text-tertiary: rgb(139, 136, 161);
+  --text-disabled: rgb(174, 172, 191);
 
-  --accent: rgb(102, 88, 190);
-  --accent-hover: rgb(90, 76, 175);
-  --accent-muted: rgb(238, 234, 254);
-  --accent-text: rgb(5, 150, 105);
+  --accent: rgb(37, 99, 235);
+  --accent-hover: rgb(34, 85, 202);
+  --accent-muted: rgb(220, 229, 251);
+  --accent-text: rgb(37, 99, 235);
 
   --btn-primary-bg: rgb(102, 88, 190);
+  --btn-primary-border: rgb(102, 88, 190);
   --btn-primary-text: rgb(255, 255, 255);
-  --btn-primary-hover-bg: rgb(90, 76, 175);
+  --btn-primary-hover-bg: rgb(94, 82, 170);
+  --btn-primary-hover-border: rgb(94, 82, 170);
   --btn-primary-hover-text: rgb(255, 255, 255);
 
-  --btn-secondary-bg: rgb(236, 253, 245);
-  --btn-secondary-border: rgb(167, 243, 208);
-  --btn-secondary-text: rgb(5, 150, 105);
-  --btn-secondary-hover-bg: rgb(209, 250, 229);
+  --btn-secondary-bg: rgb(240, 242, 252);
+  --btn-secondary-border: rgb(216, 220, 238);
+  --btn-secondary-text: rgb(18, 14, 28);
+  --btn-secondary-hover-bg: rgb(240, 249, 255);
 
-  --btn-tertiary-bg: rgb(254, 243, 199);
-  --btn-tertiary-border: rgb(253, 230, 138);
-  --btn-tertiary-text: rgb(180, 83, 9);
-  --btn-tertiary-hover-bg: rgb(253, 230, 138);
+  --btn-tertiary-bg: rgb(243, 244, 252);
+  --btn-tertiary-border: rgb(216, 220, 238);
+  --btn-tertiary-text: rgb(18, 14, 28);
+  --btn-tertiary-hover-bg: rgb(240, 249, 255);
 
-  --btn-ghost-bg: rgb(239, 246, 255);
-  --btn-ghost-border: rgb(191, 219, 254);
-  --btn-ghost-text: rgb(37, 99, 235);
-  --btn-ghost-hover-bg: rgb(219, 234, 254);
+  --btn-ghost-bg: rgb(250, 250, 254);
+  --btn-ghost-border: rgb(216, 220, 238);
+  --btn-ghost-text: rgb(104, 100, 132);
+  --btn-ghost-hover-bg: rgb(240, 249, 255);
 
-  --btn-disabled-bg: rgb(228, 232, 244);
-  --btn-disabled-text: rgb(148, 154, 178);
+  --btn-disabled-bg: rgb(243, 244, 252);
+  --btn-disabled-text: rgb(174, 172, 191);
   --btn-disabled-border: rgb(216, 220, 238);
 
-  --code-bg: rgb(248, 246, 254);
-  --code-inline-bg: rgb(230, 234, 248);
-  --code-inline-text: rgb(5, 150, 105);
+  --code-bg: rgb(245, 246, 253);
+  --code-inline-bg: rgb(235, 237, 248);
+  --code-inline-text: rgb(37, 99, 235);
 }
 
 /* ── Theme Dropdown Component & Swatches ── */
@@ -5860,8 +6580,8 @@
 }
 
 .theme-mode-btn.active {
-  background: var(--accent);
-  color: rgb(255, 255, 255);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .theme-dropdown-divider {
@@ -5910,12 +6630,13 @@
   border: 1px solid var(--border-default);
 }
 
-.theme-swatch-focus   { background: rgb(9, 105, 218); }
+.theme-swatch-classic { background: linear-gradient(135deg, rgb(249, 249, 249) 50%, rgb(33, 33, 33) 50%); }
+.theme-swatch-focus   { background: linear-gradient(135deg, rgb(9, 105, 218) 50%, rgb(234, 238, 242) 50%); }
 .theme-swatch-forest  { background: linear-gradient(135deg, rgb(46, 125, 50) 50%, rgb(124, 88, 52) 50%); }
 .theme-swatch-ocean   { background: linear-gradient(135deg, rgb(14, 116, 144) 50%, rgb(210, 170, 55) 50%); }
 .theme-swatch-cliff   { background: linear-gradient(135deg, rgb(196, 62, 40) 50%, rgb(22, 118, 122) 50%); }
 .theme-swatch-library { background: linear-gradient(135deg, rgb(133, 77, 14) 50%, rgb(52, 70, 128) 50%); }
-.theme-swatch-aurora  { background: linear-gradient(135deg, rgb(102, 88, 190) 50%, rgb(14, 165, 233) 50%); }
+.theme-swatch-aurora  { background: linear-gradient(135deg, rgb(102, 88, 190) 50%, rgb(37, 99, 235) 50%); }
 
 /* Hide redundant theme switcher when tool is embedded in workspace iframe */
 .inside-iframe .theme-dropdown-wrapper {
@@ -7214,4 +7935,175 @@ pre[class*="language-"] {
   justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 0.25rem;
+}
+
+/* ── Modern Sleek & Responsive UI Polish ── */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Hide empty sidebar count badges (prevents stray empty pills) */
+.sidebar-panel-badge:empty {
+  display: none;
+}
+
+/* Sleek ghost-first secondary toolbar buttons (reduces visual box clutter) */
+.app-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.app-header-toolbar {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 10px;
+  gap: 4px;
+}
+
+.app-header-toolbar .btn:not(.btn-primary):not(.btn-success):not(.btn-gradient-blue):not(.btn-gradient-green),
+.app-header-toolbar .btn-icon:not(.active) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.app-header-toolbar .btn:not(.btn-primary):not(.btn-success):not(.btn-gradient-blue):not(.btn-gradient-green):hover,
+.app-header-toolbar .btn-icon:not(.active):hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.app-header-row .btn-icon:not(.active) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.app-header-row .btn-icon:not(.active):hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-subtle);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+/* Sleeker workspace tab strip */
+.workspace-tabs-bar {
+  padding: 4px 8px;
+  padding-top: max(4px, env(safe-area-inset-top, 0px));
+  padding-left: max(8px, env(safe-area-inset-left, 0px));
+  padding-right: max(8px, env(safe-area-inset-right, 0px));
+  gap: 4px;
+  min-height: 40px;
+}
+
+.workspace-tab {
+  border-radius: var(--radius-md);
+  height: 30px;
+  border: 1px solid transparent;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.workspace-tab.active {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Safe-area bottom padding on compact footer */
+#app-footer,
+footer {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Comfortable touch targets on coarse-pointer devices (phones/tablets) */
+@media (pointer: coarse) {
+  .app-header-row {
+    min-height: 48px;
+    height: auto;
+    padding: 4px 10px;
+  }
+
+  .app-header-toolbar {
+    min-height: 44px;
+    height: auto;
+    padding: 3px 8px;
+  }
+
+  .btn,
+  .btn-sm,
+  .btn-icon {
+    min-height: 38px;
+    min-width: 38px;
+  }
+
+  .workspace-tab {
+    height: 36px;
+  }
+
+  .workspace-add-tab,
+  .workspace-theme-btn,
+  .workspace-brand-link {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ── Universal Horizontal Sidebar Resizer ── */
+.sidebar-h-resizer {
+  width: 6px;
+  flex-shrink: 0;
+  cursor: ew-resize;
+  position: relative;
+  z-index: 15;
+  background: transparent;
+  touch-action: none;
+}
+
+.sidebar-h-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background var(--transition-fast);
+}
+
+.sidebar-h-resizer:hover::after,
+.sidebar-h-resizer.is-dragging::after {
+  background: var(--accent);
+}
+
+body.sidebar-collapsed:not(.mobile-sidebar-active) .sidebar-h-resizer,
+.app-sidebar.hidden + .sidebar-h-resizer,
+.app-sidebar.iframe-sidebar-collapsed + .sidebar-h-resizer,
+body.mobile-sidebar-active .sidebar-h-resizer {
+  display: none !important;
+}
+
+@media (max-width: 767px) {
+  .sidebar-h-resizer {
+    display: none !important;
+  }
+}
+
+body.t2-sidebar-resizing {
+  cursor: ew-resize !important;
+  user-select: none !important;
+}
+
+body.t2-sidebar-resizing iframe {
+  pointer-events: none !important;
 }

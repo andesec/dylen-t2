@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Dylen T2</title>
@@ -81,9 +81,11 @@
       color: var(--text-primary);
     }
     .workspace-brand-icon {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      object-fit: cover;
     }
     #tabs-container {
       display: flex;
@@ -108,11 +110,27 @@
       margin-right: 4px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
+      padding: 0 8px;
+      height: 28px;
+      border-radius: var(--radius-md);
       color: var(--text-secondary);
-      font-size: 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 500;
       white-space: nowrap;
       user-select: none;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .workspace-redirect-toggle:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+    @media (max-width: 640px) {
+      .ws-toggle-long { display: none; }
+    }
+    @media (min-width: 641px) {
+      .ws-toggle-short { display: none; }
     }
 
     .workspace-redirect-toggle input {
@@ -187,9 +205,10 @@
     <button class="workspace-add-tab" id="add-tab-btn" title="New Tab" type="button" aria-haspopup="menu" aria-expanded="false">
       <i class="ph ph-plus text-base"></i>
     </button>
-    <label class="workspace-redirect-toggle">
+    <label class="workspace-redirect-toggle" title="Always open Dylen T2 directly in Tabbed Workspace">
       <input type="checkbox" id="workspaceRedirectToggle">
-      AOW
+      <span class="ws-toggle-long">Default home</span>
+      <span class="ws-toggle-short">Auto</span>
     </label>
     <div class="theme-dropdown-wrapper">
       <button class="workspace-theme-btn theme-toggle-btn" id="workspace-theme-btn" title="Theme Settings" aria-label="Theme Settings" type="button" aria-haspopup="menu" aria-expanded="false">
@@ -222,14 +241,13 @@
     const toolPicker = document.getElementById('tool-picker');
 
     const TOOL_MAP = {
-      'mdv.html': { name: 'Markdown Viewer', icon: 'ph ph-file-md', bg: 'tool-bg-mdv' },
-      'jsv.html': { name: 'JSON Viewer', icon: 'ph ph-code', bg: 'tool-bg-jsv' },
-      'diff.html': { name: 'Diff Tool', icon: 'ph ph-git-diff', bg: 'tool-bg-diff' },
-      'utv.html': { name: 'Base64 & URI', icon: 'ph ph-arrows-left-right', bg: 'tool-bg-utv' },
-      'edu.html': { name: 'Encryption Utility', icon: 'ph ph-lock-key', bg: 'tool-bg-edu' },
-      'pdf.html': { name: 'PDF Splitter', icon: 'ph ph-file-pdf', bg: 'tool-bg-pdf' },
+      'mdv.html': { name: 'MD Explorer', icon: 'ph ph-file-md', bg: 'tool-bg-mdv' },
+      'jsv.html': { name: 'JSON Explorer', icon: 'ph ph-code', bg: 'tool-bg-jsv' },
+      'diff.html': { name: 'Diff Explorer', icon: 'ph ph-git-diff', bg: 'tool-bg-diff' },
+      'tts.html': { name: 'Local TTS', icon: 'ph ph-speaker-high', bg: 'tool-bg-tts' },
       'pdf2md.html': { name: 'PDF → Markdown', icon: 'ph ph-file-text', bg: 'tool-bg-pdf2md' },
-      'tts.html': { name: 'Local TTS', icon: 'ph ph-speaker-high', bg: 'tool-bg-tts' }
+      'pdf.html': { name: 'PDF Splitter', icon: 'ph ph-file-pdf', bg: 'tool-bg-pdf' },
+      'utv.html': { name: 'Base64 & URL', icon: 'ph ph-arrows-left-right', bg: 'tool-bg-utv' }
     };
 
     function getToolItems() {

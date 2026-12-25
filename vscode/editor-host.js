@@ -1,6 +1,7 @@
 const dylenEditorHost = (() => {
 	const vscode = acquireVsCodeApi();
 	const fileBase = new URL(document.currentScript.dataset.fileBase);
+	const initialMode = document.currentScript.dataset.hostMode || '';
 	const send = (type, details) => vscode.postMessage({ type, ...details });
 
 	function relativePath(value) {
@@ -8,6 +9,7 @@ const dylenEditorHost = (() => {
 	}
 
 	return {
+		initialMode,
 		send,
 		resolveImage(src) {
 			if (!relativePath(src)) return src;

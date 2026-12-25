@@ -1,20 +1,31 @@
-# Dylen T2
+# Dylen T2 — MD & JSON Explorer
 
-Open a file directly in its Dylen editor tab.
+Open Markdown and JSON files directly in sleek, offline-first custom editors inside VS Code and compatible IDEs.
 
-| File | Editor |
+| File Types | Custom Editor |
 | --- | --- |
-| `.md`, `.markdown` | MD Explorer |
-| `.json` | JSON Viewer with a navigable tree |
+| `.md`, `.markdown` | **MD Explorer** — live preview/source split, YAML front-matter tables, KaTeX math, lazy-loaded Mermaid diagrams with zoom modal, resizable tables, outline, and print/PDF export |
+| `.json` | **JSON Explorer** — formatted CodeMirror editor, auto-expanded interactive Tree View, one-click JSON repair, escape/unescape tools, and Markdown export |
 
-Changes use your IDE's normal save and undo controls. To switch to the source editor for a file, use **Reopen Editor With… → Text Editor**.
+## Highlights
 
-Use **Extensions: Install from VSIX…** to install a local package in a compatible IDE. The package includes the viewers from the same source as the website. Markdown voice playback downloads its runtime and models when needed.
+- **Automatic VS Code Theme Sync + 7 Dylen Orbit Palettes:** Follows your IDE's active Light/Dark theme automatically, with instant switching across `Classic`, `Focus`, `Forest`, `Ocean`, `Cliff`, `Library`, and `Aurora`.
+- **Native IDE Editing:** Uses your editor's real document model, undo/redo stack, and `Cmd/Ctrl+S` save workflow. Switch back to plain text anytime via **Reopen Editor With… → Text Editor**.
+- **Resizable Sidebars:** Drag the sidebar edge to resize Outline, Files, or Tree View (double-click to reset).
+- **100% Local & Private:** Runs completely inside the local webview with zero cloud uploads. *(Optional Markdown read-aloud downloads its TTS runtime only if clicked.)*
 
-## Build from source
+## Build From Source
 
-From the repository root, run `sh vscode/package.sh /absolute/path/dylen-t2.vsix` with Node.js, npm, and access to the npm registry. To update the IDE viewers with a website release, bump the extension version and build the VSIX from the same revision.
+From the repository root:
 
-## Publish a release
+```sh
+sh vscode/package.sh /absolute/path/dylen-t2.vsix
+```
 
-Publish the same VSIX to the [Visual Studio Marketplace](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) and [Open VSX Registry](https://github.com/eclipse-openvsx/openvsx/wiki/Publishing-Extensions). Use an authorized `andesec` publisher account on each registry. Use the Marketplace **Upload extension** page for the VSIX or its authenticated CLI, and use the Open VSX CLI to publish the same artifact. An Open VSX account must accept its Publisher Agreement before publishing.
+Install locally via **Extensions: Install from VSIX…** in VS Code, Cursor, Windsurf, or Antigravity.
+
+## Publish a Release
+
+Publish the same `.vsix` artifact to both registries using an authorized `andesec` publisher account:
+- [Visual Studio Marketplace](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) (`vsce publish` or Marketplace Upload UI)
+- [Open VSX Registry](https://github.com/eclipse-openvsx/openvsx/wiki/Publishing-Extensions) (`ovsx publish`)

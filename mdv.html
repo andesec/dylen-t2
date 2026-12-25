@@ -3,7 +3,7 @@
 
 <head>
 	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 	<title>Markdown Explorer — Dylen T2</title>
 	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 	<meta http-equiv="Pragma" content="no-cache" />
@@ -1210,13 +1210,21 @@
 			position: relative;
 			cursor: zoom-in;
 			display: block;
-			width: 100%;
+			width: fit-content;
+			min-width: min(260px, 100%);
+			max-width: 100%;
 			text-align: left;
-			background: transparent;
-			border: none;
-			padding: 0;
-			margin-top: 1rem;
-			margin-bottom: 1rem;
+			background: var(--bg-surface);
+			border: 1px solid var(--border-subtle);
+			border-radius: var(--radius-lg);
+			padding: 1rem 1.25rem 2.1rem;
+			margin: 1.25rem auto;
+			transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+		}
+
+		.mermaid-wrapper:hover {
+			border-color: var(--border-strong);
+			box-shadow: var(--shadow-sm);
 		}
 
 		.mermaid {
@@ -1650,11 +1658,11 @@
 			<div class="flex items-center gap-1.5 justify-end">
 				<input type="file" id="file-input" multiple accept=".md,.markdown,.txt,text/markdown,text/plain" class="hidden" />
 				<div class="save-dropdown-wrapper shrink-0" id="open-dropdown-wrapper">
-					<button id="open-btn" class="save-main-btn open-main-btn btn btn-primary btn-sm" title="Open Directory or File">
+					<button id="open-btn" class="save-main-btn open-main-btn btn btn-sm" title="Open Directory or File">
 						<i class="ph ph-folder-open text-base"></i>
 						<span class="btn-text">Open</span>
 					</button>
-					<button id="open-chevron-btn" class="save-chevron-btn open-chevron-btn btn btn-primary btn-sm" title="Open Options" aria-label="Open Options">
+					<button id="open-chevron-btn" class="save-chevron-btn open-chevron-btn btn btn-sm" title="Open Options" aria-label="Open Options">
 						<i class="ph ph-caret-down text-xs"></i>
 					</button>
 					<div id="open-dropdown-menu" class="save-dropdown-menu open-dropdown-menu">
@@ -1775,9 +1783,9 @@
 					<i class="ph ph-floppy-disk-back text-base"></i>
 					<span class="btn-text">Overwrite</span>
 				</button>
-				<button onclick="resolveNewlines()" title="Resolve Newlines and Unicode Escapes" class="btn btn-sm">
+				<button onclick="resolveNewlines()" title="Unescape newlines and Unicode escapes" class="btn btn-sm">
 					<i class="ph ph-magic-wand text-base"></i>
-					<span class="btn-text">Resolve Escapes</span>
+					<span class="btn-text">Unescape</span>
 				</button>
 				<button onclick="copyEditorContents()" title="Copy entire editor contents" class="btn btn-sm">
 					<i class="ph ph-copy text-base"></i>

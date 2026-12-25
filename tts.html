@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Local TTS — Dylen T2</title>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
@@ -646,6 +646,89 @@
     .tts-download-progress::-webkit-progress-value { background: var(--bg-progress-fill); }
     .tts-download-progress::-moz-progress-bar { background: var(--bg-progress-fill); }
     .visualizer-placeholder.is-hidden { display: none; }
+
+    .tts-logo-badge {
+      background: linear-gradient(to bottom right, rgb(108, 92, 231), rgb(124, 111, 240));
+    }
+
+    .tts-footer-bar {
+      background: var(--bg-surface);
+    }
+
+    .console-details {
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .console-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .console-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .console-summary:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .console-summary-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .console-summary-caret {
+      transition: transform var(--transition-fast);
+      color: var(--text-tertiary);
+    }
+
+    .console-details[open] .console-summary-caret {
+      transform: rotate(180deg);
+    }
+
+    .console-details-body {
+      padding: var(--space-3) var(--space-4) var(--space-4);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 640px) {
+      .tts-container {
+        padding: var(--space-3);
+        gap: var(--space-3);
+      }
+
+      .hardware-badge {
+        padding: 4px 8px;
+        max-width: 120px;
+      }
+
+      .hardware-badge span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .player-controls-row {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+
+      .timeline-range-wrapper {
+        order: 3;
+        flex: 1 1 100%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -660,7 +743,7 @@
 
       <!-- Center: Tool Logo Badge + Tool Title -->
       <div class="app-header-row-center">
-        <div class="app-header-logo-badge" style="background: linear-gradient(to bottom right, #6c5ce7, #7c6ff0);">
+        <div class="app-header-logo-badge tts-logo-badge">
           <i class="ph ph-speaker-high text-lg text-white"></i>
         </div>
         <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--text-primary)]">Local TTS</h1>
@@ -680,29 +763,7 @@
       </div>
     </div>
 
-    <!-- Sub-Toolbar (Row 2) -->
-    <div class="app-header-toolbar">
-      <div class="toolbar-pinned-left">
-        <button class="btn-icon" title="Voice Synthesizer" aria-label="Voice Synthesizer">
-          <i class="ph ph-wave-sine text-base"></i>
-        </button>
-      </div>
-      <div class="toolbar-middle-scroll">
-        <button class="btn btn-sm" onclick="loadSampleText(1)" title="Load short greeting sample text" data-tts-startup-control disabled>
-          <i class="ph ph-chat-text text-base text-[var(--info)]"></i>
-          <span class="btn-text">Sample Greeting</span>
-        </button>
-        <button class="btn btn-sm" onclick="loadSampleText(2)" title="Load paragraph sample text" data-tts-startup-control disabled>
-          <i class="ph ph-article text-base text-[var(--accent-text)]"></i>
-          <span class="btn-text">Paragraph</span>
-        </button>
-        <button class="btn btn-sm" onclick="loadSampleText(3)" title="Load technical explanation sample text" data-tts-startup-control disabled>
-          <i class="ph ph-code text-base text-[var(--warning)]"></i>
-          <span class="btn-text">Tech Explanation</span>
-        </button>
-      </div>
-      <div class="toolbar-pinned-right"></div>
-    </div>
+
   </header>
 
   <div class="tts-container">
@@ -862,17 +923,22 @@
         </div>
       </section>
 
-      <!-- Logging Console -->
-      <section class="console-panel">
-        <div class="console-header">
+      <!-- Logging Console (collapsed by default to keep workspace compact) -->
+      <details class="console-details">
+        <summary class="console-summary">
           <div class="panel-title">
             <i class="ph ph-terminal-window text-base text-[var(--accent-text)]"></i>
             Inference System Logs
           </div>
-          <button class="console-clear-btn" id="console-clear-btn">Clear Logs</button>
+          <div class="console-summary-actions">
+            <button type="button" class="console-clear-btn" id="console-clear-btn" onclick="event.stopPropagation()">Clear Logs</button>
+            <i class="ph ph-caret-down console-summary-caret text-sm" aria-hidden="true"></i>
+          </div>
+        </summary>
+        <div class="console-details-body">
+          <div class="console-terminal" id="console-terminal"></div>
         </div>
-        <div class="console-terminal" id="console-terminal"></div>
-      </section>
+      </details>
 
     </main>
     </fieldset>
@@ -903,7 +969,7 @@
       });
     })();
   </script>
-  <footer id="app-footer" class="shrink-0 text-center py-2 text-[11px] text-gray-400 border-t border-gray-200 dark:border-gray-800" style="background:var(--bg-surface)"></footer>
+  <footer id="app-footer" class="shrink-0 text-center py-2 text-[11px] text-gray-400 border-t border-gray-200 dark:border-gray-800 tts-footer-bar"></footer>
   <script src="footer.js"></script>
 </body>
 </html>

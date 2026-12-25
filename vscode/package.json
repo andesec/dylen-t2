@@ -1,21 +1,58 @@
 {
   "name": "dylen-t2",
-  "displayName": "Dylen T2",
-  "description": "Open Markdown in MD Explorer and JSON in Dylen's tree viewer, directly in your editor.",
-  "version": "1.1.5",
+  "displayName": "Dylen T2 — MD & JSON Explorer",
+  "description": "Sleek, offline-first Markdown Explorer (YAML tables, KaTeX, Mermaid) and JSON Explorer (interactive tree, auto-repair) with VS Code theme sync and 7 Dylen Orbit palettes.",
+  "version": "1.2.0",
   "publisher": "andesec",
+  "author": {
+    "name": "Andesec",
+    "url": "https://t2.dylen.app"
+  },
   "license": "MIT",
+  "homepage": "https://t2.dylen.app",
   "repository": {
     "type": "git",
     "url": "https://github.com/andesec/dylen-t2.git"
   },
-  "engines": { "vscode": "^1.85.0" },
-  "categories": ["Visualization"],
+  "bugs": {
+    "url": "https://github.com/andesec/dylen-t2/issues"
+  },
+  "galleryBanner": {
+    "color": "#171717",
+    "theme": "dark"
+  },
+  "keywords": [
+    "markdown",
+    "markdown preview",
+    "json",
+    "json viewer",
+    "json tree",
+    "mermaid",
+    "katex",
+    "yaml",
+    "dylen"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Formatters",
+    "Other"
+  ],
   "icon": "app/logo.png",
-  "extensionKind": ["ui"],
+  "extensionKind": [
+    "ui"
+  ],
   "main": "./extension.cjs",
   "browser": "./extension.cjs",
-  "files": ["app", "extension.cjs", "editor-host.js", "LICENSE"],
+  "files": [
+    "app",
+    "extension.cjs",
+    "editor-host.js",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "contributes": {
     "customEditors": [
       {
@@ -29,7 +66,7 @@
       },
       {
         "viewType": "dylenT2.json",
-        "displayName": "Dylen T2 JSON Viewer",
+        "displayName": "Dylen T2 JSON Explorer",
         "selector": [
           { "filenamePattern": "*.json" }
         ],

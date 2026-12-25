@@ -41,7 +41,7 @@ body {
     display: flex;
     flex: 1;
     min-height: 0;
-    height: calc(100vh - 48px);
+    flex: 1 1 auto;
     overflow: hidden;
     position: relative;
 }
@@ -804,5 +804,64 @@ body {
 
     .md-preview-iframe.visible {
         height: 400px;
+    }
+}
+/* ── Sleek & Responsive PDF2MD Polish ── */
+.pdf2md-context-bar:not(:has(.toolbar-middle-scroll > :not(.hidden))) {
+    display: none;
+}
+
+#settings-sidebar .sidebar-panel {
+    flex: 0 0 auto;
+}
+
+#settings-sidebar .sidebar-panel:not(.collapsed) {
+    flex: 0 1 auto;
+}
+
+#settings-sidebar .sidebar-resizer {
+    display: none;
+}
+
+.upload-icon-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-xl);
+    background: var(--accent-muted);
+    color: var(--accent-text);
+    border: 1px solid var(--border-default);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+    margin-bottom: 0.75rem;
+}
+
+.upload-subtext {
+    margin: 0.35rem 0 0;
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+}
+
+.file-icon-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    background: var(--accent-muted);
+    color: var(--accent-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+    #main-content {
+        padding: var(--space-3);
+    }
+
+    .upload-area {
+        padding: 2rem 1.25rem;
     }
 }

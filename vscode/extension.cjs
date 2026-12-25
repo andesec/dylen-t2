@@ -1,8 +1,15 @@
 const vscode = require('vscode');
 const EDITORS = [
 	{ id: 'dylenT2.markdown', page: 'mdv.html', name: 'MD Explorer', extensions: ['md', 'markdown'] },
-	{ id: 'dylenT2.json', page: 'jsv.html', name: 'JSON Viewer', extensions: ['json'] }
+	{ id: 'dylenT2.json', page: 'jsv.html', name: 'JSON Explorer', extensions: ['json'] }
 ];
+
+function resolveHostMode(theme) {
+	const kind = theme?.kind ?? vscode.window.activeColorTheme?.kind;
+	return kind === vscode.ColorThemeKind.Light || kind === vscode.ColorThemeKind.HighContrastLight
+		? 'light'
+		: 'dark';
+}
 
 function escapeAttribute(value) {
 	return String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -86,6 +93,9 @@ function activate(context) {
 					if (ready && event.document === document && event.contentChanges.length &&
 						document.getText().replaceAll('\r\n', '\n') !== expectedText) void publish();
 				});
+				const themeListener = vscode.window.onDidChangeActiveColorTheme((colorTheme) => {
+					void webview.postMessage({ type: 'hostTheme', mode: resolveHostMode(colorTheme) });
+				});
 
 				const messages = webview.onDidReceiveMessage((message) => {
 					if (message?.type === 'ready') {
@@ -139,6 +149,7 @@ function activate(context) {
 				panel.onDidDispose(() => {
 					messages.dispose();
 					changeListener.dispose();
+					themeListener.dispose();
 				});
 
 				try {
@@ -148,7 +159,7 @@ function activate(context) {
 <meta http-equiv="Content-Security-Policy" content="${escapeAttribute(csp)}">
 <base href="${escapeAttribute(assets)}">
 <style>body { padding-inline: 0; }</style>
-<script src="${escapeAttribute(bridge)}" data-file-base="${escapeAttribute(fileBase)}"></script>`);
+<script src="${escapeAttribute(bridge)}" data-file-base="${escapeAttribute(fileBase)}" data-host-mode="${resolveHostMode()}"></script>`);
 				} catch (error) {
 					report(error, `Dylen T2 could not load ${viewer.name}.`);
 					webview.html = `<p>${viewer.name} could not load. Reopen this file with the Text Editor to continue.</p>`;

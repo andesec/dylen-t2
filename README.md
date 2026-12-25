@@ -21,8 +21,7 @@ A collection of lightweight, **fully client-side** tools to edit, view, and form
 | **PDF Splitter** | Split PDF files into smaller documents based on custom page ranges. Private and fast, runs in the browser. |
 | **PDF → Markdown** | Convert PDFs to clean Markdown with extracted images. Auto-detects headers, footers, tables, and lists. |
 | **Diff Explorer** | Compare two files or text snippets side-by-side with character-level highlighting, move detection, and a live symbol outline. |
-| **Base64 & URI** | Encode and decode Base64 strings and URIs, with support for special characters. |
-| **Encryption Utility** | Decrypt payloads with custom keys and IVs. One-click handoff to the JSON viewer for decrypted results. |
+| **Base64 & URL** | Encode and decode Base64 strings and URIs, with support for special characters. |
 | **Embedding API** | Embed tools into host web applications via iframe with two-way `postMessage` synchronization and streaming. |
 
 ## Features

@@ -66,7 +66,11 @@
 
 		function renderNode(key, value, isLast, index, path, offsetMap) {
 			const node = document.createElement('div');
-			node.className = 'json-node collapsed';
+			const depth = path.length;
+			const isObjVal = value !== null && typeof value === 'object';
+			const childCount = isObjVal ? (Array.isArray(value) ? value.length : Object.keys(value).length) : 0;
+			const shouldAutoExpand = isObjVal && (depth === 0 || (depth === 1 && childCount <= 12));
+			node.className = shouldAutoExpand ? 'json-node' : 'json-node collapsed';
 
 			const currentPath = index !== null ? [...path, index] : (key !== null ? [...path, key] : path);
 			const pathKey = JSON.stringify(currentPath);

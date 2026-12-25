@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Diff Explorer — Dylen T2</title>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
@@ -187,15 +187,76 @@
       color: var(--text-tertiary);
     }
 
-    /* ── Empty State ──────────────────────────────────────── */
-    .empty-state-top {
-      top: 96px;
+    body {
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    /* ── Language Select & Empty State ────────────────────── */
+    .diff-lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 30px;
+      line-height: 28px;
+      padding: 0 26px 0 10px;
+      font-size: var(--font-size-xs);
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      color: var(--text-primary);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .diff-lang-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .diff-empty-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 20;
+      pointer-events: none;
+      max-width: calc(100% - 2rem);
+    }
+
+    .diff-empty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--bg-surface-raised);
+      border: 1px solid var(--border-default);
+      border-radius: 999px;
+      box-shadow: var(--shadow-md);
+      color: var(--text-secondary);
+      font-size: var(--font-size-xs);
+      line-height: 1.35;
+    }
+
+    .diff-empty-pill strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .diff-empty-pill {
+        border-radius: var(--radius-lg);
+        padding: 10px 12px;
+      }
     }
 
   </style>
 </head>
 
-<body class="h-screen flex flex-col overflow-hidden font-sans">
+<body class="flex flex-col overflow-hidden font-sans">
 
 <!-- ══ HEADER ═══════════════════════════════════════════════ -->
 <header class="app-header z-50 shrink-0">
@@ -278,7 +339,7 @@
 
       <div class="flex items-center gap-1.5 shrink-0">
         <span class="text-xs text-[var(--text-secondary)]">Lang:</span>
-        <select id="lang-select" class="text-xs px-2 h-[32px] rounded-md border border-[var(--border-default)] bg-[var(--bg-surface-raised)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] transition-all">
+        <select id="lang-select" class="diff-lang-select" aria-label="Diff language">
           <option value="auto">Auto-detect</option>
           <option value="javascript">JavaScript / TS</option>
           <option value="json">JSON</option>
@@ -324,13 +385,7 @@
       <div id="diff-stats" class="hidden items-center gap-1.5 text-xs shrink-0 font-mono"></div>
     </div>
 
-    <!-- Pinned Right Edge: Paste Modified Button -->
-    <div class="toolbar-pinned-right">
-      <button id="btn-paste-right-main" onclick="document.getElementById('btn-paste-right')?.click()" class="btn btn-sm">
-        <i class="ph ph-clipboard-text text-base"></i>
-        <span class="btn-text">Paste</span>
-      </button>
-    </div>
+
   </div>
 </header>
 
@@ -421,14 +476,11 @@
       <div id="unified-content" class="flex-1 overflow-auto p-0 font-mono text-[12px] bg-[var(--bg-surface)]"></div>
     </div>
 
-    <!-- Empty state card -->
-    <div id="empty-state" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-      <div class="bg-[var(--bg-surface-raised)] border border-[var(--border-default)] rounded-xl p-6 shadow-2xl text-center max-w-sm mx-auto pointer-events-none">
-        <div class="w-10 h-10 mx-auto mb-3 rounded-lg bg-[var(--bg-surface-hover)] border border-[var(--border-default)] flex items-center justify-center text-[var(--accent)]">
-          <i class="ph ph-git-diff text-xl"></i>
-        </div>
-        <p class="text-sm font-semibold text-[var(--text-primary)] mb-1">Compare two files or pastes</p>
-        <p class="text-xs text-[var(--text-tertiary)] leading-relaxed">Drop two files anywhere, use the Open buttons above, or start typing in either editor pane.</p>
+    <!-- Empty state banner (unobstructed split panes) -->
+    <div id="empty-state" class="hidden diff-empty-banner">
+      <div class="diff-empty-pill">
+        <i class="ph ph-git-diff text-base text-[var(--accent-text)]" aria-hidden="true"></i>
+        <span><strong>Compare two files or pastes</strong> — drop files anywhere, click Paste / Open, or start typing.</span>
       </div>
     </div>
   </div>

@@ -16,7 +16,7 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/app"
 cp "$repo"/vscode/package.json "$repo"/vscode/extension.cjs "$repo"/vscode/editor-host.js "$stage"
-cp "$repo/vscode/README.md" "$repo/LICENSE" "$stage"
+cp "$repo/vscode/README.md" "$repo/vscode/CHANGELOG.md" "$repo/LICENSE" "$stage"
 
 cd "$repo"
 cp mdv.html jsv.html theme.css mdv-comments.css jsv.css favicon.ico favicon.png apple-touch-icon.png logo.png \

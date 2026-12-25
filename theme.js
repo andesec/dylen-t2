@@ -1,30 +1,33 @@
 /**
- * Dylen T2 — Theme Manager
- * Manages themes (focus, forest, ocean, cliff, library, aurora)
- * and modes (light, dark, system).
- * Synchronizes across iframes and windows via postMessage and localStorage.
+ * Dylen T2 — Theme Manager & Shared Shell Behaviors
+ * Manages Dylen Orbit themes (classic, focus, forest, ocean, cliff, library, aurora)
+ * and modes (light, dark, system / VS Code host sync).
+ * Synchronizes across iframes and windows via postMessage and localStorage,
+ * and wires draggable horizontal sidebar resizing across sidebar tools.
  */
 
 (function () {
   'use strict';
 
   const THEMES = [
-    { id: 'focus', name: 'Essential Focus', icon: 'ph-circle', swatchLight: 'rgb(9, 105, 218)', swatchDark: 'rgb(37, 99, 235)' },
-    { id: 'forest', name: 'Deep Forest', icon: 'ph-tree', swatchLight: 'rgb(46, 125, 50)', swatchDark: 'rgb(72, 185, 95)' },
-    { id: 'ocean', name: 'Oceanic Logic', icon: 'ph-waves', swatchLight: 'rgb(14, 116, 144)', swatchDark: 'rgb(56, 168, 220)' },
-    { id: 'cliff', name: 'Cliffside Serenity', icon: 'ph-mountains', swatchLight: 'rgb(196, 62, 40)', swatchDark: 'rgb(246, 90, 68)' },
-    { id: 'library', name: 'Scholastic Library', icon: 'ph-books', swatchLight: 'rgb(133, 77, 14)', swatchDark: 'rgb(217, 158, 63)' },
-    { id: 'aurora', name: 'Nordic Aurora', icon: 'ph-sparkle', swatchLight: 'rgb(102, 88, 190)', swatchDark: 'rgb(112, 88, 186)' }
+    { id: 'focus',   name: 'Focus',   icon: 'ph-circle' },
+    { id: 'classic', name: 'Classic', icon: 'ph-circle-half' },
+    { id: 'forest',  name: 'Forest',  icon: 'ph-tree' },
+    { id: 'ocean',   name: 'Ocean',   icon: 'ph-waves' },
+    { id: 'cliff',   name: 'Cliff',   icon: 'ph-mountains' },
+    { id: 'library', name: 'Library', icon: 'ph-books' },
+    { id: 'aurora',  name: 'Aurora',  icon: 'ph-sparkle' }
   ];
 
   // Tag iframe context so embedded tools hide redundant theme switcher
-  if (window.parent && window.parent !== window) {
+  const IS_IFRAME = Boolean(window.parent && window.parent !== window);
+  if (IS_IFRAME) {
     document.documentElement.classList.add('inside-iframe');
   }
 
   const MODES = [
-    { id: 'light', name: 'Light', icon: 'ph-sun' },
-    { id: 'dark', name: 'Dark', icon: 'ph-moon' },
+    { id: 'light',  name: 'Light',  icon: 'ph-sun' },
+    { id: 'dark',   name: 'Dark',   icon: 'ph-moon' },
     { id: 'system', name: 'System', icon: 'ph-desktop' }
   ];
 
@@ -32,6 +35,25 @@
   const STORAGE_KEY_MODE = 'theme-mode';
   const DEFAULT_THEME = 'focus';
   const DEFAULT_MODE = 'system';
+
+  function detectHostMode() {
+    if (typeof window.dylenEditorHost !== 'undefined' && window.dylenEditorHost.initialMode) {
+      const m = window.dylenEditorHost.initialMode;
+      if (m === 'dark' || m === 'light') return m;
+    }
+    const body = document.body;
+    if (body) {
+      if (body.classList.contains('vscode-dark') || body.classList.contains('vscode-high-contrast')) {
+        return 'dark';
+      }
+      if (body.classList.contains('vscode-light') || body.classList.contains('vscode-high-contrast-light')) {
+        return 'light';
+      }
+    }
+    return null;
+  }
+
+  let hostColorMode = detectHostMode();
 
   function getStoredTheme() {
     try {
@@ -55,6 +77,8 @@
 
   function resolveMode(mode) {
     if (mode === 'system') {
+      const detected = hostColorMode || detectHostMode();
+      if (detected) return detected;
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       return prefersDark ? 'dark' : 'light';
     }
@@ -100,6 +124,15 @@
     }));
   }
 
+  function setHostMode(mode) {
+    if (mode !== 'dark' && mode !== 'light') return;
+    if (hostColorMode === mode && currentResolvedMode === resolveMode(currentMode)) return;
+    hostColorMode = mode;
+    if (currentMode === 'system') {
+      applyTheme(currentTheme, 'system', { silentStorage: true, silentBroadcast: true });
+    }
+  }
+
   function updateMetaThemeColor() {
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) {
@@ -108,7 +141,7 @@
       document.head.appendChild(meta);
     }
     const computedBg = getComputedStyle(document.documentElement).getPropertyValue('--bg-surface').trim() ||
-      (currentResolvedMode === 'dark' ? 'rgb(22, 22, 26)' : 'rgb(246, 248, 250)');
+      (currentResolvedMode === 'dark' ? 'rgb(33, 33, 33)' : 'rgb(255, 255, 255)');
     meta.setAttribute('content', computedBg);
   }
 
@@ -120,7 +153,7 @@
       resolvedMode
     };
 
-    if (window.parent && window.parent !== window) {
+    if (IS_IFRAME) {
       try {
         window.parent.postMessage(msg, '*');
       } catch (e) {}
@@ -172,7 +205,6 @@
 
     menuEl.innerHTML = html;
 
-    // Attach click events
     menuEl.querySelectorAll('[data-mode-choice]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -221,7 +253,7 @@
     }
 
     let top = rect.bottom + 6;
-    const menuHeight = menu.offsetHeight || 280;
+    const menuHeight = menu.offsetHeight || 310;
     if (top + menuHeight > window.innerHeight - margin && rect.top > menuHeight + margin) {
       top = rect.top - menuHeight - 6;
     }
@@ -280,10 +312,21 @@
     });
   }
 
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('.theme-toggle-btn') || e.target.closest('.theme-dropdown-menu')) {
+  // Capture-phase outside pointerdown closes menu even if clicked elements stopPropagation()
+  document.addEventListener('pointerdown', (e) => {
+    if (IS_IFRAME) {
+      try {
+        window.parent.postMessage({ type: 't2_iframe_pointerdown' }, '*');
+      } catch (err) {}
+    }
+    if (e.target && e.target.closest && (e.target.closest('.theme-toggle-btn') || e.target.closest('.theme-dropdown-menu'))) {
       return;
     }
+    closeAllThemeDropdowns();
+  }, true);
+
+  // Close when focus moves into a child iframe or another window
+  window.addEventListener('blur', () => {
     closeAllThemeDropdowns();
   });
 
@@ -330,9 +373,18 @@
     }
   });
 
-  // Iframe sync via postMessage
+  // Iframe sync + iframe click dismissal + VS Code host theme updates
   window.addEventListener('message', (e) => {
-    if (e.data && e.data.type === 'theme_change') {
+    if (!e.data) return;
+    if (e.data.type === 't2_iframe_pointerdown') {
+      closeAllThemeDropdowns();
+      return;
+    }
+    if (e.data.type === 'hostTheme' && (e.data.mode === 'dark' || e.data.mode === 'light')) {
+      setHostMode(e.data.mode);
+      return;
+    }
+    if (e.data.type === 'theme_change') {
       const { theme, mode } = e.data;
       if (theme && mode) {
         applyTheme(theme, mode, { silentBroadcast: true });
@@ -340,20 +392,135 @@
     }
   });
 
+  // Watch VS Code webview body theme classes (vscode-dark / vscode-light / vscode-high-contrast)
+  function watchVsCodeThemeClasses() {
+    if (!document.body) return;
+    const syncBodyClass = () => {
+      const detected = detectHostMode();
+      if (detected) setHostMode(detected);
+    };
+    syncBodyClass();
+    if (typeof MutationObserver !== 'undefined') {
+      const observer = new MutationObserver(syncBodyClass);
+      observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  // ── Universal Draggable Horizontal Sidebar Resizer ──
+  function initSidebarResizers() {
+    const pageKey = (window.location.pathname.split('/').pop() || 'index').replace(/[^a-z0-9_-]/gi, '');
+    const storageKey = `dylen_sidebar_width_${pageKey}`;
+
+    const sidebars = Array.from(document.querySelectorAll('.app-sidebar'));
+    sidebars.forEach((sidebar, idx) => {
+      if (sidebar.dataset.t2HResizable) return;
+      sidebar.dataset.t2HResizable = 'true';
+
+      const key = idx === 0 ? storageKey : `${storageKey}_${idx}`;
+      const minWidth = 180;
+      const getMaxWidth = () => Math.max(260, Math.min(540, Math.floor(window.innerWidth * 0.55)));
+
+      // Restore saved desktop width
+      const applySavedWidth = () => {
+        if (window.innerWidth < 768) {
+          sidebar.style.width = '';
+          return;
+        }
+        try {
+          const saved = parseInt(localStorage.getItem(key), 10);
+          if (saved >= minWidth && saved <= getMaxWidth()) {
+            sidebar.style.width = `${saved}px`;
+          }
+        } catch (e) {}
+      };
+      applySavedWidth();
+      window.addEventListener('resize', applySavedWidth);
+
+      // Reuse adjacent .sidebar-h-resizer if already present, otherwise inject one
+      let handle = sidebar.nextElementSibling;
+      const hasExistingHandle = handle && handle.classList && handle.classList.contains('sidebar-h-resizer');
+      if (!hasExistingHandle) {
+        handle = document.createElement('div');
+        handle.className = 'sidebar-h-resizer';
+        handle.setAttribute('role', 'separator');
+        handle.setAttribute('aria-orientation', 'vertical');
+        handle.setAttribute('aria-label', 'Resize sidebar');
+        handle.title = 'Drag to resize sidebar (double-click to reset)';
+        sidebar.insertAdjacentElement('afterend', handle);
+      } else {
+        handle.setAttribute('role', 'separator');
+        handle.setAttribute('aria-orientation', 'vertical');
+        handle.setAttribute('aria-label', 'Resize sidebar');
+        if (!handle.title) handle.title = 'Drag to resize sidebar (double-click to reset)';
+      }
+
+      if (handle.dataset.t2HBound) return;
+      handle.dataset.t2HBound = 'true';
+
+      let dragging = false;
+      let startX = 0;
+      let startWidth = 0;
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (window.innerWidth < 768) return;
+        dragging = true;
+        startX = e.clientX;
+        startWidth = sidebar.getBoundingClientRect().width;
+        handle.classList.add('is-dragging');
+        document.body.classList.add('t2-sidebar-resizing');
+        if (handle.setPointerCapture) {
+          try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        e.preventDefault();
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const nextWidth = Math.round(Math.max(minWidth, Math.min(getMaxWidth(), startWidth + (e.clientX - startX))));
+        sidebar.style.width = `${nextWidth}px`;
+      });
+
+      const stopDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        handle.classList.remove('is-dragging');
+        document.body.classList.remove('t2-sidebar-resizing');
+        if (handle.releasePointerCapture && e && e.pointerId !== undefined) {
+          try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+        const finalWidth = Math.round(sidebar.getBoundingClientRect().width);
+        if (finalWidth >= minWidth) {
+          try { localStorage.setItem(key, String(finalWidth)); } catch (err) {}
+        }
+      };
+
+      handle.addEventListener('pointerup', stopDrag);
+      handle.addEventListener('pointercancel', stopDrag);
+
+      handle.addEventListener('dblclick', () => {
+        sidebar.style.width = '';
+        try { localStorage.removeItem(key); } catch (err) {}
+      });
+    });
+  }
+
   // Run immediately on script execution to avoid FOUC
   const initialTheme = getStoredTheme();
   const initialMode = getStoredMode();
   applyTheme(initialTheme, initialMode, { silentStorage: true, silentBroadcast: true });
 
   // DOM ready hook
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      bindDropdownTriggers();
-      updateAllDropdownUIs();
-    });
-  } else {
+  const onReady = () => {
+    watchVsCodeThemeClasses();
     bindDropdownTriggers();
     updateAllDropdownUIs();
+    initSidebarResizers();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+  } else {
+    onReady();
   }
 
   // Export ThemeManager to window
@@ -363,6 +530,7 @@
     getResolvedMode: () => currentResolvedMode,
     setTheme: (theme) => applyTheme(theme, currentMode),
     setMode: (mode) => applyTheme(currentTheme, mode),
+    setHostMode,
     toggleMode: () => {
       const nextMode = currentResolvedMode === 'dark' ? 'light' : 'dark';
       applyTheme(currentTheme, nextMode);
@@ -370,6 +538,7 @@
     applyTheme,
     bindDropdownTriggers,
     renderDropdownMenu,
+    closeAllThemeDropdowns,
     THEMES,
     MODES
   };

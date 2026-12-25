@@ -712,28 +712,21 @@
     }
 
     function installButton() {
+        // Hidden in IDE extension; kept tucked inside the Tools dropdown on the web
+        if (typeof window.dylenEditorHost !== 'undefined') return;
         if (document.getElementById('dylen-shorthand-btn')) return;
 
-        const toolbarGroups = document.querySelectorAll('.app-header-toolbar > div');
-        const targetGroup = toolbarGroups[toolbarGroups.length - 1];
-
-        if (!targetGroup) return;
+        const toolsMenu = document.getElementById('tools-menu-dropdown');
+        if (!toolsMenu) return;
 
         const button = document.createElement('button');
         button.id = 'dylen-shorthand-btn';
         button.type = 'button';
-        button.className = 'btn btn-sm';
-        button.style.color = 'var(--accent-text)';
-        button.textContent = 'Shorthand';
+        button.className = 'w-full text-left px-4 py-2 hover:bg-[var(--bg-surface-hover)] text-xs jsv-menu-item-accent';
+        button.textContent = 'Convert to Shorthand';
         button.title = 'Convert Dylen object JSON to shorthand JSON 2';
         button.addEventListener('click', convertCurrentEditorToSecondJson);
-
-        const formatButton = Array.from(targetGroup.querySelectorAll('button')).find(
-            (candidate) => candidate.textContent.trim() === 'Format'
-        );
-
-        if (formatButton) targetGroup.insertBefore(button, formatButton);
-        else targetGroup.appendChild(button);
+        toolsMenu.appendChild(button);
     }
 
     window.DylenShorthand = {

@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>PDF → Markdown — Dylen T2</title>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
@@ -28,11 +28,14 @@
     <!-- ── Header (mdv.html pattern) ── -->
     <header class="app-header z-50 shrink-0">
         <div class="app-header-row">
-            <!-- Left Edge: Home navigation icon -->
-            <div class="flex items-center gap-2">
+            <!-- Left Edge: Home & Sidebar Toggle -->
+            <div class="flex items-center gap-1.5">
                 <a href="index.html" class="btn-icon" title="Home" aria-label="Home">
                     <i class="ph ph-house text-base"></i>
                 </a>
+                <button id="sidebar-toggle-btn" class="btn-icon sidebar-toggle-btn" title="Toggle settings sidebar" aria-label="Toggle settings sidebar">
+                    <i class="ph ph-sidebar-simple text-base"></i>
+                </button>
             </div>
 
             <!-- Center: Tool Logo Badge + Tool Title -->
@@ -57,13 +60,8 @@
             </div>
         </div>
 
-        <!-- Sub-Toolbar (Row 2) -->
-        <div class="app-header-toolbar">
-            <div class="toolbar-pinned-left">
-                <button id="sidebar-toggle-btn" class="btn-icon sidebar-toggle-btn" title="Toggle settings sidebar" aria-label="Toggle settings sidebar">
-                    <i class="ph ph-sidebar-simple text-base"></i>
-                </button>
-            </div>
+        <!-- Contextual Sub-Toolbar (auto-hidden until a PDF is loaded) -->
+        <div class="app-header-toolbar pdf2md-context-bar">
             <div class="toolbar-middle-scroll">
                 <span id="page-count-badge" class="badge hidden">0 Pages</span>
                 <span id="progress-inline" class="progress-inline hidden"></span>
@@ -72,7 +70,6 @@
                     <span class="btn-text">Convert</span>
                 </button>
             </div>
-            <div class="toolbar-pinned-right"></div>
         </div>
     </header>
 
@@ -102,7 +99,7 @@
                         <label class="sidebar-setting">
                             <div class="sidebar-setting-info">
                                 <span class="sidebar-setting-label">Headers/Footers</span>
-                                <span class="sidebar-setting-desc" id="hf-auto-status">Auto-detecting…</span>
+                                <span class="sidebar-setting-desc" id="hf-auto-status">Strip repeating headers/footers</span>
                             </div>
                             <span class="toggle">
                                 <input type="checkbox" id="opt-include-hf">
@@ -175,15 +172,16 @@
         <main id="main-content">
             <!-- Upload Zone -->
             <div id="drop-zone" class="upload-area">
-                <span class="upload-icon">📑</span>
+                <span class="upload-icon-badge" aria-hidden="true"><i class="ph ph-file-pdf"></i></span>
                 <p class="upload-text">Drag and drop a PDF here or <b>browse files</b></p>
+                <p class="upload-subtext">100% local in your browser — your PDF never leaves your device.</p>
                 <input type="file" id="file-input" accept=".pdf">
             </div>
 
             <!-- File Info Bar -->
             <div id="file-info" class="file-info glass hidden">
                 <div class="file-details">
-                    <span class="file-icon">📄</span>
+                    <span class="file-icon-badge" aria-hidden="true"><i class="ph ph-file-pdf"></i></span>
                     <div>
                         <div id="file-name" class="file-name">document.pdf</div>
                         <div id="file-size" class="file-meta">0 MB</div>

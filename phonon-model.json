@@ -1,0 +1,274 @@
+{
+  "repository": "gradium/phonon-31m-en",
+  "revision": "52433c46975bfa13144c56204c9f4ee1c5b148aa",
+  "license": "Apache-2.0",
+  "files": {
+    "config.json": 2851,
+    "default-voice.safetensors": 256136,
+    "model.q8.gguf": 64512352,
+    "tokenizer.json": 277967
+  },
+  "voiceRepository": "gradium/phonon-voices",
+  "voiceRevision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+  "voices": [
+    {
+      "voice_id": "NbpkqMVS3CJeq2j8",
+      "name": "Zoey",
+      "filename": "voices/NbpkqMVS3CJeq2j8.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "NIWIOv5vTi5eRMj8",
+      "name": "Juniper",
+      "filename": "voices/NIWIOv5vTi5eRMj8.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "vjFyp2BcCyTlUmYb",
+      "name": "Everly",
+      "filename": "voices/vjFyp2BcCyTlUmYb.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "4SZHfMpw-p46Ywgs",
+      "name": "Harper",
+      "filename": "voices/4SZHfMpw-p46Ywgs.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "bXwrkHhURL1VFJdG",
+      "name": "Hadley",
+      "filename": "voices/bXwrkHhURL1VFJdG.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "nGzMHMPAWGaJFHOo",
+      "name": "Delia",
+      "filename": "voices/nGzMHMPAWGaJFHOo.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "LMDIYE0Oa377Qh6Z",
+      "name": "Easton",
+      "filename": "voices/LMDIYE0Oa377Qh6Z.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "40QrMVgAxFiUnP9f",
+      "name": "Micah",
+      "filename": "voices/40QrMVgAxFiUnP9f.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "0zLApsZfVLLNaEGl",
+      "name": "Trevor",
+      "filename": "voices/0zLApsZfVLLNaEGl.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "_6Aslh2DxfmnRLmP",
+      "name": "Russell",
+      "filename": "voices/_6Aslh2DxfmnRLmP.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "qIxlZ7Ei8KvWlyQH",
+      "name": "Preston",
+      "filename": "voices/qIxlZ7Ei8KvWlyQH.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "d9XCyhjo4JhkHF1d",
+      "name": "Miles",
+      "filename": "voices/d9XCyhjo4JhkHF1d.safetensors",
+      "language": "en",
+      "locale": "en-us"
+    },
+    {
+      "voice_id": "6PWnV0Nq4wu7RVBT",
+      "name": "Maeve",
+      "filename": "voices/6PWnV0Nq4wu7RVBT.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "GgfEkEJtxZR7gnpy",
+      "name": "Freya",
+      "filename": "voices/GgfEkEJtxZR7gnpy.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "uem82D50GRv2Dwma",
+      "name": "Pippa",
+      "filename": "voices/uem82D50GRv2Dwma.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "y9bQqIDnyxwqK01t",
+      "name": "Elodie-Rose",
+      "filename": "voices/y9bQqIDnyxwqK01t.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "gDT1nz7Ie36ZhL-C",
+      "name": "Imogen",
+      "filename": "voices/gDT1nz7Ie36ZhL-C.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "m9MxpY6IUGXtWp76",
+      "name": "Lottie",
+      "filename": "voices/m9MxpY6IUGXtWp76.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "X6NceqF285Gr04gb",
+      "name": "Alfie",
+      "filename": "voices/X6NceqF285Gr04gb.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "YyKcxPG7iIgS3jsK",
+      "name": "Hugh",
+      "filename": "voices/YyKcxPG7iIgS3jsK.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "zUCxzrOrugTSis03",
+      "name": "Edwin",
+      "filename": "voices/zUCxzrOrugTSis03.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "JOW0vchyswkQUMDS",
+      "name": "Spencer",
+      "filename": "voices/JOW0vchyswkQUMDS.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "dME3IWyZBvmh1n1q",
+      "name": "Toby",
+      "filename": "voices/dME3IWyZBvmh1n1q.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "Zn7g6NxLqXlJb7Qi",
+      "name": "Teddy",
+      "filename": "voices/Zn7g6NxLqXlJb7Qi.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "gfP44RlHwr2kEwk7",
+      "name": "Bryony",
+      "filename": "voices/gfP44RlHwr2kEwk7.safetensors",
+      "language": "en",
+      "locale": "en-gb"
+    },
+    {
+      "voice_id": "xPDpsV3F592srkjA",
+      "name": "Captain Silas Blackwater",
+      "filename": "voices/xPDpsV3F592srkjA.safetensors",
+      "language": "en",
+      "locale": "characters"
+    },
+    {
+      "voice_id": "nOykTmcH9ydsGGIc",
+      "name": "Morwenna of the Deep",
+      "filename": "voices/nOykTmcH9ydsGGIc.safetensors",
+      "language": "en",
+      "locale": "characters"
+    },
+    {
+      "voice_id": "lX3LavMNdlIbgEHH",
+      "name": "Old Mortlake",
+      "filename": "voices/lX3LavMNdlIbgEHH.safetensors",
+      "language": "en",
+      "locale": "characters"
+    },
+    {
+      "voice_id": "dGyGDKo2osj7h3s7",
+      "name": "Azgorath",
+      "filename": "voices/dGyGDKo2osj7h3s7.safetensors",
+      "language": "en",
+      "locale": "characters"
+    },
+    {
+      "voice_id": "cXoIXJ2llS8S0WOW",
+      "name": "Fennick the Young Elf",
+      "filename": "voices/cXoIXJ2llS8S0WOW.safetensors",
+      "language": "en",
+      "locale": "characters"
+    },
+    {
+      "voice_id": "GXaSqMEmOg12OIYb",
+      "name": "The Thing Under the Stairs",
+      "filename": "voices/GXaSqMEmOg12OIYb.safetensors",
+      "language": "en",
+      "locale": "characters"
+    },
+    {
+      "voice_id": "xO8xQo3BrB8FuI6J",
+      "name": "Vyrmathrax the Ancient",
+      "filename": "voices/xO8xQo3BrB8FuI6J.safetensors",
+      "language": "en",
+      "locale": "characters"
+    },
+    {
+      "voice_id": "cYtsRSxV5q9IMehn",
+      "name": "Grub the Ogre",
+      "filename": "voices/cYtsRSxV5q9IMehn.safetensors",
+      "language": "en",
+      "locale": "characters"
+    },
+    {
+      "voice_id": "gSgG5Tor0GPEnqzC",
+      "name": "Master Aldric",
+      "filename": "voices/gSgG5Tor0GPEnqzC.safetensors",
+      "language": "en",
+      "locale": "characters"
+    },
+    {
+      "voice_id": "NIWoEurJHMJjyUTe",
+      "name": "The Snow Queen",
+      "filename": "voices/NIWoEurJHMJjyUTe.safetensors",
+      "language": "en",
+      "locale": "characters"
+    },
+    {
+      "voice_id": "y2eiKxtQo2B67deU",
+      "name": "Sir Bramwell",
+      "filename": "voices/y2eiKxtQo2B67deU.safetensors",
+      "language": "en",
+      "locale": "characters"
+    },
+    {
+      "voice_id": "QXNr0SvkukLB4wPq",
+      "name": "Fairy Godmother",
+      "filename": "voices/QXNr0SvkukLB4wPq.safetensors",
+      "language": "en",
+      "locale": "characters"
+    }
+  ]
+}

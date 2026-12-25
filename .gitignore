@@ -1,0 +1,32 @@
+# OS & editor files
+.DS_Store
+._*
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local agent workspaces, notes & plans (private)
+.agents/
+.claude/
+agent/
+TODO/
+scratch/
+
+# Local test uploads, logs & temporary artifacts
+uploads/
+images/
+logs/
+*.log
+.tmp/
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Node & build artifacts (if used locally or for VS Code packaging)
+node_modules/
+package-lock.json
+*.vsix

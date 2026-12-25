@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dylen T2</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="icon" href="favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <style>
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-root);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      color: var(--text-primary);
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .hero-brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-brand-logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+    }
+
+    .top-actions {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      z-index: 50;
+    }
+
+    .top-toggle {
+      color: var(--text-secondary);
+    }
+
+    .top-toggle input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    h1 {
+      color: var(--text-primary);
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      margin-bottom: 3rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      justify-content: center;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      text-decoration: none;
+      transition: all var(--transition-base);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-surface-raised);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h2 {
+      color: var(--text-primary);
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .card-arrow {
+      margin-top: 1.25rem;
+      color: var(--accent-text);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: transform var(--transition-base);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card:hover .card-arrow {
+      transform: translateX(6px);
+    }
+
+    footer {
+      margin-top: 4rem;
+      color: var(--text-tertiary);
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--accent-text);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 2rem;
+      }
+
+      .subtitle {
+        font-size: 0.95rem;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="top-actions">
+    <div class="theme-dropdown-wrapper">
+      <button class="theme-toggle-btn btn-icon" title="Change theme" aria-label="Change theme">
+        <i class="ph ph-palette text-base"></i>
+      </button>
+    </div>
+    <label class="btn btn-sm top-toggle">
+      <input type="checkbox" id="workspaceRedirectToggle">
+      AOW
+    </label>
+  </div>
+  <div class="container">
+    <div class="hero-brand">
+      <img src="logo.png" alt="Dylen T2 logo" class="hero-brand-logo" width="56" height="56">
+    </div>
+    <h1>Dylen T2</h1>
+    <p class="subtitle">T-Square — tools for text, documents, and code</p>
+
+    <div class="cards">
+      <a href="workspace.html" class="card">
+        <div class="card-icon"><span class="tool-badge tool-badge-lg tool-bg-workspace"><i class="ph ph-squares-four"></i></span></div>
+        <h2>Tabbed Workspace</h2>
+        <p>A unified interface to open multiple tools in tabs, preserving context as you switch between them.</p>
+        <div class="card-arrow">Open Workspace <i class="ph ph-arrow-right"></i></div>
+      </a>
+
+      <a href="mdv.html" class="card">
+        <div class="card-icon"><span class="tool-badge tool-badge-lg tool-bg-mdv"><i class="ph ph-file-md"></i></span></div>
+        <h2>Markdown Viewer</h2>
+        <p>Preview and render Markdown files with live formatting. Write and visualize your markdown content
+          effortlessly.</p>
+        <div class="card-arrow">Open Tool <i class="ph ph-arrow-right"></i></div>
+      </a>
+
+      <a href="tts.html" class="card">
+        <div class="card-icon"><span class="tool-badge tool-badge-lg tool-bg-tts"><i class="ph ph-speaker-high"></i></span></div>
+        <h2>Local TTS</h2>
+        <p>Convert your texts to high-quality speech completely client-side in the browser using WebGPU and WASM
+          fallback.</p>
+        <div class="card-arrow">Open Tool <i class="ph ph-arrow-right"></i></div>
+      </a>
+
+      <a href="jsv.html" class="card">
+        <div class="card-icon"><span class="tool-badge tool-badge-lg tool-bg-jsv"><i class="ph ph-code"></i></span></div>
+        <h2>JSON Viewer</h2>
+        <p>View, format, and explore JSON data with an interactive tree viewer. Support for multiple JSON instances with
+          easy switching.</p>
+        <div class="card-arrow">Open Tool <i class="ph ph-arrow-right"></i></div>
+      </a>
+
+      <a href="pdf.html" class="card">
+        <div class="card-icon"><span class="tool-badge tool-badge-lg tool-bg-pdf"><i class="ph ph-file-pdf"></i></span></div>
+        <h2>PDF Splitter</h2>
+        <p>Split PDF files into smaller documents based on custom page ranges. Highly private and fast, runs entirely in
+          your browser.</p>
+        <div class="card-arrow">Open Tool <i class="ph ph-arrow-right"></i></div>
+      </a>
+
+      <a href="pdf2md.html" class="card">
+        <div class="card-icon"><span class="tool-badge tool-badge-lg tool-bg-pdf2md"><i class="ph ph-file-text"></i></span></div>
+        <h2>PDF → Markdown</h2>
+        <p>Convert PDFs to clean Markdown with extracted images. Auto-detects headers, footers, tables, and lists.
+          Downloads as a ready-to-use ZIP bundle.</p>
+        <div class="card-arrow">Open Tool <i class="ph ph-arrow-right"></i></div>
+      </a>
+
+      <a href="diff.html" class="card">
+        <div class="card-icon"><span class="tool-badge tool-badge-lg tool-bg-diff"><i class="ph ph-git-diff"></i></span></div>
+        <h2>Diff Tool</h2>
+        <p>Compare two files or text snippets side-by-side with character-level highlighting, move detection, and a live
+          symbol outline.</p>
+        <div class="card-arrow">Open Tool <i class="ph ph-arrow-right"></i></div>
+      </a>
+
+      <a href="utv.html" class="card">
+        <div class="card-icon"><span class="tool-badge tool-badge-lg tool-bg-utv"><i class="ph ph-arrows-left-right"></i></span></div>
+        <h2>Base64 & URI</h2>
+        <p>A dedicated tool for encoding and decoding Base64 strings and URIs with support for special characters.</p>
+        <div class="card-arrow">Open Tool <i class="ph ph-arrow-right"></i></div>
+      </a>
+
+      <a href="edu.html" class="card">
+        <div class="card-icon"><span class="tool-badge tool-badge-lg tool-bg-edu"><i class="ph ph-lock-key"></i></span></div>
+        <h2>Encryption Utility</h2>
+        <p>Decrypt payloads with custom keys and IVs. Quick integrations to JSON viewer for inspected decrypted
+          payloads.</p>
+        <div class="card-arrow">Open Tool <i class="ph ph-arrow-right"></i></div>
+      </a>
+    </div>
+
+    <footer>
+      <p>Made with ❤️ by <a href="https://github.com/andesec/dylen-t2" target="_blank" rel="noopener">Dylen</a></p>
+    </footer>
+  </div>
+  <script>
+    const WORKSPACE_REDIRECT_KEY = 'dylen_text_tools_always_open_workspace';
+    const LEGACY_WORKSPACE_REDIRECT_KEY = 'text_tools_always_open_workspace';
+    const workspaceRedirectToggle = document.getElementById('workspaceRedirectToggle');
+
+    const isInsideWorkspaceFrame = window.parent && window.parent !== window;
+
+    const shouldRedirect = localStorage.getItem(WORKSPACE_REDIRECT_KEY) === 'true' ||
+      localStorage.getItem(LEGACY_WORKSPACE_REDIRECT_KEY) === 'true';
+
+    if (!isInsideWorkspaceFrame && shouldRedirect) {
+      window.location.href = 'workspace.html';
+    }
+
+    if (workspaceRedirectToggle) {
+      workspaceRedirectToggle.checked = shouldRedirect;
+      workspaceRedirectToggle.addEventListener('change', () => {
+        const val = workspaceRedirectToggle.checked ? 'true' : 'false';
+        localStorage.setItem(WORKSPACE_REDIRECT_KEY, val);
+        localStorage.removeItem(LEGACY_WORKSPACE_REDIRECT_KEY);
+        if (workspaceRedirectToggle.checked) {
+          window.location.href = 'workspace.html';
+        }
+      });
+    }
+  </script>
+  <script src="footer.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,12 @@
+{
+  "version": "0.4.0",
+  "tarball": "https://registry.npmjs.org/phonon-tts/-/phonon-tts-0.4.0.tgz",
+  "integrity": "sha512-008+bytDUgx2npm+KXJV4Quo8BTXeRVLiYkX4mXPcToy81RQ2cu3Vvi2bdRjFZdpyaWfDy574w4bIZnGqRd44g==",
+  "wasmBase": "https://cdn.jsdelivr.net/npm/phonon-tts@0.4.0/",
+  "wasmFiles": {
+    "wasm-threads/phonon_tts_bg.wasm": 4410853,
+    "wasm/phonon_tts_bg.wasm": 4387046,
+    "wasm-threads/phonon_tts_simd_bg.wasm": 4392191,
+    "wasm/phonon_tts_simd_bg.wasm": 4347985
+  }
+}

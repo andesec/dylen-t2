@@ -121,6 +121,7 @@
 
 		.docs-main {
 			flex: 1;
+			min-width: 0;
 			padding: var(--space-6) var(--space-6) 6rem;
 			max-width: 920px;
 			width: 100%;

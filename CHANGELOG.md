@@ -2,6 +2,13 @@
 
 All notable updates to Dylen T2 are listed here. Release notes focused on the VS Code extension are also available in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md).
 
+## 1.5.0
+
+- **Stronger security across tools:** Fixed Symbol Outline XSS in Diff Explorer, hardened Markdown sanitization against DOM clobbering, scoped Mermaid rendering to explicit nodes, enforced parent/opener & origin validation across `postMessage` sync handlers, allowlisted workspace tab URLs, tightened remote asset fetching, validated embedded comment IDs, and hardened the VS Code release workflow.
+- **Faster editing & rendering:** Eliminated JSON repair freezes on malformed/truncated input, debounced keystroke work in Markdown and JSON Explorers, skipped hidden preview renders while editing, made JSON Tree rendering lazy (single active root, BFS `Expand all`, depth cap), optimized Diff move detection and char-diff budgets, stopped redundant PDF page canvas re-rendering, and fixed listener/editor/cache leaks.
+- **Bug fixes & UI/UX polish:** Fixed PDF→Markdown table/prose extraction, transparent PNG alpha detection and 1200 px print cap in Markdown Explorer, fenced-image exclusion and Pictures sidebar `RESIZE ALL` wrapping, error toast recovery across JSON and Base64/URL tools, consistent single-pass newline/escape unescaping, `embed.html` horizontal overflow, `tts.html` layout and Supertonic cleanup, and `jsv.html` dropdown dismissal and `Expand all` flush.
+- **Reusable test suite:** Added `test-data/` fixtures and `test-data/README.md` for autonomous browser smoke testing across all tools.
+
 ## 1.4.0
 
 - **Updated engines & stronger security:** Upgraded Markdown, math, diagram, code highlighting, JSON repair, and PDF engines to their latest releases, hardened PDF loading, and fixed unsafe error/filename rendering across JSON, Markdown, and Embed pages.

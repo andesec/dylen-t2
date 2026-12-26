@@ -1614,10 +1614,33 @@
 
 			const IMAGE_SCAN_RE = /!\[((?:[^\[\]\\]|\\.)*)\]\(\s*(?:<([^>]+)>|((?:[^\s()\\]|\\.|\([^\s()]*\))+))(?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^)\\]|\\.)*\)))?\s*\)|<img\s+[^>]*src=["']([^"']+)["'][^>]*\/?>/gi;
 
+			// Skip images inside CommonMark fenced code blocks so code examples aren't listed as pictures.
+			const fencedRanges = [];
+			const fenceLineRe = /[^\n]*(?:\n|$)/g;
+			let openFence = null;
+			let fm;
+			while ((fm = fenceLineRe.exec(text)) !== null && fm[0].length > 0) {
+				const body = fm[0].replace(/\r?\n$/, "");
+				if (!openFence) {
+					const f = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(body);
+					if (f && !(f[1][0] === "`" && f[2].includes("`"))) {
+						openFence = { char: f[1][0], length: f[1].length, start: fm.index };
+					}
+				} else {
+					const c = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(body);
+					if (c && c[1][0] === openFence.char && c[1].length >= openFence.length) {
+						fencedRanges.push([openFence.start, fm.index + fm[0].length]);
+						openFence = null;
+					}
+				}
+			}
+			if (openFence) fencedRanges.push([openFence.start, text.length]);
+
 			const doc = editor.state.doc;
 			const images = [];
 			let m;
 			while ((m = IMAGE_SCAN_RE.exec(text)) !== null) {
+				if (fencedRanges.some(([start, end]) => m.index >= start && m.index < end)) continue;
 				const src = m[2] || m[3] || m[4] || '';
 				const alt = m[1] || '';
 				const line = doc.lineAt(m.index).number;

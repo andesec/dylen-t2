@@ -156,17 +156,18 @@
 			/* ── Sidebar Pictures Panel Resize Toolbar ── */
 			.sidebar-images-toolbar {
 				display: flex;
+				flex-wrap: wrap;
 				align-items: center;
 				justify-content: space-between;
-				padding: 8px 12px;
+				padding: 8px 10px;
 				border-bottom: 1px solid var(--border-default);
 				background-color: var(--bg-surface);
-				gap: 6px;
+				gap: 4px 6px;
 				flex-shrink: 0;
 			}
 
 			.sidebar-images-toolbar-label {
-				font-size: 11px;
+				font-size: 10px;
 				font-weight: 600;
 				color: var(--text-secondary);
 				text-transform: uppercase;
@@ -177,12 +178,13 @@
 			.sidebar-images-size-group {
 				display: flex;
 				align-items: center;
-				gap: 4px;
+				gap: 3px;
+				flex-shrink: 0;
 			}
 
 			.sidebar-images-size-btn {
-				padding: 2px 7px;
-				font-size: 11px;
+				padding: 2px 6px;
+				font-size: 10.5px;
 				font-weight: 500;
 				font-family: var(--font-mono, monospace);
 				border-radius: var(--radius-sm, 4px);
@@ -190,6 +192,7 @@
 				background-color: var(--bg-surface-raised);
 				color: var(--text-secondary);
 				cursor: pointer;
+				white-space: nowrap;
 				transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 			}
 

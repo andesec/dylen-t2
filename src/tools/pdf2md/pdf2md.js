@@ -1467,7 +1467,8 @@
                         const lines = reconstructLines(tc, pageHeight, !opts.includeHF, excludedTexts);
                         const tableRowKeys = new Set();
                         for (const tbl of gridTables) {
-                            for (const row of tbl) {
+                            const rows = Array.isArray(tbl.rows) ? tbl.rows : [];
+                            for (const row of rows) {
                                 const normRow = row.join(' ').replace(/\s+/g, ' ').trim();
                                 if (normRow) tableRowKeys.add(normRow);
                                 for (const cell of row) {

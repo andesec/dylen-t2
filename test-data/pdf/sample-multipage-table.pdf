@@ -1,0 +1,89 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+4 0 obj
+<< /Length 959 >>
+stream
+BT /F2 20 Tf 50 740 Td (Dylen T2 Quarterly Report) Tj ET
+BT /F2 14 Tf 50 710 Td (1. Executive Summary) Tj ET
+BT /F1 11 Tf 50 688 Td (All client-side tools completed security hardening and efficiency tuning.) Tj ET
+BT /F1 11 Tf 50 668 Td (Yes) Tj ET
+BT /F1 11 Tf 50 648 Td (Note) Tj ET
+BT /F1 11 Tf 50 628 Td (Total) Tj ET
+BT /F2 14 Tf 50 595 Td (2. Release Metrics Table) Tj ET
+BT /F2 11 Tf 50 565 Td (Module) Tj ET
+BT /F2 11 Tf 200 565 Td (Status) Tj ET
+BT /F2 11 Tf 380 565 Td (Result) Tj ET
+BT /F1 11 Tf 50 543 Td (mdv-app.js) Tj ET
+BT /F1 11 Tf 200 543 Td (Hardened) Tj ET
+BT /F1 11 Tf 380 543 Td (Yes) Tj ET
+BT /F1 11 Tf 50 521 Td (jsv-app.js) Tj ET
+BT /F1 11 Tf 200 521 Td (Optimized) Tj ET
+BT /F1 11 Tf 380 521 Td (Total) Tj ET
+BT /F1 11 Tf 50 499 Td (pdf2md.js) Tj ET
+BT /F1 11 Tf 200 499 Td (Cleaned) Tj ET
+BT /F1 11 Tf 380 499 Td (Note) Tj ET
+BT /F1 11 Tf 50 460 Td (Key takeaway: short words in body paragraphs must survive table extraction.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 494 >>
+stream
+BT /F2 16 Tf 50 740 Td (3. Architecture Notes) Tj ET
+BT /F1 11 Tf 50 710 Td (Zero-build static architecture with root HTML entrypoints.) Tj ET
+BT /F1 11 Tf 50 690 Td (Shared theme tokens live in src/shared/theme.css.) Tj ET
+BT /F1 11 Tf 50 670 Td (Vendored libraries are verified against vendor/MANIFEST.json SHA-256 digests.) Tj ET
+BT /F1 11 Tf 50 635 Td (Sample embedded image graphic below:) Tj ET
+0.2 0.4 0.8 rg 50 520 220 90 re f
+1 1 1 rg
+BT /F2 12 Tf 95 560 Td (DYLEN T2 VECTOR BOX) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 399 >>
+stream
+BT /F2 16 Tf 50 740 Td (4. Verification Checklist) Tj ET
+BT /F1 11 Tf 50 710 Td (- Confirm PDF splitter displays 3 pages.) Tj ET
+BT /F1 11 Tf 50 690 Td (- Split page range 1-2 and verify download.) Tj ET
+BT /F1 11 Tf 50 670 Td (- Load sample-simple-2page.pdf next and confirm thumbnails refresh.) Tj ET
+BT /F1 11 Tf 50 650 Td (- Convert this PDF to Markdown and verify table + prose survival.) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000085 00000 n 
+0000000160 00000 n 
+0000000229 00000 n 
+0000001239 00000 n 
+0000001375 00000 n 
+0000001920 00000 n 
+0000002056 00000 n 
+0000002506 00000 n 
+0000002642 00000 n 
+trailer
+<< /Size 11 /Root 10 0 R >>
+startxref
+2692
+%%EOF

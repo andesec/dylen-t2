@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- **Stronger Markdown security:** Hardened Markdown sanitization against DOM clobbering, scoped Mermaid rendering to newly created diagram nodes, restricted embedded comment IDs with strict validation and `CSS.escape()`, and hardened remote image export fetching (no credentials, timeout, byte cap, MIME check, fenced-block skip).
+- **Faster Markdown & JSON editing:** Eliminated JSON repair freezes on malformed or truncated input, debounced keystroke persistence/title/footer updates, skipped hidden preview renders while editing, added lazy single-root JSON tree rendering with depth caps and BFS **Expand all**, and cleaned up nested runnable code editors and TTS prefetch caches.
+- **Reliability & UI/UX fixes:** Fixed transparent PNG alpha preservation on print export, single-pass escape unescaping, Pictures sidebar fenced-image exclusion and `RESIZE ALL` button wrapping, bare fence editing, error toast recovery, **Tools** dropdown dismissal, and safe `try/finally` sync guards.
+
 ## 1.4.0
 
 - **Truly offline by default:** Markdown read-aloud no longer loads anything in the background — voice files are only fetched if you actually turn read-aloud on.

@@ -1,0 +1,11 @@
+// Leading comment
+{
+  title: 'Malformed Repair Fixture',
+  enabled: True,
+  disabled: False,
+  empty: None,
+  note: "He said "hello" to the parser",
+  items: [1, 2, 3,],
+  /* block comment */
+  nested: { ok: true, },
+}

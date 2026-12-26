@@ -1,0 +1,35 @@
+{
+  "description": "Test vectors for utv.html Base64, URI, and escape resolution transforms.",
+  "cases": [
+    {
+      "id": "b64-utf8-emoji",
+      "transform": "b64e",
+      "input": "Hello Dylen 🌍 — café",
+      "expected": "SGVsbG8gRHlsZW4g8J+MjSDigJQgY2Fmw6k="
+    },
+    {
+      "id": "b64-urlsafe-unpadded-ws",
+      "transform": "b64d",
+      "input": "SGVsbG8gRHlsZW4g\n8J-MjSDigJQgY2Fmw6k",
+      "expected": "Hello Dylen 🌍 — café"
+    },
+    {
+      "id": "b64-invalid-error-toast",
+      "transform": "b64d",
+      "input": "!!!not-base64!!!",
+      "expected": "error-toast-red-no-alert"
+    },
+    {
+      "id": "uri-roundtrip",
+      "transform": "urie",
+      "input": "a=1&b=hello world/🚀",
+      "expected": "a%3D1%26b%3Dhello%20world%2F%F0%9F%9A%80"
+    },
+    {
+      "id": "single-pass-escapes",
+      "transform": "resolve",
+      "input": "a\\nb\\tc\\\\n\\u2764",
+      "expected": "a\nb\tc\\n❤"
+    }
+  ]
+}

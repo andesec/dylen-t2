@@ -1,0 +1,1937 @@
+[
+  {
+    "id": 1,
+    "title": "Record #1: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 7,
+      "sizeBytes": 1203
+    }
+  },
+  {
+    "id": 2,
+    "title": "Record #2: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 14,
+      "sizeBytes": 1206
+    }
+  },
+  {
+    "id": 3,
+    "title": "Record #3: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 21,
+      "sizeBytes": 1209
+    }
+  },
+  {
+    "id": 4,
+    "title": "Record #4: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 28,
+      "sizeBytes": 1212
+    }
+  },
+  {
+    "id": 5,
+    "title": "Record #5: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 35,
+      "sizeBytes": 1215
+    }
+  },
+  {
+    "id": 6,
+    "title": "Record #6: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 42,
+      "sizeBytes": 1218
+    }
+  },
+  {
+    "id": 7,
+    "title": "Record #7: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 49,
+      "sizeBytes": 1221
+    }
+  },
+  {
+    "id": 8,
+    "title": "Record #8: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 56,
+      "sizeBytes": 1224
+    }
+  },
+  {
+    "id": 9,
+    "title": "Record #9: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 63,
+      "sizeBytes": 1227
+    }
+  },
+  {
+    "id": 10,
+    "title": "Record #10: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 70,
+      "sizeBytes": 1230
+    }
+  },
+  {
+    "id": 11,
+    "title": "Record #11: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 77,
+      "sizeBytes": 1233
+    }
+  },
+  {
+    "id": 12,
+    "title": "Record #12: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 84,
+      "sizeBytes": 1236
+    }
+  },
+  {
+    "id": 13,
+    "title": "Record #13: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 91,
+      "sizeBytes": 1239
+    }
+  },
+  {
+    "id": 14,
+    "title": "Record #14: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 98,
+      "sizeBytes": 1242
+    }
+  },
+  {
+    "id": 15,
+    "title": "Record #15: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 5,
+      "sizeBytes": 1245
+    }
+  },
+  {
+    "id": 16,
+    "title": "Record #16: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 12,
+      "sizeBytes": 1248
+    }
+  },
+  {
+    "id": 17,
+    "title": "Record #17: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 19,
+      "sizeBytes": 1251
+    }
+  },
+  {
+    "id": 18,
+    "title": "Record #18: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 26,
+      "sizeBytes": 1254
+    }
+  },
+  {
+    "id": 19,
+    "title": "Record #19: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 33,
+      "sizeBytes": 1257
+    }
+  },
+  {
+    "id": 20,
+    "title": "Record #20: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 40,
+      "sizeBytes": 1260
+    }
+  },
+  {
+    "id": 21,
+    "title": "Record #21: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 47,
+      "sizeBytes": 1263
+    }
+  },
+  {
+    "id": 22,
+    "title": "Record #22: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 54,
+      "sizeBytes": 1266
+    }
+  },
+  {
+    "id": 23,
+    "title": "Record #23: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 61,
+      "sizeBytes": 1269
+    }
+  },
+  {
+    "id": 24,
+    "title": "Record #24: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 68,
+      "sizeBytes": 1272
+    }
+  },
+  {
+    "id": 25,
+    "title": "Record #25: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 75,
+      "sizeBytes": 1275
+    }
+  },
+  {
+    "id": 26,
+    "title": "Record #26: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 82,
+      "sizeBytes": 1278
+    }
+  },
+  {
+    "id": 27,
+    "title": "Record #27: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 89,
+      "sizeBytes": 1281
+    }
+  },
+  {
+    "id": 28,
+    "title": "Record #28: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 96,
+      "sizeBytes": 1284
+    }
+  },
+  {
+    "id": 29,
+    "title": "Record #29: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 3,
+      "sizeBytes": 1287
+    }
+  },
+  {
+    "id": 30,
+    "title": "Record #30: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 10,
+      "sizeBytes": 1290
+    }
+  },
+  {
+    "id": 31,
+    "title": "Record #31: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 17,
+      "sizeBytes": 1293
+    }
+  },
+  {
+    "id": 32,
+    "title": "Record #32: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 24,
+      "sizeBytes": 1296
+    }
+  },
+  {
+    "id": 33,
+    "title": "Record #33: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 31,
+      "sizeBytes": 1299
+    }
+  },
+  {
+    "id": 34,
+    "title": "Record #34: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 38,
+      "sizeBytes": 1302
+    }
+  },
+  {
+    "id": 35,
+    "title": "Record #35: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 45,
+      "sizeBytes": 1305
+    }
+  },
+  {
+    "id": 36,
+    "title": "Record #36: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 52,
+      "sizeBytes": 1308
+    }
+  },
+  {
+    "id": 37,
+    "title": "Record #37: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 59,
+      "sizeBytes": 1311
+    }
+  },
+  {
+    "id": 38,
+    "title": "Record #38: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 66,
+      "sizeBytes": 1314
+    }
+  },
+  {
+    "id": 39,
+    "title": "Record #39: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 73,
+      "sizeBytes": 1317
+    }
+  },
+  {
+    "id": 40,
+    "title": "Record #40: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 80,
+      "sizeBytes": 1320
+    }
+  },
+  {
+    "id": 41,
+    "title": "Record #41: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 87,
+      "sizeBytes": 1323
+    }
+  },
+  {
+    "id": 42,
+    "title": "Record #42: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 94,
+      "sizeBytes": 1326
+    }
+  },
+  {
+    "id": 43,
+    "title": "Record #43: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 1,
+      "sizeBytes": 1329
+    }
+  },
+  {
+    "id": 44,
+    "title": "Record #44: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 8,
+      "sizeBytes": 1332
+    }
+  },
+  {
+    "id": 45,
+    "title": "Record #45: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 15,
+      "sizeBytes": 1335
+    }
+  },
+  {
+    "id": 46,
+    "title": "Record #46: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 22,
+      "sizeBytes": 1338
+    }
+  },
+  {
+    "id": 47,
+    "title": "Record #47: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 29,
+      "sizeBytes": 1341
+    }
+  },
+  {
+    "id": 48,
+    "title": "Record #48: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 36,
+      "sizeBytes": 1344
+    }
+  },
+  {
+    "id": 49,
+    "title": "Record #49: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 43,
+      "sizeBytes": 1347
+    }
+  },
+  {
+    "id": 50,
+    "title": "Record #50: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 50,
+      "sizeBytes": 1350
+    }
+  },
+  {
+    "id": 51,
+    "title": "Record #51: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 57,
+      "sizeBytes": 1353
+    }
+  },
+  {
+    "id": 52,
+    "title": "Record #52: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 64,
+      "sizeBytes": 1356
+    }
+  },
+  {
+    "id": 53,
+    "title": "Record #53: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 71,
+      "sizeBytes": 1359
+    }
+  },
+  {
+    "id": 54,
+    "title": "Record #54: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 78,
+      "sizeBytes": 1362
+    }
+  },
+  {
+    "id": 55,
+    "title": "Record #55: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 85,
+      "sizeBytes": 1365
+    }
+  },
+  {
+    "id": 56,
+    "title": "Record #56: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 92,
+      "sizeBytes": 1368
+    }
+  },
+  {
+    "id": 57,
+    "title": "Record #57: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 99,
+      "sizeBytes": 1371
+    }
+  },
+  {
+    "id": 58,
+    "title": "Record #58: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 6,
+      "sizeBytes": 1374
+    }
+  },
+  {
+    "id": 59,
+    "title": "Record #59: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 13,
+      "sizeBytes": 1377
+    }
+  },
+  {
+    "id": 60,
+    "title": "Record #60: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 20,
+      "sizeBytes": 1380
+    }
+  },
+  {
+    "id": 61,
+    "title": "Record #61: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 27,
+      "sizeBytes": 1383
+    }
+  },
+  {
+    "id": 62,
+    "title": "Record #62: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 34,
+      "sizeBytes": 1386
+    }
+  },
+  {
+    "id": 63,
+    "title": "Record #63: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 41,
+      "sizeBytes": 1389
+    }
+  },
+  {
+    "id": 64,
+    "title": "Record #64: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 48,
+      "sizeBytes": 1392
+    }
+  },
+  {
+    "id": 65,
+    "title": "Record #65: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 55,
+      "sizeBytes": 1395
+    }
+  },
+  {
+    "id": 66,
+    "title": "Record #66: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 62,
+      "sizeBytes": 1398
+    }
+  },
+  {
+    "id": 67,
+    "title": "Record #67: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 69,
+      "sizeBytes": 1401
+    }
+  },
+  {
+    "id": 68,
+    "title": "Record #68: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 76,
+      "sizeBytes": 1404
+    }
+  },
+  {
+    "id": 69,
+    "title": "Record #69: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 83,
+      "sizeBytes": 1407
+    }
+  },
+  {
+    "id": 70,
+    "title": "Record #70: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 90,
+      "sizeBytes": 1410
+    }
+  },
+  {
+    "id": 71,
+    "title": "Record #71: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 97,
+      "sizeBytes": 1413
+    }
+  },
+  {
+    "id": 72,
+    "title": "Record #72: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 4,
+      "sizeBytes": 1416
+    }
+  },
+  {
+    "id": 73,
+    "title": "Record #73: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 11,
+      "sizeBytes": 1419
+    }
+  },
+  {
+    "id": 74,
+    "title": "Record #74: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 18,
+      "sizeBytes": 1422
+    }
+  },
+  {
+    "id": 75,
+    "title": "Record #75: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 25,
+      "sizeBytes": 1425
+    }
+  },
+  {
+    "id": 76,
+    "title": "Record #76: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 32,
+      "sizeBytes": 1428
+    }
+  },
+  {
+    "id": 77,
+    "title": "Record #77: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 39,
+      "sizeBytes": 1431
+    }
+  },
+  {
+    "id": 78,
+    "title": "Record #78: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 46,
+      "sizeBytes": 1434
+    }
+  },
+  {
+    "id": 79,
+    "title": "Record #79: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 53,
+      "sizeBytes": 1437
+    }
+  },
+  {
+    "id": 80,
+    "title": "Record #80: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 60,
+      "sizeBytes": 1440
+    }
+  },
+  {
+    "id": 81,
+    "title": "Record #81: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 67,
+      "sizeBytes": 1443
+    }
+  },
+  {
+    "id": 82,
+    "title": "Record #82: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 74,
+      "sizeBytes": 1446
+    }
+  },
+  {
+    "id": 83,
+    "title": "Record #83: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 81,
+      "sizeBytes": 1449
+    }
+  },
+  {
+    "id": 84,
+    "title": "Record #84: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 88,
+      "sizeBytes": 1452
+    }
+  },
+  {
+    "id": 85,
+    "title": "Record #85: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 95,
+      "sizeBytes": 1455
+    }
+  },
+  {
+    "id": 86,
+    "title": "Record #86: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 2,
+      "sizeBytes": 1458
+    }
+  },
+  {
+    "id": 87,
+    "title": "Record #87: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 9,
+      "sizeBytes": 1461
+    }
+  },
+  {
+    "id": 88,
+    "title": "Record #88: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 16,
+      "sizeBytes": 1464
+    }
+  },
+  {
+    "id": 89,
+    "title": "Record #89: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 23,
+      "sizeBytes": 1467
+    }
+  },
+  {
+    "id": 90,
+    "title": "Record #90: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 30,
+      "sizeBytes": 1470
+    }
+  },
+  {
+    "id": 91,
+    "title": "Record #91: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 37,
+      "sizeBytes": 1473
+    }
+  },
+  {
+    "id": 92,
+    "title": "Record #92: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 44,
+      "sizeBytes": 1476
+    }
+  },
+  {
+    "id": 93,
+    "title": "Record #93: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 51,
+      "sizeBytes": 1479
+    }
+  },
+  {
+    "id": 94,
+    "title": "Record #94: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 58,
+      "sizeBytes": 1482
+    }
+  },
+  {
+    "id": 95,
+    "title": "Record #95: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 65,
+      "sizeBytes": 1485
+    }
+  },
+  {
+    "id": 96,
+    "title": "Record #96: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 72,
+      "sizeBytes": 1488
+    }
+  },
+  {
+    "id": 97,
+    "title": "Record #97: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 79,
+      "sizeBytes": 1491
+    }
+  },
+  {
+    "id": 98,
+    "title": "Record #98: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 86,
+      "sizeBytes": 1494
+    }
+  },
+  {
+    "id": 99,
+    "title": "Record #99: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 93,
+      "sizeBytes": 1497
+    }
+  },
+  {
+    "id": 100,
+    "title": "Record #100: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 0,
+      "sizeBytes": 1500
+    }
+  },
+  {
+    "id": 101,
+    "title": "Record #101: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 7,
+      "sizeBytes": 1503
+    }
+  },
+  {
+    "id": 102,
+    "title": "Record #102: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 14,
+      "sizeBytes": 1506
+    }
+  },
+  {
+    "id": 103,
+    "title": "Record #103: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 21,
+      "sizeBytes": 1509
+    }
+  },
+  {
+    "id": 104,
+    "title": "Record #104: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 28,
+      "sizeBytes": 1512
+    }
+  },
+  {
+    "id": 105,
+    "title": "Record #105: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 35,
+      "sizeBytes": 1515
+    }
+  },
+  {
+    "id": 106,
+    "title": "Record #106: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 42,
+      "sizeBytes": 1518
+    }
+  },
+  {
+    "id": 107,
+    "title": "Record #107: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 49,
+      "sizeBytes": 1521
+    }
+  },
+  {
+    "id": 108,
+    "title": "Record #108: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 56,
+      "sizeBytes": 1524
+    }
+  },
+  {
+    "id": 109,
+    "title": "Record #109: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 63,
+      "sizeBytes": 1527
+    }
+  },
+  {
+    "id": 110,
+    "title": "Record #110: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 70,
+      "sizeBytes": 1530
+    }
+  },
+  {
+    "id": 111,
+    "title": "Record #111: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 77,
+      "sizeBytes": 1533
+    }
+  },
+  {
+    "id": 112,
+    "title": "Record #112: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 84,
+      "sizeBytes": 1536
+    }
+  },
+  {
+    "id": 113,
+    "title": "Record #113: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 91,
+      "sizeBytes": 1539
+    }
+  },
+  {
+    "id": 114,
+    "title": "Record #114: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 98,
+      "sizeBytes": 1542
+    }
+  },
+  {
+    "id": 115,
+    "title": "Record #115: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 5,
+      "sizeBytes": 1545
+    }
+  },
+  {
+    "id": 116,
+    "title": "Record #116: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 12,
+      "sizeBytes": 1548
+    }
+  },
+  {
+    "id": 117,
+    "title": "Record #117: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 19,
+      "sizeBytes": 1551
+    }
+  },
+  {
+    "id": 118,
+    "title": "Record #118: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 26,
+      "sizeBytes": 1554
+    }
+  },
+  {
+    "id": 119,
+    "title": "Record #119: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 33,
+      "sizeBytes": 1557
+    }
+  },
+  {
+    "id": 120,
+    "title": "Record #120: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 40,
+      "sizeBytes": 1560
+    }
+  },
+  {
+    "id": 121,
+    "title": "Record #121: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 47,
+      "sizeBytes": 1563
+    }
+  },
+  {
+    "id": 122,
+    "title": "Record #122: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 54,
+      "sizeBytes": 1566
+    }
+  },
+  {
+    "id": 123,
+    "title": "Record #123: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 61,
+      "sizeBytes": 1569
+    }
+  },
+  {
+    "id": 124,
+    "title": "Record #124: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 68,
+      "sizeBytes": 1572
+    }
+  },
+  {
+    "id": 125,
+    "title": "Record #125: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-0"
+    ],
+    "metrics": {
+      "latencyMs": 75,
+      "sizeBytes": 1575
+    }
+  },
+  {
+    "id": 126,
+    "title": "Record #126: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-1"
+    ],
+    "metrics": {
+      "latencyMs": 82,
+      "sizeBytes": 1578
+    }
+  },
+  {
+    "id": 127,
+    "title": "Record #127: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-2"
+    ],
+    "metrics": {
+      "latencyMs": 89,
+      "sizeBytes": 1581
+    }
+  },
+  {
+    "id": 128,
+    "title": "Record #128: Client-side benchmark item",
+    "status": "active",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-3"
+    ],
+    "metrics": {
+      "latencyMs": 96,
+      "sizeBytes": 1584
+    }
+  },
+  {
+    "id": 129,
+    "title": "Record #129: Client-side benchmark item",
+    "status": "archived",
+    "summary": "Fast JSON parsing and lazy collapsible tree rendering keep the main thread responsive.",
+    "tags": [
+      "alpha",
+      "beta",
+      "group-4"
+    ],
+    "metrics": {
+      "latencyMs": 3,
+      "sizeBytes": 1587
+    }
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "title": "Autonomous Test Suite Lesson",
+  "meta": {
+    "author": "Dylen QA",
+    "version": "1.4.0",
+    "tags": [
+      "markdown",
+      "json",
+      "security",
+      "performance"
+    ]
+  },
+  "largeSection": {
+    "field_01": "Value 1",
+    "field_02": "Value 2",
+    "field_03": "Value 3",
+    "field_04": "Value 4",
+    "field_05": "Value 5",
+    "field_06": "Value 6",
+    "field_07": "Value 7",
+    "field_08": "Value 8",
+    "field_09": "Value 9",
+    "field_10": "Value 10",
+    "field_11": "Value 11",
+    "field_12": "Value 12",
+    "field_13": "Value 13",
+    "field_14": "Value 14",
+    "field_15": "Value 15",
+    "field_16": "Value 16",
+    "field_17": "Value 17",
+    "field_18": "Value 18",
+    "field_19": "Value 19",
+    "field_20": "Value 20"
+  },
+  "sections": [
+    {
+      "quiz": {
+        "title": "XSS Guard Check",
+        "lang": "en",
+        "criteria": [
+          "escapes output",
+          "no innerHTML"
+        ],
+        "hint": "Use textContent or DOM APIs instead of innerHTML.",
+        "explanation": "Raw SyntaxError.message can echo untrusted JSON input.",
+        "question": "How should parse errors be rendered?",
+        "choices": [
+          "innerHTML",
+          "textContent",
+          "document.write"
+        ]
+      }
+    },
+    {
+      "notes": {
+        "title": "Markdown Export Notes",
+        "body": "Paragraph one with https://example.com link.\n\nParagraph two with details.",
+        "matrix": [
+          [
+            "Tool",
+            "Status",
+            "Notes"
+          ],
+          [
+            "MDV",
+            "Pass",
+            "Lazy Mermaid & DOMPurify 3.5.2"
+          ],
+          [
+            "JSV",
+            "Pass",
+            "Lazy tree & fast jsonrepair"
+          ]
+        ]
+      }
+    }
+  ]
+}

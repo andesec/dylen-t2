@@ -191,6 +191,20 @@
 			}
 		});
 
+		// Close toolbar dropdowns after picking an action or pressing Escape.
+		toolsDropdown.addEventListener('click', (e) => {
+			if (e.target.closest('button, a')) toolsDropdown.classList.add('hidden');
+		});
+		instanceDropdown.addEventListener('click', (e) => {
+			if (e.target.closest('button, a')) instanceDropdown.classList.add('hidden');
+		});
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape') {
+				toolsDropdown.classList.add('hidden');
+				instanceDropdown.classList.add('hidden');
+			}
+		});
+
 		// Save dropdown handling
 		function positionSaveDropdown() {
 			if (window.innerWidth >= 768) {

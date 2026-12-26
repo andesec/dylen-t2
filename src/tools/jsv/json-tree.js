@@ -28,6 +28,7 @@
 		let lastHasData = false;
 		let activeRoot = null;
 		let buildTreeTimer = null;
+		let pendingTreeText = null;
 		// Stores lazily-unrendered object/array metadata per node element without leaking references.
 		let nodeMetaMap = new WeakMap();
 
@@ -84,6 +85,7 @@
 		function buildTree(text) {
 			// An explicit build supersedes any pending debounced one, so the tree is not rebuilt twice.
 			if (buildTreeTimer) { clearTimeout(buildTreeTimer); buildTreeTimer = null; }
+			pendingTreeText = null;
 			const empty = '<div class="json-empty-message">Editor is empty. Paste or type JSON to see the tree view.</div>';
 			roots.forEach(r => { if (r) r.innerHTML = ''; });
 			currentOffsetMap = null;
@@ -135,6 +137,7 @@
 		}
 
 		function debouncedBuildTree(text) {
+			pendingTreeText = text;
 			if (buildTreeTimer) clearTimeout(buildTreeTimer);
 			buildTreeTimer = setTimeout(() => buildTree(text), 300);
 		}
@@ -330,6 +333,7 @@
 		// ── Expand / Collapse ────────────────────────────────────────
 
 		function expandAll() {
+			if (buildTreeTimer && pendingTreeText !== null) buildTree(pendingTreeText);
 			const root = activeRoot || pickActiveRoot();
 			if (!root) return;
 			// Breadth-first expansion so lazily-created children are visited once in O(N).

@@ -124,6 +124,34 @@
       cursor: pointer;
     }
 
+    /* Phones: tighten the chrome around the tab strip so tabs get the width */
+    @media (max-width: 640px) {
+      .workspace-tabs-bar {
+        padding-left: max(4px, env(safe-area-inset-left, 0px));
+        padding-right: max(4px, env(safe-area-inset-right, 0px));
+        gap: 2px;
+      }
+      .workspace-tab {
+        max-width: 160px;
+      }
+      .workspace-brand-link,
+      .workspace-add-tab {
+        width: 30px;
+        margin: 0;
+      }
+      .workspace-brand-link {
+        padding: 0;
+      }
+      .workspace-redirect-toggle {
+        gap: 4px;
+        padding: 0 3px;
+        margin-right: 0;
+      }
+      .workspace-theme-btn {
+        margin-right: 0;
+      }
+    }
+
     .tool-picker {
       position: fixed;
       left: 0;

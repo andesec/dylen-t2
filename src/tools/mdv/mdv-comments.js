@@ -657,7 +657,13 @@
 		// iOS PWA / Safari sometimes swallows click inside scroll containers;
 		// also listen to touch end and deduplicate against the click.
 		let touchHandled = false;
+		// A swipe that starts on the chevron scrolls the header and must not open the menu
+		let touchStartX = 0;
+		chevron.addEventListener("touchstart", (e) => {
+			touchStartX = e.changedTouches[0].clientX;
+		}, { passive: true });
 		chevron.addEventListener("touchend", (e) => {
+			if (Math.abs(e.changedTouches[0].clientX - touchStartX) > 10) return;
 			e.preventDefault();
 			if (!touchHandled) {
 				touchHandled = true;

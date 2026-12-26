@@ -8469,3 +8469,72 @@ html.in-workspace .app-header-row {
     height: 34px;
   }
 }
+
+/* ── Phones: one swipeable header row, sidebar toggle stays fixed ──
+   The header is the scroller and both rows dissolve into it. Toolbar menus are
+   positioned `fixed` by their scripts, so the scroller does not clip them. */
+@media (max-width: 767px) {
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: calc(env(safe-area-inset-top, 0px) + 4px) max(6px, env(safe-area-inset-right, 0px)) 4px env(safe-area-inset-left, 0px);
+    background: var(--bg-toolbar);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar)::-webkit-scrollbar {
+    display: none;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) > .app-header-row,
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) > .app-header-toolbar,
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) > .app-header-row > div:first-child,
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .toolbar-pinned-left {
+    display: contents;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .app-header-row-center,
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .toolbar-pinned-right:empty {
+    display: none;
+  }
+
+  /* Order: sidebar, file actions, tools, view/paste, home */
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .sidebar-toggle-btn {
+    order: 0;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    flex-shrink: 0;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .sidebar-toggle-btn.btn-icon:not(.active) {
+    background: var(--bg-toolbar);
+    box-shadow: 4px 0 0 var(--bg-toolbar);
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) > .app-header-row > div:last-child {
+    order: 1;
+    flex: 0 0 auto;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .toolbar-middle-scroll {
+    order: 2;
+    flex: 0 0 auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .toolbar-pinned-right {
+    order: 3;
+    margin-left: auto;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) a[href="index.html"] {
+    order: 4;
+    flex-shrink: 0;
+  }
+}

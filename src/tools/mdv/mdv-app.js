@@ -1325,9 +1325,8 @@
 			svgContainer.innerHTML = '';
 
 			const clonedSvg = svg.cloneNode(true);
-			// Remove explicit width/height constraints on the SVG itself so it fits the container
+			// Drop the fixed width so the SVG fits the container. Keep `style`: it holds Mermaid's theme colors.
 			clonedSvg.removeAttribute('width');
-			clonedSvg.removeAttribute('style');
 			svgContainer.appendChild(clonedSvg);
 
 			// Calculate natural size from viewBox

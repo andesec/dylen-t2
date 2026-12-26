@@ -7,6 +7,16 @@ on:
     paths:
       - vscode/package.json
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Which registries to publish to'
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - openvsx
+          - marketplace
 
 permissions:
   contents: write
@@ -97,7 +107,7 @@ jobs:
           path: ${{ steps.meta.outputs.vsix }}
 
       - name: Publish to Visual Studio Marketplace
-        if: steps.meta.outputs.should_publish == 'true'
+        if: steps.meta.outputs.should_publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'marketplace')
         env:
           VSIX: ${{ steps.meta.outputs.vsix }}
           VERSION: ${{ steps.meta.outputs.version }}
@@ -106,7 +116,7 @@ jobs:
           echo "- **Visual Studio Marketplace:** Published \`v${VERSION}\` via Trusted Publishing (OIDC)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish to Open VSX Registry
-        if: steps.meta.outputs.should_publish == 'true'
+        if: steps.meta.outputs.should_publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'openvsx')
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
           VSIX: ${{ steps.meta.outputs.vsix }}

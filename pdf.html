@@ -172,15 +172,22 @@
         const modalPageInfo = document.getElementById('modal-page-info');
         const modalClose = document.getElementById('modal-close');
 
-        // Configure PDF.js worker
+        // Configure PDF.js worker (use absolute URL so module worker and fake-worker import() both resolve cleanly)
         if (typeof pdfjsLib !== 'undefined') {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+            pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdf.worker.min.js', document.baseURI).href;
         }
 
         let originalPdfDoc = null;
         let originalPdfBytes = null;
         let totalPages = 0;
         let cachedPdfJsDoc = null;
+
+        function destroyCachedPdfJsDoc() {
+            if (!cachedPdfJsDoc) return;
+            const docToDestroy = cachedPdfJsDoc;
+            cachedPdfJsDoc = null;
+            docToDestroy.destroy().catch(() => {});
+        }
 
         // ── Two-way sync state ─────────────────────────────────────────────
         let syncVersion = 0;
@@ -303,6 +310,7 @@
             fileSizeEl.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
 
             try {
+                destroyCachedPdfJsDoc();
                 originalPdfBytes = await file.arrayBuffer();
                 originalPdfDoc = await PDFLib.PDFDocument.load(originalPdfBytes);
                 totalPages = originalPdfDoc.getPageCount();
@@ -335,10 +343,10 @@
 
         // Reset to drop zone (start over)
         function resetToDropZone() {
+            destroyCachedPdfJsDoc();
             originalPdfDoc = null;
             originalPdfBytes = null;
             totalPages = 0;
-            cachedPdfJsDoc = null;
             rangeList.innerHTML = '';
             previewContainer.innerHTML = '';
             previewStatus.textContent = '';
@@ -522,8 +530,14 @@
 
             try {
                 if (!cachedPdfJsDoc || (pdfBytes !== originalPdfBytes)) {
-                    const loadingTask = pdfjsLib.getDocument({ data: pdfBytes });
-                    cachedPdfJsDoc = await loadingTask.promise;
+                    destroyCachedPdfJsDoc();
+                    const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(pdfBytes).slice(), isEvalSupported: false });
+                    const loadedDoc = await loadingTask.promise;
+                    if (pdfBytes !== originalPdfBytes) {
+                        loadedDoc.destroy().catch(() => {});
+                        return;
+                    }
+                    cachedPdfJsDoc = loadedDoc;
                 }
                 const pdf = cachedPdfJsDoc;
                 const numPages = pdf.numPages;

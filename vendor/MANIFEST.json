@@ -1,0 +1,266 @@
+{
+  "generatedAt": "2026-12-26",
+  "libraries": [
+    {
+      "name": "pdfjs-dist",
+      "previousVersion": "3.4.120",
+      "version": "4.10.38",
+      "npmPackage": "pdfjs-dist",
+      "upstreamUrl": "https://github.com/mozilla/pdf.js",
+      "license": "Apache-2.0",
+      "licenseFile": "vendor/licenses/pdfjs-dist.LICENSE",
+      "files": {
+        "vendor/pdf.min.js": "0391feb87d5acb1b9da44e2f702f4bbaa84c3df3cbd8054d075d79b11bae0fd1",
+        "vendor/pdf.worker.min.js": "5685194fe034ad1e224d5b5aa9463677537659b27ab449a0e69bed6e89d5ed78"
+      },
+      "notes": "Legacy build bundled with esbuild (--format=iife --platform=browser --define:import.meta.url=\"\" --target=es2022) exposing globalThis.pdfjsLib; worker is legacy/build/pdf.worker.min.mjs served as .js (loaded via new Worker(src, { type: \"module\" })). Upgraded to >= 4.2.67 (CVE-2024-4367) and paired with isEvalSupported: false in pdf.html and pdf2md.js. Kept on 4.10.38 instead of 5.x/6.x to avoid Math.sumPrecise/Map.prototype.getOrInsert requirements and preserve isEvalSupported option."
+    },
+    {
+      "name": "dompurify",
+      "previousVersion": "3.0.6",
+      "version": "3.5.2",
+      "npmPackage": "dompurify",
+      "upstreamUrl": "https://github.com/cure53/DOMPurify",
+      "license": "MPL-2.0 OR Apache-2.0",
+      "licenseFiles": [
+        "vendor/licenses/dompurify.LICENSE",
+        "vendor/licenses/dompurify.LICENSE-MPL"
+      ],
+      "files": {
+        "vendor/purify.min.js": "6b13bcb34954fac7b2af5ffbe412185c55df54e651eaab2d47a5f9e79e5fa42a"
+      },
+      "notes": "Upstream dist/purify.min.js with dangling sourceMappingURL comment removed."
+    },
+    {
+      "name": "mermaid",
+      "previousVersion": "10.9.6",
+      "version": "13.0.0",
+      "npmPackage": "mermaid",
+      "upstreamUrl": "https://github.com/mermaid-js/mermaid",
+      "license": "MIT",
+      "licenseFile": "vendor/licenses/mermaid.LICENSE",
+      "files": {
+        "vendor/mermaid.min.js": "bf855332d909c8a5ec994c173e012110dea009ff1fc5d562cd736a76d4971bc5"
+      },
+      "notes": "Upstream standalone dist/mermaid.min.js (includes bundled dependency third-party notices in header)."
+    },
+    {
+      "name": "marked",
+      "previousVersion": "15.0.12",
+      "version": "18.4.4",
+      "npmPackage": "marked",
+      "upstreamUrl": "https://github.com/markedjs/marked",
+      "license": "MIT",
+      "licenseFile": "vendor/licenses/marked.LICENSE",
+      "files": {
+        "vendor/marked.min.js": "93e8c855bf5b7b1b46bc4f8936ccb3f553c7b0c8580014f7f480da66051ead3f"
+      },
+      "notes": "Upstream lib/marked.umd.js with dangling sourceMappingURL comment removed."
+    },
+    {
+      "name": "katex",
+      "previousVersion": "0.16.21",
+      "version": "0.19.2",
+      "npmPackage": "katex",
+      "upstreamUrl": "https://github.com/KaTeX/KaTeX",
+      "license": "MIT",
+      "licenseFile": "vendor/licenses/katex.LICENSE",
+      "files": {
+        "vendor/katex/katex.min.js": "62d7d9928cba5980233b031e2c540b44ee31d2dc98bd85541773ea9bf7c55554",
+        "vendor/katex/katex.min.css": "2f22010c88a81bb32e2241d93f901c1eea7fd61fb304932345701bd4c782b236",
+        "vendor/katex/fonts/KaTeX_AMS-Regular.woff2": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
+        "vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c",
+        "vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b",
+        "vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f",
+        "vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc",
+        "vendor/katex/fonts/KaTeX_Main-Bold.woff2": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
+        "vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b",
+        "vendor/katex/fonts/KaTeX_Main-Italic.woff2": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267",
+        "vendor/katex/fonts/KaTeX_Main-Regular.woff2": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+        "vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
+        "vendor/katex/fonts/KaTeX_Math-Italic.woff2": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+        "vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62",
+        "vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a",
+        "vendor/katex/fonts/KaTeX_SansSerif-Regular.woff2": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342",
+        "vendor/katex/fonts/KaTeX_Script-Regular.woff2": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b",
+        "vendor/katex/fonts/KaTeX_Size1-Regular.woff2": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
+        "vendor/katex/fonts/KaTeX_Size2-Regular.woff2": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
+        "vendor/katex/fonts/KaTeX_Size3-Regular.woff2": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995",
+        "vendor/katex/fonts/KaTeX_Size4-Regular.woff2": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0",
+        "vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b"
+      },
+      "notes": "Upstream dist/katex.min.js, dist/fonts/*.woff2, and dist/katex.min.css trimmed to woff2-only font sources to match vendored fonts."
+    },
+    {
+      "name": "prismjs",
+      "previousVersion": "1.29.0",
+      "version": "1.30.0",
+      "npmPackage": "prismjs",
+      "upstreamUrl": "https://github.com/PrismJS/prism",
+      "license": "MIT",
+      "licenseFile": "vendor/licenses/prismjs.LICENSE",
+      "files": {
+        "vendor/prism.min.js": "d1df634fd46be749a89f4fe1a4e2f4d1acd05f817579d79b92b7e43be71efe16",
+        "vendor/prism-bash.min.js": "6260814110e5182f2956e3bd257429548d9dbf2a9b66a63719b26cf9fac966a7",
+        "vendor/prism-javascript.min.js": "0345ea83e12b7b974e953c79a64dea35a40308309449db70b82020fb688ac321",
+        "vendor/prism-markdown.min.js": "9f1166a087d9a9ffb3a833f2bccbe00920b55b41ade02a0b3054b7ab5fbc70ea",
+        "vendor/prism-python.min.js": "ed4385685bcf2d4935c8dbbab4bde16603da1329e092d2bf36c3dadd67e9a85c",
+        "vendor/prism-tomorrow.min.css": "1b15fe2971998a048aebb60f26f6eed76122071db9ef3b995abd003224f52a98"
+      },
+      "notes": "prism.min.js is upstream prism.js minified with esbuild (--target=es2020); language components and prism-tomorrow.min.css copied verbatim from npm package."
+    },
+    {
+      "name": "jszip",
+      "previousVersion": "3.10.1",
+      "version": "3.10.2",
+      "npmPackage": "jszip",
+      "upstreamUrl": "https://github.com/Stuk/jszip",
+      "license": "MIT OR GPL-3.0-or-later",
+      "licenseFile": "vendor/licenses/jszip.LICENSE.markdown",
+      "files": {
+        "vendor/jszip.min.js": "7f839b2d4688b845c105ebf5d2f9803075f91ea0fe72bdaac176c3a04dd3d2c1"
+      },
+      "notes": "Upstream dist/jszip.min.js."
+    },
+    {
+      "name": "pdf-lib",
+      "previousVersion": "1.17.1",
+      "version": "1.17.1",
+      "npmPackage": "pdf-lib",
+      "upstreamUrl": "https://github.com/Hopding/pdf-lib",
+      "license": "MIT",
+      "licenseFile": "vendor/licenses/pdf-lib.LICENSE.md",
+      "files": {
+        "vendor/pdf-lib.min.js": "278627f3a5e3efa95e77ab565f10831d3cdb9cbb617ef8388d6ff4bf962d4887"
+      },
+      "notes": "Already latest stable (1.17.1); dangling sourceMappingURL comment removed."
+    },
+    {
+      "name": "jsonrepair",
+      "previousVersion": "unknown (prior vendored UMD, 6307 bytes)",
+      "version": "3.15.0",
+      "npmPackage": "jsonrepair",
+      "upstreamUrl": "https://github.com/josdejong/jsonrepair",
+      "license": "ISC",
+      "licenseFile": "vendor/licenses/jsonrepair.LICENSE.md",
+      "files": {
+        "vendor/jsonrepair.min.js": "ab265748396ce8e1f02f0222424129e949e37dd95de6156a38c7e2bf18ea1aee"
+      },
+      "notes": "Upstream lib/umd/jsonrepair.min.js exposing globalThis.JSONRepair ({ jsonrepair, JSONRepairError })."
+    },
+    {
+      "name": "yaml",
+      "previousVersion": "2.9.1",
+      "version": "2.9.1",
+      "npmPackage": "yaml",
+      "upstreamUrl": "https://github.com/eemeli/yaml",
+      "license": "ISC",
+      "licenseFiles": [
+        "vendor/mdv-yaml.LICENSE",
+        "vendor/licenses/yaml.LICENSE"
+      ],
+      "files": {
+        "vendor/mdv-yaml.min.js": "f9a46883e7d2fa61f3bbc173d13cbdba0233757f01de7972690967988038b9cc"
+      },
+      "notes": "Already latest stable 2.x (2.9.1); existing browser bundle exporting MdvYaml ({ parseDocument, isMap, isScalar }) retained unchanged."
+    },
+    {
+      "name": "codemirror-bundles",
+      "previousVersion": "unversioned prior esbuild bundle",
+      "version": "codemirror@6.0.2",
+      "packages": {
+        "codemirror": "6.0.2",
+        "@codemirror/state": "6.7.6",
+        "@codemirror/view": "6.44.5",
+        "@codemirror/commands": "6.11.2",
+        "@codemirror/language": "6.13.1",
+        "@codemirror/search": "6.7.3",
+        "@codemirror/merge": "6.13.0",
+        "@codemirror/theme-one-dark": "6.1.3",
+        "@codemirror/lang-markdown": "6.5.3",
+        "@codemirror/lang-javascript": "6.2.5",
+        "@codemirror/lang-json": "6.0.2",
+        "@codemirror/lang-python": "6.2.1",
+        "@codemirror/lang-css": "6.3.1",
+        "@codemirror/lang-html": "6.4.12",
+        "@codemirror/lang-sql": "6.10.0",
+        "@codemirror/lang-xml": "6.1.0",
+        "@lezer/highlight": "1.2.5",
+        "diff-match-patch": "1.0.5"
+      },
+      "upstreamUrl": "https://github.com/codemirror",
+      "license": "MIT (CodeMirror/@lezer), Apache-2.0 (diff-match-patch)",
+      "licenseFiles": [
+        "vendor/licenses/codemirror.LICENSE",
+        "vendor/licenses/diff-match-patch.LICENSE"
+      ],
+      "files": {
+        "vendor/cm-md-bundle.js": "f594cba9fad6be88192e4e2887ec04e7d8726d85f7ef9963cc977367a3a2ec87",
+        "vendor/cm-js-bundle.js": "2ff7daf68eec4993e346705c53d6d241ad12f91ccc3158695554a5a8af238924",
+        "vendor/cm-diff-bundle.js": "e4875e96c9ea57f7e9b52b6338ef9e9f398a380aae005b7ef91bf4d707a0133e"
+      },
+      "notes": "Rebuilt with esbuild@0.28.2 (--bundle --minify --format=iife --target=es2020) preserving exact window.CM_MD (4 keys), window.CM_JS (13 keys), and window.CM_DIFF (30 keys) global interfaces with single @codemirror/state and @codemirror/view instances."
+    },
+    {
+      "name": "tailwindcss",
+      "previousVersion": "3.4.17",
+      "version": "3.4.19",
+      "npmPackage": "tailwindcss",
+      "upstreamUrl": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT",
+      "licenseFile": "vendor/licenses/tailwindcss.LICENSE",
+      "files": {
+        "vendor/tailwind.min.css": "b1af22fa0f174261505960e52b7aa0ecc7f15dfc77f724f9563367a0ab46f8aa"
+      },
+      "notes": "Rebuilt against repository tailwind.config.js (content: [\"./*.html\", \"./*.js\"]) using Tailwind CSS v3.4.19 (--minify). Kept on v3.x to preserve all v3 utility classes."
+    },
+    {
+      "name": "phonon-tts",
+      "previousVersion": "0.4.0",
+      "version": "0.4.0",
+      "npmPackage": "phonon-tts",
+      "upstreamUrl": "https://github.com/gradium-ai/xn-ptts",
+      "license": "MIT OR Apache-2.0",
+      "licenseFiles": [
+        "vendor/phonon-tts/0.4.0/LICENSE-APACHE",
+        "vendor/phonon-tts/0.4.0/LICENSE-MIT"
+      ],
+      "files": {
+        "vendor/phonon-tts/0.4.0/device.js": "b261780c034384efb013015012ba197738c06bf66ac54c909d7b67e2c26d446c",
+        "vendor/phonon-tts/0.4.0/fetch.js": "fe28ae73b476a1b014098843335141efad3a943c98939a72d2d907ee4596582c",
+        "vendor/phonon-tts/0.4.0/hub.js": "f6efff9bb477527b4ecd4cf617a3f6473dcea58e37763d431f582c7262bb19c3",
+        "vendor/phonon-tts/0.4.0/index.d.ts": "133d20c14bbf3b91ddcfab48ba236630f3c212200fafaf6c25f172d42c9d568e",
+        "vendor/phonon-tts/0.4.0/index.js": "5f3eeea2ae443a6b744b1ead23e9dc82c8eb39b6bf41fc2c37d83c4a99185504",
+        "vendor/phonon-tts/0.4.0/LICENSE-APACHE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "vendor/phonon-tts/0.4.0/LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+        "vendor/phonon-tts/0.4.0/LOCAL-CHANGES.md": "0894eb2fd6c8ffd2347bd033e7988386620d7f51f2da8f46260dc787aef8d2a4",
+        "vendor/phonon-tts/0.4.0/package.json": "7ba121966b32a3740348e67b264939dd2d12786a61eee27fc4cf8fc2d8a6a4e1",
+        "vendor/phonon-tts/0.4.0/provenance.json": "af0a5bbc45984726eaa498f87d14b45371ed8420cbf67674eb0fad0f251c1c6f",
+        "vendor/phonon-tts/0.4.0/README.md": "af5d957f778815654d5dba4c9ba5f41c716b428aa319d2158f28b75410a81730",
+        "vendor/phonon-tts/0.4.0/simd.js": "002ae86d173038fe83449b623510c2e697f3837e3a9f39c2c7445525efd9fb3b",
+        "vendor/phonon-tts/0.4.0/threads.js": "19782737d03b71e028b7924d80cd5d14820f23e28ca352e65975c1a0dfccea0f",
+        "vendor/phonon-tts/0.4.0/wasm/phonon_tts_bg.wasm.d.ts": "097a49e1fffccad49d1c801a9f4c2d5e7f943f1c71d812e594e4c69e347e5001",
+        "vendor/phonon-tts/0.4.0/wasm/phonon_tts.d.ts": "aa54c76efebc5e30eaf2f0d6f4f3c164b8634dadef42db55213bbd745f80977f",
+        "vendor/phonon-tts/0.4.0/wasm/phonon_tts.js": "192214be708c85efec830788be5b4ff92ce21de19f8e592f947944a385357d2f",
+        "vendor/phonon-tts/0.4.0/wasm-threads/phonon_tts_bg.wasm.d.ts": "5e3d4e267471473fbc086defa9aeffdad6ae051eed8e9ce79f4e9d4585bfebe8",
+        "vendor/phonon-tts/0.4.0/wasm-threads/phonon_tts.d.ts": "2f53e34b5887eeef7925594414b83b621193ece57dfbe19870e6c31e5adcc0e1",
+        "vendor/phonon-tts/0.4.0/wasm-threads/phonon_tts.js": "0fc05d3c2e4b697decd88dc4315e2c440f52a01bac1ca9f082e4c7c467000587",
+        "vendor/phonon-tts/0.4.0/wasm-threads/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/workerHelpers.js": "cbdef38f2155f8f5b243bb6bf113706c1a26c911833b19de4bc85b9cccbab94f",
+        "vendor/phonon-tts/0.4.0/wav.js": "ffe180a940387cf3e5259e68b0a052934b9860034d2f9c82527c986e132d9ce1",
+        "vendor/phonon-tts/0.4.0/worker.js": "9bfcf650f5d2af09b22268233993395a7182aa50f1d0eb9c01ffa60febb9b632"
+      },
+      "notes": "Retained at 0.4.0 (npm latest is 0.10.2). Upgrading would break the pinned gradium/phonon-31m-en@52433c46975bfa13144c56204c9f4ee1c5b148aa contract, CDN WASM provenance, and local AbortSignal initialization-cancellation patch documented in vendor/phonon-tts/0.4.0/LOCAL-CHANGES.md."
+    }
+  ],
+  "externalRuntimeDependencies": [
+    {
+      "name": "@huggingface/transformers",
+      "previousVersion": "3.8.1",
+      "version": "3.8.1",
+      "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1",
+      "usedIn": "tts-engine.js",
+      "license": "Apache-2.0",
+      "notes": "3.8.1 is the latest 3.x release on npm. Major version 4.3.2 exists but was intentionally deferred to avoid unverified breaking changes with onnx-community/Supertonic-TTS-ONNX."
+    }
+  ]
+}

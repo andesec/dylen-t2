@@ -10,7 +10,7 @@
     'use strict';
 
     if (typeof pdfjsLib !== 'undefined') {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+        pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdf.worker.min.js', document.baseURI).href;
     }
 
     // ── DOM References ──
@@ -105,7 +105,9 @@
     fileInput.onchange = (e) => { if (e.target.files.length > 0) handleFile(e.target.files[0]); };
 
     newPdfBtn.onclick = () => {
+        const oldPdfJsDoc = pdfJsDoc;
         originalPdfBytes = null; pdfJsDoc = null; totalPages = 0; fileName = 'document';
+        if (oldPdfJsDoc) oldPdfJsDoc.destroy().catch(() => {});
         detectedHeaders = []; detectedFooters = []; excludedPatterns = new Set();
         generatedMarkdown = ''; generatedImages = {}; globalFontMap = null;
         isConverting = false;
@@ -150,8 +152,14 @@
         fileSizeEl.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
 
         try {
-            originalPdfBytes = await file.arrayBuffer();
-            pdfJsDoc = await pdfjsLib.getDocument({ data: new Uint8Array(originalPdfBytes) }).promise;
+            const loadedBytes = await file.arrayBuffer();
+            originalPdfBytes = loadedBytes;
+            const loadedDoc = await pdfjsLib.getDocument({ data: new Uint8Array(loadedBytes).slice(), isEvalSupported: false }).promise;
+            if (originalPdfBytes !== loadedBytes) {
+                loadedDoc.destroy().catch(() => {});
+                return;
+            }
+            pdfJsDoc = loadedDoc;
             totalPages = pdfJsDoc.numPages;
             pageCountEl.textContent = totalPages + (totalPages === 1 ? ' Page' : ' Pages');
             pageCountBadge.textContent = totalPages + (totalPages === 1 ? ' Page' : ' Pages');
@@ -1338,7 +1346,7 @@
 
         for (let i = 0; i < opList.fnArray.length; i++) {
             const fn = opList.fnArray[i];
-            if (fn !== OPS.paintImageXObject && fn !== OPS.paintJpegXObject && fn !== OPS.paintInlineImageXObject) continue;
+            if (fn !== OPS.paintImageXObject && fn !== OPS.paintInlineImageXObject) continue;
 
             let transform = null;
             for (let j = i - 1; j >= Math.max(0, i - 20); j--) {

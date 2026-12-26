@@ -669,10 +669,6 @@
                   'Base64 & URI Utility — Andesec',
                   'Base64 & URI Utility — Dylen T2',
                   'UTV - URI & Base64 Utility',
-                  'Encryption Utility',
-                  'EDU Explorer — Andesec',
-                  'EDU Explorer — Dylen T2',
-                  'Encryption/Decryption Utility - Andesec Text Tools',
                   'PDF Splitter',
                   'PDF Explorer — Andesec',
                   'PDF Explorer — Dylen T2',
@@ -806,25 +802,6 @@
         }
         const id = tabIdCounter++;
         const tab = { id, url: 'mdv.html?show_chrome=1', title: 'New Tab', pendingPreview: { filename: data.filename, text: data.text } };
-        tabs.push(tab);
-        activeTabId = id;
-        saveState();
-        renderTabs();
-        activateTab(id);
-        return;
-      }
-
-      // ── openJsvPreview: edu.html asking us to open decrypted data in a jsv tab ──
-      if (data.type === 'openJsvPreview') {
-        const sourceIframe = Array.from(document.querySelectorAll('.workspace-iframe'))
-          .find(f => f.contentWindow === event.source);
-        if (!sourceIframe) return;
-        if (tabs.length >= MAX_TABS) {
-          alert('Maximum limit of ' + MAX_TABS + ' tabs reached.');
-          return;
-        }
-        const id = tabIdCounter++;
-        const tab = { id, url: 'jsv.html?show_chrome=1', title: 'New Tab', pendingPreview: { filename: data.filename, text: data.text } };
         tabs.push(tab);
         activeTabId = id;
         saveState();

@@ -27,21 +27,6 @@
 
 ---
 
-## Canonical Widget Classification (Source: Dylen Catalog)
-
-Widgets supported in [`dylen-shorthand.js`](dylen-shorthand.js) and viewers are partitioned into:
-
-### Passive Widgets (18 types)
-`markdown`, `graph`, `flipcards`, `illustration`, `equationviewer`, `stepflow`, `flowdiagram`, `caselet`, `dialogues`, `terminaldemo`, `codeviewer`, `conversation`, `listening`, `table`, `2dplotter`, `3dplotter`, `sectionvisual`, `instrumentdemo`
-
-### Interactive Widgets (26 types)
-`translations`, `fillblank`, `swipecards`, `truefalse`, `longanswer`, `shortanswer`, `audiorecording`, `mathsolver`, `roleplay`, `guidedscenario`, `interactiveterminal`, `liveterminal`, `codereview`, `codingchallenge`, `mcqs`, `fenster`, `fusion`, `connections`, `sequences`, `pictureprobe`, `taskcheck`, `livecall`, `checklist`, `offscreentask`, `flashcards`, `instrument`
-
-- **Subsection Architecture**: `illustration` and `markdown` are regular subsection-level widgets in the `WidgetItem` union. The Section model only contains subsections.
-- **Legacy Removed Widgets**: Do not introduce `paragraph`, `callouts`, `warn`, `warning`, `success`, `info`, `ol`, `ul`, `error`, `err`, `tip`, or `treeview`.
-
----
-
 ## Local Agent Workspace (`agent/`, gitignored)
 
 - When present locally, use `agent/` in the project root to persist investigation notes, decisions, and architecture memory (`agent/memory/architecture.md`).

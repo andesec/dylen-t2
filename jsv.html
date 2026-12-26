@@ -17,7 +17,6 @@
 		href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
 		rel="stylesheet">
 	<link rel="stylesheet" href="vendor/tailwind.min.css">
-	<script src="vendor/purify.min.js"></script>
 	<link rel="stylesheet" href="theme.css">
 	<link rel="stylesheet" href="jsv.css">
 	<script src="theme.js"></script>
@@ -1957,38 +1956,6 @@
 			currentFileName = instances[currentInstance].fileName;
 			const isJson = currentFileName.toLowerCase().endsWith(".json");
 
-			// ── Standalone new-tab import from edu.html ──────────────────────
-			// When edu.html opens jsv.html in a new browser tab it stashes the
-			// decrypted text in localStorage under 'jsv_import_data'.  Pick it
-			// up here, load it, then remove the key so it doesn't pollute future
-			// sessions.  Only do this when NOT inside a workspace iframe.
-			const isInsideFrame = window.parent && window.parent !== window;
-			if (!isInsideFrame) {
-				try {
-					const importData = localStorage.getItem('jsv_import_data');
-					if (importData) {
-						localStorage.removeItem('jsv_import_data');
-						currentFileName = 'decrypted.json';
-						const normalizedImport = normalizePastedText(importData);
-						instances[currentInstance].content = normalizedImport;
-						instances[currentInstance].fileName = currentFileName;
-						initEditor(normalizedImport, 'json');
-						buildTree(normalizedImport);
-						saveJsvState();
-						updateTabTitle();
-						updateFooterInfo();
-						document.getElementById("instance-label").textContent = `JSON ${currentInstance + 1}`;
-						document.querySelectorAll(".instance-btn").forEach(btn => {
-							btn.classList.remove("bg-blue-100", "dark:bg-blue-900/30");
-							if (parseInt(btn.dataset.instance) === currentInstance) {
-								btn.classList.add("bg-blue-100", "dark:bg-blue-900/30");
-							}
-						});
-						return; // skip normal init below
-					}
-				} catch (e) { /* localStorage unavailable */ }
-			}
-
 			const normalizedContent = normalizePastedText(instances[currentInstance].content);
 			const cleanedContent = cleanLiteralNewlinesIfJson(normalizedContent, currentFileName);
 			instances[currentInstance].content = cleanedContent;
@@ -2315,7 +2282,6 @@
 		</div>
 	</dialog>
 
-	<script src="dylen-shorthand.js"></script>
 	<script src="footer.js"></script>
 </body>
 

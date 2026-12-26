@@ -134,6 +134,9 @@
       .workspace-tab {
         max-width: 160px;
       }
+      .workspace-tab:not(.active) {
+        border-color: var(--border-default);
+      }
       .workspace-brand-link,
       .workspace-add-tab {
         width: 30px;

@@ -8502,20 +8502,71 @@ html.in-workspace .app-header-row {
     display: none;
   }
 
-  /* Order: sidebar, file actions, tools, view/paste, home */
+  /* The sidebar toggle sits outside the scroller: the header's left border
+     reserves its slot, and the button is positioned against the page. */
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar):has(.sidebar-toggle-btn) {
+    position: static;
+    border-left: calc(env(safe-area-inset-left, 0px) + 46px) solid var(--bg-toolbar);
+    padding-left: 0;
+  }
+
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .sidebar-toggle-btn {
-    order: 0;
-    position: sticky;
-    left: 0;
-    z-index: 2;
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 4px);
+    left: calc(env(safe-area-inset-left, 0px) + 5px);
+  }
+
+  /* One control size */
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .btn,
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .btn-icon {
+    height: 36px;
+    min-height: 36px;
+    min-width: 36px;
     flex-shrink: 0;
   }
 
-  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .sidebar-toggle-btn.btn-icon:not(.active) {
-    background: var(--bg-toolbar);
-    box-shadow: 4px 0 0 var(--bg-toolbar);
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .btn-icon {
+    width: 36px;
   }
 
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .save-chevron-btn {
+    min-width: 28px;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .mdv-zoom-group,
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .segment-control {
+    height: 36px;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .diff-lang-select {
+    height: 36px;
+    line-height: 34px;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .segment-btn {
+    height: 30px;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .segment-btn.active {
+    background: var(--accent-muted);
+    color: var(--accent-text);
+  }
+
+  /* Colour meaning: solid = main action, tint = switched on, plain = the rest */
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .btn:not(.btn-primary):not(.btn-success):not(.btn-gradient-blue):not(.btn-gradient-green):not(.active),
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .btn-icon:not(.active) {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-secondary);
+  }
+
+  body.mobile-sidebar-active:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .sidebar-toggle-btn {
+    background: var(--accent-muted) !important;
+    border-color: var(--accent) !important;
+    color: var(--accent-text) !important;
+  }
+
+  /* Order: sidebar, file actions, tools, view/paste, home */
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) > .app-header-row > div:last-child {
     order: 1;
     flex: 0 0 auto;

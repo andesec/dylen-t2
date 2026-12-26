@@ -2,6 +2,10 @@
 
 All notable updates to Dylen T2 are listed here. Release notes focused on the VS Code extension are also available in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md).
 
+## 1.5.2
+
+- **Phone header fixes:** The sidebar button now stays put while the row scrolls, header controls share one size and colour scheme, and inactive workspace tabs have a border.
+
 ## 1.5.1
 
 - **Diagram zoom fixed:** Expanded Mermaid diagrams keep their theme colors, text and connector lines.

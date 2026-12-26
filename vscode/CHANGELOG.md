@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2
+
+- **Phone header fixes:** The sidebar button now stays put while the row scrolls, and header buttons share one size and colour scheme.
+
 ## 1.5.1
 
 - **Diagram zoom fixed:** Expanded Mermaid diagrams keep their colors, text and connector lines.

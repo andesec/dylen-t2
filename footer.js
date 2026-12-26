@@ -1,4 +1,4 @@
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 
 function buildFooterVersion() {
 	const version = document.createElement('span');
@@ -20,6 +20,9 @@ function buildFooterVersion() {
 		});
 		return;
 	}
+
+	if (document.body && document.body.hasAttribute('data-no-empty-footer')) return;
+	if (document.documentElement.classList.contains('in-workspace')) return;
 
 	const f = document.createElement('footer');
 	f.id = 'app-footer';

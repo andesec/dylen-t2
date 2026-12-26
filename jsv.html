@@ -27,6 +27,12 @@
 			display: none !important;
 		}
 
+		@media (min-width: 768px) {
+			#sidebar {
+				width: 240px;
+			}
+		}
+
 		/* ── Iframe Embed Mode ──────────────────────────────── */
 		body.iframe-mode .app-header-row {
 			display: none !important;
@@ -121,10 +127,10 @@
 
 
 <body class="h-screen flex flex-col overflow-hidden transition-colors duration-200">
-	<header class="app-header z-50 shrink-0">
+	<header class="app-header header-unified z-50 shrink-0">
 		<div class="app-header-row">
 			<!-- Left Edge: Home navigation icon -->
-			<div class="flex items-center gap-2">
+			<div class="header-left-group flex items-center gap-1.5">
 				<a href="index.html" class="btn-icon" title="Home" aria-label="Home" data-browser-only>
 					<i class="ph ph-house text-base"></i>
 				</a>
@@ -139,7 +145,7 @@
 			</div>
 
 			<!-- Right Edge: File Actions (New, Open, Save) -->
-			<div class="flex items-center gap-1.5 justify-end">
+			<div class="header-right-group flex items-center gap-1.5 justify-end">
 				<input type="file" id="file-input" multiple accept=".js,.json,.ts,.txt" class="hidden" />
 				<button id="new-btn" class="btn btn-sm" data-browser-only>
 					<i class="ph ph-file-plus text-base"></i>
@@ -282,7 +288,7 @@
 
 
 	<div class="flex-1 flex overflow-hidden relative">
-		<aside id="sidebar" class="w-72 app-sidebar flex flex-col shrink-0">
+		<aside id="sidebar" class="app-sidebar flex flex-col shrink-0">
 			<div id="files-panel" class="sidebar-panel collapsed" data-browser-only>
 				<div class="sidebar-panel-header" data-panel="files">
 					<svg class="sidebar-panel-caret" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -350,11 +356,11 @@
 
 		</aside>
 
-		<div id="sidebar-h-resizer" class="sidebar-h-resizer border-r border-[var(--border-default)]"></div>
+		<div id="sidebar-h-resizer" class="sidebar-h-resizer"></div>
 
 		<main class="flex-1 overflow-hidden bg-[var(--bg-root)] relative flex flex-col">
-			<div id="editor-container" class="flex-1 w-full bg-[var(--bg-surface)] px-0 sm:px-4 py-1 sm:py-4">
-				<div id="editor" class="h-full border border-[var(--border-default)] rounded-lg overflow-hidden"></div>
+			<div id="editor-container" class="flex-1 w-full bg-[var(--bg-surface)] p-0">
+				<div id="editor" class="h-full overflow-hidden"></div>
 			</div>
 			<div id="bottom-resizer" class="bottom-resizer"></div>
 			<!-- Bottom tree panel — mobile only (CSS controls visibility) -->

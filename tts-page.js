@@ -366,7 +366,7 @@ async function generate() {
       const embedding = await loadEmbedding(voice);
       signal.throwIfAborted();
       status.textContent = 'Generating speech…';
-      const output = await synthesize(pipeline, text, embedding, 1.0, 10);
+      const output = await synthesize(pipeline, text, embedding, 1.0, 10, { preStripped: true });
       signal.throwIfAborted();
       if (!output.audio?.length) throw new Error('Supertonic returned no audio');
       loadCompletedAudio(audioToWavBlob(output.audio, output.sampling_rate), `supertonic_${voice}`);

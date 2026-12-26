@@ -151,19 +151,50 @@
 	}
 
 	// ── Highlight Application ──────────────────────
+	const STRUCTURAL_FORBIDDEN_PARENTS = new Set([
+		"TABLE", "THEAD", "TBODY", "TFOOT", "TR", "COLGROUP", "UL", "OL",
+		"SCRIPT", "STYLE", "NOSCRIPT", "SVG"
+	]);
+	const BLOCK_BOUNDARY_TAGS = new Set([
+		"TD", "TH", "TR", "P", "LI", "H1", "H2", "H3", "H4", "H5", "H6",
+		"BLOCKQUOTE", "DIV", "PRE", "DT", "DD", "FIGCAPTION", "SUMMARY"
+	]);
+
+	function getClosestBlockAncestor(node) {
+		let cur = node.parentElement;
+		while (cur && cur !== contentEl) {
+			if (BLOCK_BOUNDARY_TAGS.has(cur.tagName)) return cur;
+			cur = cur.parentElement;
+		}
+		return contentEl;
+	}
+
+	function isHighlightableTextNode(tn) {
+		const parent = tn.parentElement;
+		if (!parent) return false;
+		if (STRUCTURAL_FORBIDDEN_PARENTS.has(parent.tagName)) return false;
+		if (parent.closest(".heading-fold-toggle, .anchor, .mdv-table-resize-handle, .tts-speak-btn, .btn-run-code, .katex-mathml")) {
+			return false;
+		}
+		return true;
+	}
+
 	function applyHighlights() {
 		if (!contentEl || contentEl.classList.contains("hidden")) {
 			console.log("[MDV Comments] applyHighlights skipped: contentEl hidden or missing");
 			return;
 		}
 
-		// Strip existing marks
+		// Strip existing marks and normalize each affected parent once
+		const dirtyParents = new Set();
 		contentEl.querySelectorAll("mark.comment-highlight").forEach((m) => {
 			const parent = m.parentNode;
+			if (!parent) return;
 			while (m.firstChild) parent.insertBefore(m.firstChild, m);
 			parent.removeChild(m);
-			parent.normalize();
+			dirtyParents.add(parent);
 		});
+		dirtyParents.forEach((p) => p.normalize());
 
 		console.log("[MDV Comments] Applying highlights for", comments.length, "comments");
 		comments.forEach((c) => highlightQuote(c.quote, c.id));
@@ -173,27 +204,40 @@
 		const walker = document.createTreeWalker(contentEl, NodeFilter.SHOW_TEXT);
 		const textNodes = [];
 		let node;
-		while ((node = walker.nextNode())) textNodes.push(node);
+		while ((node = walker.nextNode())) {
+			if (isHighlightableTextNode(node)) textNodes.push(node);
+		}
 
-		let fullText = "";
-		const nodeMap = [];
-		textNodes.forEach((tn) => {
-			const start = fullText.length;
-			fullText += tn.textContent;
-			nodeMap.push({ node: tn, start, end: fullText.length });
-		});
+		// Build searchable text with virtual spaces across block/table-cell boundaries
+		// so multi-row table & multi-paragraph selections match without corrupting DOM.
+		let searchableText = "";
+		const charMap = []; // index -> { node, offset } | null (synthetic separator)
+		let prevBlock = null;
 
-		// Try exact match first
-		let idx = fullText.indexOf(quote);
+		for (const tn of textNodes) {
+			const block = getClosestBlockAncestor(tn);
+			if (prevBlock && block !== prevBlock && searchableText.length > 0 && !/\s$/.test(searchableText)) {
+				searchableText += " ";
+				charMap.push(null);
+			}
+			prevBlock = block;
+			const val = tn.textContent;
+			for (let i = 0; i < val.length; i++) {
+				searchableText += val[i];
+				charMap.push({ node: tn, offset: i });
+			}
+		}
+
+		// Try exact match first, then flexible-whitespace match across cells/blocks
+		let idx = searchableText.indexOf(quote);
 		let matchLen = quote.length;
 
-		// Fallback: regex with flexible whitespace between words
 		if (idx === -1) {
 			const words = quote.trim().split(/\s+/).filter(Boolean);
-			if (words.length >= 2) {
+			if (words.length >= 1) {
 				const pattern = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
 				const re = new RegExp(pattern);
-				const m = fullText.match(re);
+				const m = searchableText.match(re);
 				if (m) {
 					idx = m.index;
 					matchLen = m[0].length;
@@ -206,38 +250,56 @@
 			return; // orphaned
 		}
 
+		// Collect contiguous per-TextNode slices so we NEVER wrap across <td>/<tr>/<p>/<li>
+		const slices = [];
 		const qEnd = idx + matchLen;
-		const range = document.createRange();
-		let startSet = false;
+		let currentSlice = null;
 
-		for (const nm of nodeMap) {
-			if (!startSet && nm.end > idx) {
-				range.setStart(nm.node, idx - nm.start);
-				startSet = true;
+		for (let i = idx; i < qEnd; i++) {
+			const entry = charMap[i];
+			if (!entry) {
+				if (currentSlice) {
+					slices.push(currentSlice);
+					currentSlice = null;
+				}
+				continue;
 			}
-			if (nm.end >= qEnd) {
-				range.setEnd(nm.node, qEnd - nm.start);
-				break;
+			if (currentSlice && currentSlice.node === entry.node && currentSlice.endOffset === entry.offset) {
+				currentSlice.endOffset = entry.offset + 1;
+			} else {
+				if (currentSlice) slices.push(currentSlice);
+				currentSlice = { node: entry.node, startOffset: entry.offset, endOffset: entry.offset + 1 };
 			}
 		}
+		if (currentSlice) slices.push(currentSlice);
 
-		const mark = document.createElement("mark");
-		mark.className = "comment-highlight";
-		mark.dataset.commentId = commentId;
+		// Wrap each TextNode slice individually (reverse order preserves offsets if a node appears twice)
+		for (let i = slices.length - 1; i >= 0; i--) {
+			const { node: textNode, startOffset, endOffset } = slices[i];
+			if (!textNode.parentNode) continue;
+			const sub = textNode.textContent.slice(startOffset, endOffset);
+			if (!/\S/.test(sub)) continue;
 
-		try {
-			range.surroundContents(mark);
-		} catch (_) {
-			const frag = range.extractContents();
-			mark.appendChild(frag);
-			range.insertNode(mark);
+			let targetNode = textNode;
+			if (endOffset < targetNode.length) {
+				targetNode.splitText(endOffset);
+			}
+			if (startOffset > 0) {
+				targetNode = targetNode.splitText(startOffset);
+			}
+
+			const mark = document.createElement("mark");
+			mark.className = "comment-highlight";
+			mark.dataset.commentId = commentId;
+			targetNode.parentNode.insertBefore(mark, targetNode);
+			mark.appendChild(targetNode);
+
+			mark.addEventListener("click", (e) => {
+				e.stopPropagation();
+				const c = comments.find((x) => x.id === commentId);
+				if (c) showTooltip(c, mark);
+			});
 		}
-
-		mark.addEventListener("click", (e) => {
-			e.stopPropagation();
-			const c = comments.find((x) => x.id === commentId);
-			if (c) showTooltip(c, mark);
-		});
 	}
 
 	// ── Tooltip ────────────────────────────────────
@@ -696,13 +758,14 @@
 	}
 
 	function scrollToCommentMark(comment) {
-		const mark = document.querySelector(`.comment-highlight[data-comment-id="${comment.id}"]`);
-		if (mark) {
-			mark.scrollIntoView({ behavior: "smooth", block: "center" });
-			// Brief flash to draw attention
-			mark.classList.add("comment-highlight-flash");
-			setTimeout(() => mark.classList.remove("comment-highlight-flash"), 1000);
-			showTooltip(comment, mark);
+		const marks = Array.from(document.querySelectorAll(`.comment-highlight[data-comment-id="${comment.id}"]`));
+		if (marks.length > 0) {
+			marks[0].scrollIntoView({ behavior: "smooth", block: "center" });
+			marks.forEach((m) => {
+				m.classList.add("comment-highlight-flash");
+				setTimeout(() => m.classList.remove("comment-highlight-flash"), 1000);
+			});
+			showTooltip(comment, marks[0]);
 		} else {
 			toast("Comment not found in current view");
 		}

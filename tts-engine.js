@@ -187,7 +187,8 @@ export function splitTextLines(text) {
 export function splitMarkdownStructure(text) {
   if (!text) return [];
   const blocks = [];
-  const blockPattern = /(```[\s\S]*?```|\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]{1,500}\$)/g;
+  // Only split display math/code blocks; keep inline $...$ intact inside sentences
+  const blockPattern = /(```[\s\S]*?```|\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])/g;
   let lastIndex = 0;
   let match;
 
@@ -204,43 +205,9 @@ export function splitMarkdownStructure(text) {
 }
 
 export function splitBracketedSegments(text) {
-  const segments = [];
-  const pattern = /(\([^)\n]{1,300}\)|\[[^\]\n]{1,300}\]|\{[^}\n]{1,300}\}|'[^'\n]{1,200}'|"[^"\n]{1,200}")/g;
-  let last = 0;
-  let match;
-  let pendingPrefix = '';
-
-  while ((match = pattern.exec(text)) !== null) {
-    if (match.index > last) {
-      const outer = text.slice(last, match.index).trim();
-      if (outer) {
-        if (outer.length <= 10 && /^[A-Za-z0-9]+[:\-–—.,]?\s*$/.test(outer)) {
-          pendingPrefix = outer + ' ';
-        } else {
-          if (pendingPrefix) {
-            segments.push({ text: pendingPrefix + outer, isDelimited: false });
-            pendingPrefix = '';
-          } else {
-            segments.push({ text: outer, isDelimited: false });
-          }
-        }
-      }
-    }
-    const inner = match[0].slice(1, -1).trim();
-    if (inner) {
-      segments.push({ text: pendingPrefix + inner, isDelimited: true });
-      pendingPrefix = '';
-    }
-    last = pattern.lastIndex;
-  }
-
-  const tail = text.slice(last).trim();
-  if (tail) {
-    segments.push({ text: pendingPrefix + tail, isDelimited: false });
-  } else if (pendingPrefix) {
-    segments.push({ text: pendingPrefix.trim(), isDelimited: false });
-  }
-  return segments.length > 0 ? segments : [{ text, isDelimited: false }];
+  // Keep parentheticals and quoted phrases inline inside their sentence so TTS
+  // does not shred sentences into tiny fragments that models drop or over-pause.
+  return text ? [{ text, isDelimited: false }] : [];
 }
 
 // ─── Markdown stripping ──────────────────────────────────────────────────────
@@ -276,41 +243,41 @@ export function stripMarkdownForTTS(text) {
 
   // KaTeX display math — replace with spoken label
   t = t.replace(/\$\$([^$]+)\$\$/g, (_, expr) => katexToSpoken(expr));
-  // KaTeX inline math
-  t = t.replace(/\$([^$\n]+)\$/g, (_, expr) => katexToSpoken(expr));
+  // KaTeX inline math — avoid eating currency ranges like "$10 ... $20"
+  t = t.replace(/\$(?!\s)(?!\d+(?:[.,]\d+)?\s)([^$\n]+?)(?<!\s)\$/g, (_, expr) => katexToSpoken(expr));
 
-  // Fenced code blocks — replace with brief spoken label
-  t = t.replace(/```[\w]*\n([\s\S]*?)```/g, 'code block. ');
-  t = t.replace(/~~~[\w]*\n([\s\S]*?)~~~/g, 'code block. ');
+  // Fenced code blocks (handles language tags like c++, ts-node, and CRLF)
+  t = t.replace(/```[^\n]*\r?\n([\s\S]*?)```/g, 'code block. ');
+  t = t.replace(/~~~[^\n]*\r?\n([\s\S]*?)~~~/g, 'code block. ');
 
   // Headings — strip # markers, keep text, append period for distinct sentence boundary
   t = t.replace(/^#{1,6}\s+(.+)$/gm, '$1.');
 
-  // Bold + italic combined
-  t = t.replace(/\*\*\*(.+?)\*\*\*/g, '$1');
-  t = t.replace(/___(.+?)___/g, '$1');
-
-  // Bold
-  t = t.replace(/\*\*(.+?)\*\*/g, '$1');
-  t = t.replace(/__(.+?)__/g, '$1');
-
-  // Italic
-  t = t.replace(/\*(.+?)\*/g, '$1');
-  t = t.replace(/_(.+?)_/g, '$1');
-
-  // Strikethrough
-  t = t.replace(/~~(.+?)~~/g, '$1');
-
-  // Inline code — keep content
-  t = t.replace(/`([^`]+)`/g, '$1');
+  // Images BEFORE links — use alt text so "![alt](url)" doesn't leave a stray "!"
+  t = t.replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1');
 
   // Links — keep label, drop URL
   t = t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
   // Bare URLs
   t = t.replace(/https?:\/\/\S+/g, '');
 
-  // Images — use alt text
-  t = t.replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1');
+  // Bold + italic combined
+  t = t.replace(/\*\*\*(.+?)\*\*\*/g, '$1');
+  t = t.replace(/(?<!\w)___([^_\n]+?)___(?!\w)/g, '$1');
+
+  // Bold
+  t = t.replace(/\*\*(.+?)\*\*/g, '$1');
+  t = t.replace(/(?<!\w)__([^_\n]+?)__(?!\w)/g, '$1');
+
+  // Italic (word-bounded so snake_case identifiers stay separated instead of fusing)
+  t = t.replace(/\*(.+?)\*/g, '$1');
+  t = t.replace(/(?<!\w)_([^_\n]+?)_(?!\w)/g, '$1');
+
+  // Strikethrough
+  t = t.replace(/~~(.+?)~~/g, '$1');
+
+  // Inline code — keep content
+  t = t.replace(/`([^`]+)`/g, '$1');
 
   // Blockquotes
   t = t.replace(/^>\s*/gm, '');
@@ -413,6 +380,37 @@ function nextNonEmpty(toks, i) {
   return '';
 }
 
+function splitOversizedChunk(text, maxChunk) {
+  const pieces = [];
+  let remaining = text.trim();
+  while (remaining.length > maxChunk) {
+    // Prefer splitting at punctuation, then a word boundary near maxChunk
+    let cut = -1;
+    const window = remaining.slice(0, maxChunk + 1);
+    const punctMatch = window.match(/^([\s\S]{80,})[,;:]\s+/);
+    if (punctMatch) {
+      cut = punctMatch[0].length;
+    } else {
+      const lastSpace = window.lastIndexOf(' ');
+      if (lastSpace >= 40) {
+        cut = lastSpace;
+      } else {
+        cut = maxChunk;
+      }
+    }
+    const head = remaining.slice(0, cut).trim();
+    if (head) pieces.push({ text: head, boundaryType: 'clause' });
+    remaining = remaining.slice(cut).trim();
+  }
+  if (remaining) {
+    pieces.push({
+      text: remaining,
+      boundaryType: /[.!?…]$/.test(remaining) ? 'sentence' : 'clause'
+    });
+  }
+  return pieces;
+}
+
 /**
  * Split text into TTS chunks with boundary tags ('sentence' | 'clause')
  * @param {string} text
@@ -421,7 +419,7 @@ function nextNonEmpty(toks, i) {
 export function splitIntoSentences(text) {
   if (!text) return [];
 
-  const MAX_CHUNK = 250;
+  const MAX_CHUNK = 220;
   const MIN_CHUNK = 80;
 
   const rawSentences = [];
@@ -540,22 +538,31 @@ export function splitIntoSentences(text) {
     }
   }
 
+  // Guarantee no chunk exceeds MAX_CHUNK (models silently truncate oversized inputs)
+  const bounded = [];
   for (const entry of result) {
     const trimmed = entry.text.trim();
-    if (/[.!?…]$/.test(trimmed)) {
-      entry.boundaryType = 'sentence';
+    if (!trimmed) continue;
+    if (trimmed.length > MAX_CHUNK) {
+      bounded.push(...splitOversizedChunk(trimmed, MAX_CHUNK));
     } else {
-      entry.boundaryType = 'clause';
+      bounded.push({
+        text: trimmed,
+        boundaryType: /[.!?…]$/.test(trimmed) ? 'sentence' : 'clause'
+      });
     }
   }
-  return result.filter((entry) => entry.text.length > 0);
+  return bounded.filter((entry) => entry.text.length > 0);
 }
 
 // ─── Audio Helpers ───────────────────────────────────────────────────────────
 
-export function trimTrailingSilence(wav, sampleRate, threshold = 0.01, marginSec = 0.035) {
+export function trimTrailingSilence(wav, sampleRate, threshold = 0.002, marginSec = 0.05) {
+  if (!wav || wav.length === 0) return wav;
   let end = wav.length;
   while (end > 0 && Math.abs(wav[end - 1]) < threshold) end--;
+  // Guard against trimming an entire quiet clip down to near-zero
+  if (end === 0) return wav;
   const margin = Math.round(sampleRate * marginSec);
   return wav.slice(0, Math.min(wav.length, end + margin));
 }
@@ -607,8 +614,8 @@ export function chunkNarrationText(text) {
 
 // ─── Synthesis ────────────────────────────────────────────────────────────────
 
-export async function synthesize(pipe, text, embedding, speed, steps) {
-  const strippedText = stripMarkdownForTTS(text);
+export async function synthesize(pipe, text, embedding, speed, steps, { preStripped = false } = {}) {
+  const strippedText = preStripped ? text : stripMarkdownForTTS(text);
   const chunks = chunkNarrationText(strippedText);
 
   if (chunks.length === 0) {
@@ -627,13 +634,15 @@ export async function synthesize(pipe, text, embedding, speed, steps) {
       num_inference_steps: steps || 10,
       speed: speed || 1.0,
     });
-    if (output && output.audio) {
+    if (output && output.audio && output.audio.length > 0) {
       const trimmedAudio = trimTrailingSilence(output.audio, output.sampling_rate || samplingRate);
       results.push(trimmedAudio);
       boundaryTypes.push(chunk.boundaryType);
       if (output.sampling_rate) {
         samplingRate = output.sampling_rate;
       }
+    } else {
+      console.warn('[TTS] Empty audio returned for chunk:', chunkText);
     }
   }
 

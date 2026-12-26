@@ -47,7 +47,7 @@ body {
 }
 
 #settings-sidebar {
-    width: 280px;
+    width: 236px;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -92,11 +92,11 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
-    padding: 8px 12px;
+    gap: 8px;
+    padding: 6px 10px;
     cursor: pointer;
     transition: background var(--transition-fast);
-    min-height: 48px;
+    min-height: 36px;
     border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -114,20 +114,19 @@ body {
 }
 
 .sidebar-setting-label {
-    font-size: var(--font-size-sm);
+    font-size: 0.78rem;
     color: var(--text-primary);
     font-weight: 500;
     display: block;
-    line-height: 1.35;
-    margin-bottom: 1px;
+    line-height: 1.25;
 }
 
 .sidebar-setting-desc {
-    font-size: var(--font-size-xs);
+    font-size: 0.68rem;
     color: var(--text-tertiary);
     margin-top: 1px;
     display: block;
-    line-height: 1.3;
+    line-height: 1.2;
 }
 
 .sidebar-select {
@@ -182,13 +181,13 @@ body {
 /* ── Upload Area ── */
 .upload-area {
     border: 2px dashed var(--border-default);
-    border-radius: var(--radius-xl);
-    padding: 3rem 2rem;
+    border-radius: var(--radius-lg);
+    padding: 2rem 1.5rem;
     text-align: center;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
     margin: auto;
-    max-width: 600px;
+    max-width: 480px;
     width: 100%;
 }
 
@@ -272,8 +271,8 @@ body {
 /* ── Toggle Switch ── */
 .toggle {
     position: relative;
-    width: 40px;
-    height: 22px;
+    width: 32px;
+    height: 18px;
     flex-shrink: 0;
 }
 
@@ -285,21 +284,21 @@ body {
     position: absolute;
     inset: 0;
     background: var(--border-strong);
-    border-radius: 22px;
+    border-radius: 18px;
     cursor: pointer;
-    transition: background 0.25s;
+    transition: background 0.2s;
 }
 
 .toggle-slider::before {
     content: '';
     position: absolute;
-    width: 16px;
-    height: 16px;
+    width: 12px;
+    height: 12px;
     left: 3px;
     top: 3px;
     background: rgb(255, 255, 255);
     border-radius: 50%;
-    transition: transform 0.25s;
+    transition: transform 0.2s;
 }
 
 .toggle input:checked+.toggle-slider {
@@ -307,7 +306,7 @@ body {
 }
 
 .toggle input:checked+.toggle-slider::before {
-    transform: translateX(18px);
+    transform: translateX(14px);
 }
 
 /* ── Header/Footer Zone Badges ── */

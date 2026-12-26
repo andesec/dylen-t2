@@ -215,128 +215,7 @@
 	scrollbar-width: none;
 }
 
-/* ── Sidebar Panel System (local overrides) ── */
-.sidebar-panel {
-	display: flex;
-	flex-direction: column;
-	overflow: hidden;
-	flex: 1 1 0;
-	min-height: 32px;
-	transition: flex 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.sidebar-panel.collapsed {
-	flex: 0 0 32px !important;
-	min-height: 32px !important;
-	max-height: 32px !important;
-}
-
-.sidebar-panel-header {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	padding: 0 12px;
-	height: 32px;
-	min-height: 32px;
-	cursor: pointer;
-	user-select: none;
-	background: var(--bg-surface);
-	border-bottom: 1px solid var(--border-subtle);
-	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--text-tertiary);
-	transition: background-color 0.15s;
-}
-
-.sidebar-panel-header:hover {
-	background: var(--bg-surface-hover);
-}
-
-.sidebar-panel-caret {
-	width: 12px;
-	height: 12px;
-	flex-shrink: 0;
-	color: var(--text-tertiary);
-	transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.sidebar-panel.collapsed .sidebar-panel-caret {
-	transform: rotate(-90deg);
-}
-
-.sidebar-panel-title {
-	flex: 1;
-}
-
-.sidebar-panel-body {
-	flex: 1;
-	display: flex;
-	flex-direction: column;
-	overflow: hidden;
-}
-
-.sidebar-panel.collapsed .sidebar-panel-body {
-	display: none !important;
-}
-
-.sidebar-resizer {
-	position: relative;
-	height: 4px;
-	min-height: 4px;
-	background: var(--border-subtle);
-	border-top: 1px solid var(--border-default);
-	border-bottom: 1px solid var(--border-default);
-	cursor: ns-resize;
-	transition: background-color 0.15s;
-	flex-shrink: 0;
-	touch-action: none;
-}
-
-.sidebar-resizer::after {
-	content: "";
-	position: absolute;
-	top: -10px;
-	bottom: -10px;
-	left: 0;
-	right: 0;
-	cursor: ns-resize;
-	z-index: 10;
-}
-
-.sidebar-resizer:hover,
-.sidebar-resizer:active {
-	background: var(--accent);
-}
-
-/* ── Horizontal Resizer (Sidebar Width) ── */
-.sidebar-h-resizer {
-	position: relative;
-	width: 4px;
-	cursor: ew-resize;
-	background: transparent;
-	transition: background-color 0.2s;
-	z-index: 40;
-	flex-shrink: 0;
-	touch-action: none;
-}
-
-.sidebar-h-resizer::after {
-	content: "";
-	position: absolute;
-	left: -10px;
-	right: -10px;
-	top: 0;
-	bottom: 0;
-	cursor: ew-resize;
-	z-index: 10;
-}
-
-.sidebar-h-resizer:hover,
-.sidebar-h-resizer:active {
-	background: rgb(37, 99, 235);
-}
+/* ── Sidebar panels & resizers inherit unified styles from theme.css ── */
 
 /* ── Toast ── */
 .toast {
@@ -377,7 +256,13 @@
 }
 
 .tree-header-actions .btn-icon {
-	padding: 4px;
+	width: 22px;
+	height: 22px;
+	min-width: 22px;
+	min-height: 22px;
+	padding: 0;
+	border: none;
+	background: transparent;
 	border-radius: 4px;
 }
 

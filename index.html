@@ -24,65 +24,141 @@
       color: var(--text-primary);
     }
 
-    .launcher-topbar {
+    .launcher-header {
       width: 100%;
-      max-width: 1120px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-header-row);
+    }
+
+    .launcher-header-inner {
+      max-width: 960px;
       margin: 0 auto;
-      padding: max(1rem, env(safe-area-inset-top, 0px)) max(1.25rem, env(safe-area-inset-right, 0px)) 0 max(1.25rem, env(safe-area-inset-left, 0px));
+      padding: max(0.65rem, env(safe-area-inset-top, 0px)) max(1.25rem, env(safe-area-inset-right, 0px)) 0.65rem max(1.25rem, env(safe-area-inset-left, 0px));
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
+      flex-wrap: wrap;
     }
 
-    .topbar-brand {
-      display: inline-flex;
+    .brand-group {
+      display: flex;
       align-items: center;
-      gap: 0.625rem;
-      text-decoration: none;
-      color: var(--text-primary);
-      font-weight: 700;
-      font-size: 0.95rem;
-      letter-spacing: -0.02em;
+      gap: 0.65rem;
+      min-width: 0;
     }
 
-    .topbar-brand-logo {
+    .brand-logo {
       width: 30px;
       height: 30px;
-      border-radius: 8px;
+      border-radius: 7px;
       border: 1px solid var(--border-default);
       object-fit: cover;
+      flex-shrink: 0;
       display: block;
     }
 
-    .topbar-badge {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-default);
-      border-radius: 999px;
-      padding: 2px 8px;
-      letter-spacing: 0.01em;
+    .brand-copy {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-copy h1 {
+      color: var(--text-primary);
+      font-size: 1rem;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      color: var(--text-tertiary);
+      font-size: 0.76rem;
+      margin: 0;
+      white-space: nowrap;
     }
 
     .top-actions {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
+      flex: 1 1 auto;
+      justify-content: flex-end;
+    }
+
+    .search-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 210px;
+      flex: 1 1 150px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-tertiary);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 28px;
+      padding: 0 28px 0 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      box-sizing: border-box;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-muted);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-tertiary);
+      background: var(--bg-surface-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 0 4px;
+      line-height: 1.45;
+      pointer-events: none;
     }
 
     .top-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
-      height: 32px;
-      padding: 0 10px;
-      border-radius: var(--radius-md);
+      gap: 0.4rem;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
       border: 1px solid var(--border-default);
       background: var(--bg-surface);
       color: var(--text-secondary);
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 500;
       white-space: nowrap;
       user-select: none;
@@ -97,8 +173,8 @@
     }
 
     .top-toggle input {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       margin: 0;
       flex-shrink: 0;
       accent-color: var(--accent);
@@ -106,130 +182,35 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 960px;
       width: 100%;
       margin: 0 auto;
-      padding: 1.75rem max(1.25rem, env(safe-area-inset-right, 0px)) 2rem max(1.25rem, env(safe-area-inset-left, 0px));
+      padding: 1.5rem max(1.25rem, env(safe-area-inset-right, 0px)) 1.5rem max(1.25rem, env(safe-area-inset-left, 0px));
       flex: 1;
       display: flex;
       flex-direction: column;
-    }
-
-    .hero {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1rem 1.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .hero-copy {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      min-width: 0;
-    }
-
-    .hero-brand-logo {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      border: 1px solid var(--border-default);
-      box-shadow: var(--shadow-sm);
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .hero h1 {
-      color: var(--text-primary);
-      font-size: clamp(1.65rem, 1.25rem + 1.4vw, 2.25rem);
-      margin: 0 0 0.2rem 0;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-    }
-
-    .subtitle {
-      color: var(--text-secondary);
-      font-size: 0.925rem;
-      margin: 0;
-    }
-
-    .search-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 280px;
-      flex: 1 1 220px;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-tertiary);
-      font-size: 0.95rem;
-      pointer-events: none;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 36px;
-      padding: 0 36px 0 34px;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border-default);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      font-size: 0.85rem;
-      outline: none;
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-      box-sizing: border-box;
-    }
-
-    .search-input::placeholder {
-      color: var(--text-tertiary);
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-muted);
-    }
-
-    .search-kbd {
-      position: absolute;
-      right: 9px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--text-tertiary);
-      background: var(--bg-surface-raised);
-      border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      padding: 1px 5px;
-      pointer-events: none;
+      justify-content: center;
     }
 
     .cards {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.9rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
     }
 
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--border-default);
-      border-radius: var(--radius-xl);
-      padding: 1.2rem 1.25rem;
+      border-radius: 10px;
+      padding: 0.72rem 0.88rem;
       text-decoration: none;
-      transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+      transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
       cursor: pointer;
       text-align: left;
       display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
       min-width: 0;
     }
 
@@ -239,23 +220,51 @@
 
     .card:hover,
     .card:focus-visible {
-      transform: translateY(-2px);
       background: var(--bg-surface-raised);
       border-color: var(--accent);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--shadow-sm);
       outline: none;
     }
 
-    .card-top {
+    .card-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .card h2 {
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      margin: 0;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      line-height: 1.38;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .card-open-icon {
       color: var(--text-tertiary);
-      font-size: 1rem;
+      font-size: 0.9rem;
       transition: transform var(--transition-fast), color var(--transition-fast);
       flex-shrink: 0;
     }
@@ -266,27 +275,11 @@
       transform: translate(2px, -2px);
     }
 
-    .card h2 {
-      color: var(--text-primary);
-      font-size: 1rem;
-      margin: 0;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .card p {
-      color: var(--text-secondary);
-      font-size: 0.83rem;
-      line-height: 1.5;
-      margin: 0;
-      flex: 1;
-    }
-
     .empty-search {
       text-align: center;
-      padding: 2.5rem 1rem;
+      padding: 2rem 1rem;
       color: var(--text-secondary);
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
 
     .empty-search[hidden] {
@@ -295,10 +288,10 @@
 
     .launcher-footer {
       margin-top: auto;
-      padding: 1.5rem 1.25rem max(1rem, env(safe-area-inset-bottom, 0px));
+      padding: 0.7rem 1.25rem max(0.7rem, env(safe-area-inset-bottom, 0px));
       text-align: center;
       color: var(--text-tertiary);
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       border-top: 1px solid var(--border-subtle);
       background: var(--bg-root);
     }
@@ -312,33 +305,35 @@
       text-decoration: underline;
     }
 
-    @media (max-width: 960px) {
-      .cards {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 600px) {
-      .launcher-topbar {
-        padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+    @media (max-width: 720px) {
+      .launcher-header-inner {
+        gap: 0.5rem;
       }
 
-      .topbar-badge {
-        font-size: 0.68rem;
-        padding: 2px 7px;
+      .brand-group {
+        order: 1;
+        margin-right: auto;
       }
 
-      .container {
-        padding-top: 1.25rem;
+      .brand-subtitle {
+        display: none;
       }
 
-      .hero-brand-logo {
-        width: 44px;
-        height: 44px;
-        border-radius: 11px;
+      .top-actions {
+        display: contents;
+      }
+
+      .top-toggle {
+        order: 2;
+      }
+
+      .theme-dropdown-wrapper {
+        order: 3;
       }
 
       .search-wrap {
+        order: 4;
+        flex: 1 1 100%;
         max-width: none;
       }
 
@@ -346,13 +341,31 @@
         display: none;
       }
 
+      .container {
+        justify-content: flex-start;
+        padding-top: 0.8rem;
+        padding-bottom: 0.9rem;
+      }
+
       .cards {
         grid-template-columns: 1fr;
-        gap: 0.75rem;
+        gap: 0.45rem;
       }
 
       .card {
-        padding: 1rem 1.1rem;
+        padding: 0.58rem 0.75rem;
+        gap: 0.65rem;
+      }
+
+      .card-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        font-size: 0.95rem;
+      }
+
+      .card p {
+        -webkit-line-clamp: 1;
       }
 
       .toggle-label-full {
@@ -360,7 +373,7 @@
       }
     }
 
-    @media (min-width: 601px) {
+    @media (min-width: 721px) {
       .toggle-label-short {
         display: none;
       }
@@ -369,110 +382,108 @@
 </head>
 
 <body>
-  <header class="launcher-topbar">
-    <span class="topbar-badge">100% Client-Side · Private</span>
-    <div class="top-actions">
-      <label class="top-toggle" title="Always open Dylen T2 directly in Tabbed Workspace">
-        <input type="checkbox" id="workspaceRedirectToggle">
-        <span class="toggle-label-full">Workspace mode</span>
-        <span class="toggle-label-short">Workspace</span>
-      </label>
-      <div class="theme-dropdown-wrapper">
-        <button class="theme-toggle-btn btn-icon" title="Change theme" aria-label="Change theme">
-          <i class="ph ph-palette text-base"></i>
-        </button>
+  <header class="launcher-header">
+    <div class="launcher-header-inner">
+      <div class="brand-group">
+        <img src="logo.png" alt="Dylen T2 logo" class="brand-logo" width="30" height="30">
+        <div class="brand-copy">
+          <h1>Dylen T2</h1>
+          <p class="brand-subtitle">100% client-side · Private browser utilities</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="search-wrap">
+          <i class="ph ph-magnifying-glass search-icon" aria-hidden="true"></i>
+          <input id="tool-search" class="search-input" type="search" placeholder="Filter tools…" aria-label="Filter tools" autocomplete="off">
+          <span class="search-kbd" aria-hidden="true">/</span>
+        </div>
+        <label class="top-toggle" title="Always open Dylen T2 directly in Tabbed Workspace">
+          <input type="checkbox" id="workspaceRedirectToggle">
+          <span class="toggle-label-full">Workspace mode</span>
+          <span class="toggle-label-short">Workspace</span>
+        </label>
+        <div class="theme-dropdown-wrapper">
+          <button class="theme-toggle-btn btn-icon" title="Change theme" aria-label="Change theme">
+            <i class="ph ph-palette text-base"></i>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="hero">
-      <div class="hero-copy">
-        <img src="logo.png" alt="Dylen T2 logo" class="hero-brand-logo" width="52" height="52">
-        <div>
-          <h1>Dylen T2</h1>
-          <p class="subtitle">Fast, private browser utilities for Markdown, JSON, PDFs, diffs, and speech.</p>
-        </div>
-      </div>
-
-      <div class="search-wrap">
-        <i class="ph ph-magnifying-glass search-icon" aria-hidden="true"></i>
-        <input id="tool-search" class="search-input" type="search" placeholder="Filter tools…" aria-label="Filter tools" autocomplete="off">
-        <span class="search-kbd" aria-hidden="true">/</span>
-      </div>
-    </section>
-
     <div class="cards" id="tool-cards">
       <a href="workspace.html" class="card" data-keywords="tabs tabbed workspace multi shell">
-        <div class="card-top">
-          <span class="tool-badge tool-badge-lg tool-bg-workspace"><i class="ph ph-squares-four"></i></span>
-          <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
+        <span class="tool-badge card-badge tool-bg-workspace"><i class="ph ph-squares-four"></i></span>
+        <div class="card-body">
+          <h2>Tabbed Workspace</h2>
+          <p>Open multiple tools side-by-side in persistent tabs without losing your place.</p>
         </div>
-        <h2>Tabbed Workspace</h2>
-        <p>Open multiple tools side-by-side in persistent tabs without losing your place.</p>
+        <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
       </a>
 
       <a href="mdv.html" class="card" data-keywords="markdown md explorer viewer preview katex mermaid yaml print">
-        <div class="card-top">
-          <span class="tool-badge tool-badge-lg tool-bg-mdv"><i class="ph ph-file-md"></i></span>
-          <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
+        <span class="tool-badge card-badge tool-bg-mdv"><i class="ph ph-file-md"></i></span>
+        <div class="card-body">
+          <h2>MD Explorer</h2>
+          <p>Live Markdown editor and preview with YAML tables, KaTeX math, Mermaid diagrams, and PDF print.</p>
         </div>
-        <h2>MD Explorer</h2>
-        <p>Live Markdown editor and preview with YAML tables, KaTeX math, Mermaid diagrams, and PDF print.</p>
+        <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
       </a>
 
       <a href="jsv.html" class="card" data-keywords="json explorer viewer tree repair format shorthand">
-        <div class="card-top">
-          <span class="tool-badge tool-badge-lg tool-bg-jsv"><i class="ph ph-code"></i></span>
-          <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
+        <span class="tool-badge card-badge tool-bg-jsv"><i class="ph ph-code"></i></span>
+        <div class="card-body">
+          <h2>JSON Explorer</h2>
+          <p>Format, auto-repair, and inspect JSON in an interactive tree with multi-scratchpad switching.</p>
         </div>
-        <h2>JSON Explorer</h2>
-        <p>Format, auto-repair, and inspect JSON in an interactive tree with multi-scratchpad switching.</p>
+        <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
       </a>
 
       <a href="diff.html" class="card" data-keywords="diff explorer compare patch split unified">
-        <div class="card-top">
-          <span class="tool-badge tool-badge-lg tool-bg-diff"><i class="ph ph-git-diff"></i></span>
-          <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
+        <span class="tool-badge card-badge tool-bg-diff"><i class="ph ph-git-diff"></i></span>
+        <div class="card-body">
+          <h2>Diff Explorer</h2>
+          <p>Side-by-side and unified diff with character highlights, move detection, and symbol outline.</p>
         </div>
-        <h2>Diff Explorer</h2>
-        <p>Side-by-side and unified diff with character highlights, move detection, and symbol outline.</p>
+        <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
       </a>
 
       <a href="tts.html" class="card" data-keywords="tts text to speech voice audio webgpu wasm phonon supertonic wav">
-        <div class="card-top">
-          <span class="tool-badge tool-badge-lg tool-bg-tts"><i class="ph ph-speaker-high"></i></span>
-          <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
+        <span class="tool-badge card-badge tool-bg-tts"><i class="ph ph-speaker-high"></i></span>
+        <div class="card-body">
+          <h2>Local TTS</h2>
+          <p>On-device speech synthesis with Supertonic and Phonon 31M using WebGPU/WASM and WAV export.</p>
         </div>
-        <h2>Local TTS</h2>
-        <p>On-device speech synthesis with Supertonic and Phonon 31M using WebGPU/WASM and WAV export.</p>
+        <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
       </a>
 
       <a href="pdf2md.html" class="card" data-keywords="pdf to markdown convert extract images tables zip">
-        <div class="card-top">
-          <span class="tool-badge tool-badge-lg tool-bg-pdf2md"><i class="ph ph-file-text"></i></span>
-          <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
+        <span class="tool-badge card-badge tool-bg-pdf2md"><i class="ph ph-file-text"></i></span>
+        <div class="card-body">
+          <h2>PDF → Markdown</h2>
+          <p>Convert PDFs into structured Markdown with extracted images, tables, and ZIP export.</p>
         </div>
-        <h2>PDF → Markdown</h2>
-        <p>Convert PDFs into structured Markdown with extracted images, tables, and ZIP export.</p>
+        <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
       </a>
 
       <a href="pdf.html" class="card" data-keywords="pdf splitter split pages ranges extract">
-        <div class="card-top">
-          <span class="tool-badge tool-badge-lg tool-bg-pdf"><i class="ph ph-file-pdf"></i></span>
-          <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
+        <span class="tool-badge card-badge tool-bg-pdf"><i class="ph ph-file-pdf"></i></span>
+        <div class="card-body">
+          <h2>PDF Splitter</h2>
+          <p>Split PDF files into smaller documents by custom page ranges completely offline.</p>
         </div>
-        <h2>PDF Splitter</h2>
-        <p>Split PDF files into smaller documents by custom page ranges completely offline.</p>
+        <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
       </a>
 
       <a href="utv.html" class="card" data-keywords="base64 uri url encode decode escape hex">
-        <div class="card-top">
-          <span class="tool-badge tool-badge-lg tool-bg-utv"><i class="ph ph-arrows-left-right"></i></span>
-          <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
+        <span class="tool-badge card-badge tool-bg-utv"><i class="ph ph-arrows-left-right"></i></span>
+        <div class="card-body">
+          <h2>Base64 &amp; URL</h2>
+          <p>Encode and decode Base64 strings, URLs, and escaped text with full Unicode support.</p>
         </div>
-        <h2>Base64 &amp; URL</h2>
-        <p>Encode and decode Base64 strings, URLs, and escaped text with full Unicode support.</p>
+        <i class="ph ph-arrow-up-right card-open-icon" aria-hidden="true"></i>
       </a>
     </div>
 

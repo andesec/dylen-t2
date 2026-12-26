@@ -504,13 +504,27 @@
     });
   }
 
+  // Detect when loaded inside workspace.html tab iframe (?show_chrome=1)
+  function detectWorkspaceFrame() {
+    try {
+      const inFrame = window.parent && window.parent !== window;
+      const showChrome = new URLSearchParams(window.location.search).get('show_chrome') === '1';
+      if (inFrame && showChrome) {
+        document.documentElement.classList.add('in-workspace');
+        if (document.body) document.body.classList.add('in-workspace');
+      }
+    } catch (e) {}
+  }
+
   // Run immediately on script execution to avoid FOUC
+  detectWorkspaceFrame();
   const initialTheme = getStoredTheme();
   const initialMode = getStoredMode();
   applyTheme(initialTheme, initialMode, { silentStorage: true, silentBroadcast: true });
 
   // DOM ready hook
   const onReady = () => {
+    detectWorkspaceFrame();
     watchVsCodeThemeClasses();
     bindDropdownTriggers();
     updateAllDropdownUIs();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+
+- **Diagram zoom fixed:** Expanded Mermaid diagrams keep their colors, text and connector lines.
+- **More room on phones:** Header actions now sit in one swipeable row, with the sidebar button fixed in place.
+
 ## 1.5.0
 
 - **Stronger Markdown security:** Hardened Markdown sanitization against DOM clobbering, scoped Mermaid rendering to newly created diagram nodes, restricted embedded comment IDs with strict validation and `CSS.escape()`, and hardened remote image export fetching (no credentials, timeout, byte cap, MIME check, fenced-block skip).

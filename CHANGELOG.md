@@ -2,6 +2,12 @@
 
 All notable updates to Dylen T2 are listed here. Release notes focused on the VS Code extension are also available in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md).
 
+## 1.5.1
+
+- **Diagram zoom fixed:** Expanded Mermaid diagrams keep their theme colors, text and connector lines.
+- **More room on phones:** Tool headers are now one swipeable row with a fixed sidebar button, and workspace tabs have more width.
+- **Release-gated web deploys:** Vercel production builds only when the version changes.
+
 ## 1.5.0
 
 - **Stronger security across tools:** Fixed Symbol Outline XSS in Diff Explorer, hardened Markdown sanitization against DOM clobbering, scoped Mermaid rendering to explicit nodes, enforced parent/opener & origin validation across `postMessage` sync handlers, allowlisted workspace tab URLs, tightened remote asset fetching, validated embedded comment IDs, and hardened the VS Code release workflow.

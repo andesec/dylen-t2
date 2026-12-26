@@ -26,6 +26,10 @@ Install locally via **Extensions: Install from VSIX…** in VS Code, Cursor, Win
 
 ## Publish a Release
 
-Publish the same `.vsix` artifact to both registries using an authorized `andesec` publisher account:
-- [Visual Studio Marketplace](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) (`vsce publish` or Marketplace Upload UI)
-- [Open VSX Registry](https://github.com/eclipse-openvsx/openvsx/wiki/Publishing-Extensions) (`ovsx publish`)
+Pushing a version bump in `vscode/package.json` (kept in sync with `APP_VERSION` in `footer.js`) to `main` triggers [`.github/workflows/publish-vscode.yml`](../.github/workflows/publish-vscode.yml), which checks for an existing `v<version>` tag, builds one `.vsix`, publishes it to both registries, and creates the GitHub Release. It can also be triggered manually via `workflow_dispatch`.
+
+Configure publishing once:
+- [Visual Studio Marketplace](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) — **Trusted Publishing** policy for `andesec/dylen-t2` workflow `publish-vscode.yml` (OIDC, no PAT required)
+- `OVSX_PAT` repository secret — access token for [Open VSX Registry](https://github.com/eclipse-openvsx/openvsx/wiki/Publishing-Extensions)
+
+Manual publishing of the same `.vsix` artifact also remains available using an authorized `dylen` publisher account (`vsce publish` or Marketplace Upload UI, and `ovsx publish`).

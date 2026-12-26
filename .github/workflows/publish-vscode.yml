@@ -1,0 +1,161 @@
+name: Publish VS Code Extension
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - vscode/package.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish-vscode
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build & Publish Extension
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate version and check release tag
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          VERSION=$(node -p "require('./vscode/package.json').version")
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::Invalid version in vscode/package.json: ${VERSION}"
+            exit 1
+          fi
+
+          APP_VERSION=$(node <<'EOF'
+            const fs = require('fs');
+            const src = fs.readFileSync('footer.js', 'utf8');
+            const match = src.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+            if (!match) process.exit(2);
+            process.stdout.write(match[1]);
+          EOF
+          ) || {
+            echo "::error::Could not read APP_VERSION from footer.js"
+            exit 1
+          }
+
+          if [ "$VERSION" != "$APP_VERSION" ]; then
+            echo "::error::Version mismatch: vscode/package.json has '${VERSION}' but footer.js APP_VERSION has '${APP_VERSION}'."
+            exit 1
+          fi
+
+          TAG="v${VERSION}"
+          VSIX="${PWD}/dylen-t2-${VERSION}.vsix"
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "vsix=${VSIX}" >> "$GITHUB_OUTPUT"
+
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            TAG_EXISTS="true"
+          else
+            TAG_EXISTS="false"
+          fi
+          echo "tag_exists=${TAG_EXISTS}" >> "$GITHUB_OUTPUT"
+
+          if [ "$EVENT_NAME" = "push" ] && [ "$TAG_EXISTS" = "true" ]; then
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+            echo "Tag ${TAG} already exists on origin. Skipping publish."
+            echo "Skipped publishing: tag \`${TAG}\` already exists." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            echo "Proceeding to build and publish ${TAG}."
+          fi
+
+      - name: Build VSIX package
+        if: steps.meta.outputs.should_publish == 'true'
+        env:
+          VSIX: ${{ steps.meta.outputs.vsix }}
+        run: sh vscode/package.sh "$VSIX"
+
+      - name: Upload VSIX artifact
+        if: steps.meta.outputs.should_publish == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dylen-t2-${{ steps.meta.outputs.version }}.vsix
+          path: ${{ steps.meta.outputs.vsix }}
+
+      - name: Publish to Visual Studio Marketplace
+        if: steps.meta.outputs.should_publish == 'true'
+        env:
+          VSIX: ${{ steps.meta.outputs.vsix }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          npx --yes --package @vscode/vsce@4.1.1 -- vsce publish --packagePath "$VSIX" --oidc
+          echo "- **Visual Studio Marketplace:** Published \`v${VERSION}\` via Trusted Publishing (OIDC)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish to Open VSX Registry
+        if: steps.meta.outputs.should_publish == 'true'
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          VSIX: ${{ steps.meta.outputs.vsix }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          if [ -z "$OVSX_PAT" ]; then
+            echo "::warning::OVSX_PAT secret is not set; skipping Open VSX Registry publish."
+            echo "- **Open VSX Registry:** Skipped (\`OVSX_PAT\` secret not configured). Add the secret and re-run via **workflow_dispatch**." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npx --yes ovsx publish "$VSIX" -p "$OVSX_PAT"
+          echo "- **Open VSX Registry:** Published \`v${VERSION}\`." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create GitHub Release
+        if: steps.meta.outputs.should_publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          VSIX: ${{ steps.meta.outputs.vsix }}
+          OVSX_SET: ${{ secrets.OVSX_PAT != '' }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub Release ${TAG} already exists; skipping creation."
+            echo "- **GitHub Release:** \`${TAG}\` already existed (skipped)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          NOTES_FILE="${RUNNER_TEMP}/release-notes-${VERSION}.md"
+          export NOTES_FILE
+          node <<'EOF'
+            const fs = require('fs');
+            const version = process.env.VERSION;
+            const outPath = process.env.NOTES_FILE;
+            const changelog = fs.readFileSync('vscode/CHANGELOG.md', 'utf8');
+            const escaped = version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const sectionRe = new RegExp('^##\\s+' + escaped + '\\s*\\r?\\n([\\s\\S]*?)(?=^##\\s+|$(?![\\s\\S]))', 'm');
+            const match = changelog.match(sectionRe);
+            const notes = match && match[1].trim() ? match[1].trim() + '\n' : changelog;
+            fs.writeFileSync(outPath, notes, 'utf8');
+          EOF
+
+          gh release create "$TAG" "$VSIX" \
+            --target "$GITHUB_SHA" \
+            --title "Dylen T2 ${TAG}" \
+            --notes-file "$NOTES_FILE"
+
+          echo "- **GitHub Release:** Created \`${TAG}\` with \`dylen-t2-${VERSION}.vsix\`." >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$OVSX_SET" != "true" ]; then
+            echo "::warning::Release ${TAG} was created, but OVSX_PAT was missing. After adding OVSX_PAT, run this workflow manually via workflow_dispatch."
+          fi

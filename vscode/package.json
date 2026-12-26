@@ -3,9 +3,9 @@
   "displayName": "Dylen T2 — MD & JSON Explorer",
   "description": "Sleek, offline-first Markdown Explorer (YAML tables, KaTeX, Mermaid) and JSON Explorer (interactive tree, auto-repair) with VS Code theme sync and 7 Dylen Orbit palettes.",
   "version": "1.2.0",
-  "publisher": "andesec",
+  "publisher": "dylen",
   "author": {
-    "name": "Andesec",
+    "name": "Nasir Devlani",
     "url": "https://t2.dylen.app"
   },
   "license": "MIT",

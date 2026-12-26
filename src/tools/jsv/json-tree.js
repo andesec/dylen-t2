@@ -20,36 +20,99 @@
 
 	window.createJsonTreeView = function (config) {
 		const { roots, getEditor, EditorView } = config;
+		const MAX_TREE_DEPTH = 64;
 
 		let currentOffsetMap = null;
 		let currentTreeText = null;
+		let lastData = null;
+		let lastHasData = false;
+		let activeRoot = null;
 		let buildTreeTimer = null;
+		// Stores lazily-unrendered object/array metadata per node element without leaking references.
+		let nodeMetaMap = new WeakMap();
+
+		function pickActiveRoot() {
+			const isMobile = window.innerWidth < 768;
+			if (isMobile && roots[1]) return roots[1];
+			return roots.find(r => r && r.offsetParent !== null) || roots[0] || null;
+		}
+
+		// Single delegated click listener per root handles toggles and jump-to-editor.
+		roots.forEach(root => {
+			if (!root) return;
+			root.addEventListener('click', (e) => {
+				const toggle = e.target.closest('.json-toggle');
+				if (toggle && root.contains(toggle)) {
+					e.stopPropagation();
+					const node = toggle.closest('.json-node');
+					if (!node) return;
+					if (node.classList.contains('collapsed')) {
+						ensureNodeChildren(node);
+						node.classList.remove('collapsed');
+					} else {
+						node.classList.add('collapsed');
+					}
+					return;
+				}
+				const content = e.target.closest('.json-node-content');
+				if (content && root.contains(content)) {
+					e.stopPropagation();
+					const node = content.closest('.json-node');
+					if (node) jumpToNode(node);
+				}
+			});
+		});
+
+		window.addEventListener('resize', () => {
+			if (!lastHasData) return;
+			const nextRoot = pickActiveRoot();
+			if (nextRoot && nextRoot !== activeRoot) {
+				renderIntoRoot(nextRoot, lastData);
+			}
+		});
+
+		function renderIntoRoot(targetRoot, data) {
+			roots.forEach(r => { if (r) r.innerHTML = ''; });
+			activeRoot = targetRoot;
+			nodeMetaMap = new WeakMap();
+			if (!targetRoot) return;
+			targetRoot.appendChild(renderNode(null, data, true, null, [], new WeakSet()));
+		}
 
 		// ── buildTree ────────────────────────────────────────────────
 
 		function buildTree(text) {
+			// An explicit build supersedes any pending debounced one, so the tree is not rebuilt twice.
+			if (buildTreeTimer) { clearTimeout(buildTreeTimer); buildTreeTimer = null; }
 			const empty = '<div class="json-empty-message">Editor is empty. Paste or type JSON to see the tree view.</div>';
-			roots.forEach(r => r.innerHTML = '');
+			roots.forEach(r => { if (r) r.innerHTML = ''; });
+			currentOffsetMap = null;
 
 			if (!text || text.trim() === '') {
-				currentOffsetMap = null;
 				currentTreeText = null;
-				roots.forEach(r => r.innerHTML = empty);
+				lastData = null;
+				lastHasData = false;
+				activeRoot = null;
+				nodeMetaMap = new WeakMap();
+				roots.forEach(r => { if (r) r.innerHTML = empty; });
 				return;
 			}
 
 			try {
 				const data = window.JsonRepair.safeJsonParse(text);
 				currentTreeText = text;
-				currentOffsetMap = window.JsonRepair.buildOffsetMap(text);
-				roots.forEach(r => r.appendChild(
-					renderNode(null, data, true, null, [], currentOffsetMap)
-				));
+				lastData = data;
+				lastHasData = true;
+				renderIntoRoot(pickActiveRoot(), data);
 			} catch (e) {
 				console.error('[JSON Tree] Parse failed:', e);
-				currentOffsetMap = null;
 				currentTreeText = null;
+				lastData = null;
+				lastHasData = false;
+				activeRoot = null;
+				nodeMetaMap = new WeakMap();
 				roots.forEach(r => {
+					if (!r) return;
 					const container = document.createElement('div');
 					container.className = 'json-error-container';
 					const title = document.createElement('div');
@@ -76,19 +139,99 @@
 			buildTreeTimer = setTimeout(() => buildTree(text), 300);
 		}
 
+		function ensureNodeChildren(node, seen) {
+			const meta = nodeMetaMap.get(node);
+			if (!meta || meta.rendered) return;
+			meta.rendered = true;
+			const { value, isArray, currentPath, childrenEl } = meta;
+			if (currentPath.length >= MAX_TREE_DEPTH) {
+				const note = document.createElement('div');
+				note.className = 'json-empty-message';
+				note.textContent = `Maximum nesting depth (${MAX_TREE_DEPTH}) reached.`;
+				childrenEl.appendChild(note);
+				return;
+			}
+			const activeSeen = seen || new WeakSet();
+			const keys = Object.keys(value);
+			const frag = document.createDocumentFragment();
+			keys.forEach((k, i) => {
+				frag.appendChild(renderNode(
+					isArray ? null : k,
+					value[k],
+					i === keys.length - 1,
+					isArray ? i : null,
+					currentPath,
+					activeSeen
+				));
+			});
+			childrenEl.appendChild(frag);
+		}
+
+		function jumpToNode(node) {
+			const pathKey = node.dataset.path;
+			if (!pathKey) return;
+			const editor = getEditor();
+			if (!editor) return;
+
+			const editorText = editor.state.doc.toString();
+			let activeMap = currentOffsetMap;
+			if (!activeMap || currentTreeText !== editorText) {
+				try {
+					activeMap = window.JsonRepair.buildOffsetMap(editorText);
+					currentOffsetMap = activeMap;
+					currentTreeText = editorText;
+				} catch (err) {
+					console.error('[JSON Tree] Failed to build offset map:', err);
+					return;
+				}
+			}
+
+			if (!activeMap.has(pathKey)) return;
+
+			const offset = activeMap.get(pathKey);
+			if (offset < 0 || offset >= editorText.length) return;
+
+			let end = offset;
+			if (editorText[offset] === '"') {
+				end++;
+				while (end < editorText.length && editorText[end] !== '"') {
+					if (editorText[end] === '\\') end++;
+					end++;
+				}
+				end++;
+			} else if (editorText[offset] === '{' || editorText[offset] === '[') {
+				end = offset + 1;
+			} else {
+				while (end < editorText.length && /[^,\]\}\s]/.test(editorText[end])) end++;
+			}
+
+			editor.dispatch({
+				selection: { anchor: offset, head: end },
+				effects: EditorView.scrollIntoView(offset, { y: 'center' }),
+				scrollIntoView: true
+			});
+			requestAnimationFrame(() => editor.focus());
+
+			node.classList.add('tree-node-active');
+			setTimeout(() => node.classList.remove('tree-node-active'), 600);
+		}
+
 		// ── renderNode ───────────────────────────────────────────────
 
-		function renderNode(key, value, isLast, index, path, offsetMap) {
+		function renderNode(key, value, isLast, index, path, seen) {
 			const node = document.createElement('div');
 			const depth = path.length;
 			const isObjVal = value !== null && typeof value === 'object';
-			const childCount = isObjVal ? (Array.isArray(value) ? value.length : Object.keys(value).length) : 0;
-			const shouldAutoExpand = isObjVal && (depth === 0 || (depth === 1 && childCount <= 12));
+			const isCircular = isObjVal && seen.has(value);
+			const childCount = (isObjVal && !isCircular)
+				? (Array.isArray(value) ? value.length : Object.keys(value).length)
+				: 0;
+			const shouldAutoExpand = isObjVal && !isCircular && depth < MAX_TREE_DEPTH &&
+				(depth === 0 || (depth === 1 && childCount <= 12));
 			node.className = shouldAutoExpand ? 'json-node' : 'json-node collapsed';
 
 			const currentPath = index !== null ? [...path, index] : (key !== null ? [...path, key] : path);
-			const pathKey = JSON.stringify(currentPath);
-			node.dataset.path = pathKey;
+			node.dataset.path = JSON.stringify(currentPath);
 
 			const content = document.createElement('span');
 			content.className = 'json-node-content';
@@ -107,13 +250,10 @@
 				content.appendChild(keySpan);
 			}
 
-			const isObject = value !== null && typeof value === 'object';
-
-			if (isObject) {
+			if (isObjVal && !isCircular) {
 				const isArray = Array.isArray(value);
 				const openBracket = isArray ? '[' : '{';
 				const closeBracket = isArray ? ']' : '}';
-				const count = isArray ? value.length : Object.keys(value).length;
 
 				const label = document.createElement('span');
 				label.textContent = openBracket;
@@ -131,26 +271,32 @@
 
 				const meta = document.createElement('span');
 				meta.className = 'json-meta';
-				meta.textContent = `${count} ${isArray ? 'item' : 'field'}${count !== 1 ? 's' : ''}`;
+				meta.textContent = `${childCount} ${isArray ? 'item' : 'field'}${childCount !== 1 ? 's' : ''}`;
 				content.appendChild(meta);
 
 				const toggle = document.createElement('div');
 				toggle.className = 'json-toggle';
-				toggle.onclick = (e) => { e.stopPropagation(); node.classList.toggle('collapsed'); };
 				node.appendChild(toggle);
 
 				const children = document.createElement('div');
 				children.className = 'json-children';
 
-				const keys = Object.keys(value);
-				keys.forEach((k, i) => {
-					children.appendChild(renderNode(
-						isArray ? null : k, value[k],
-						i === keys.length - 1,
-						isArray ? i : null,
-						currentPath, offsetMap
-					));
+				nodeMetaMap.set(node, {
+					value,
+					isArray,
+					currentPath,
+					childrenEl: children,
+					rendered: false
 				});
+
+				if (shouldAutoExpand) {
+					seen.add(value);
+					try {
+						ensureNodeChildren(node, seen);
+					} finally {
+						seen.delete(value);
+					}
+				}
 				node.appendChild(content);
 				node.appendChild(children);
 
@@ -160,67 +306,23 @@
 				node.appendChild(footer);
 			} else {
 				const valSpan = document.createElement('span');
-				const type = value === null ? 'null' : typeof value;
+				const type = isCircular ? 'null' : (value === null ? 'null' : typeof value);
 				valSpan.className = `json-value-${type}`;
-				valSpan.textContent = type === 'string'
-					? (value.length > 200 ? `"${value.substring(0, 200)}..."` : `"${value}"`)
-					: String(value);
+				valSpan.textContent = isCircular
+					? '(circular)'
+					: (type === 'string'
+						? (value.length > 200 ? `"${value.substring(0, 200)}..."` : `"${value}"`)
+						: String(value));
 				content.appendChild(valSpan);
 
 				const badge = document.createElement('span');
 				badge.className = `json-type-badge json-type-${type}`;
-				badge.textContent = type === 'string' ? `str·${value.length}` : type;
+				badge.textContent = isCircular ? 'circular' : (type === 'string' ? `str·${value.length}` : type);
 				content.appendChild(badge);
 
 				if (!isLast) content.appendChild(document.createTextNode(','));
 				node.appendChild(content);
 			}
-
-			// ── Click → scroll editor to this path ───────────────────
-			content.onclick = (e) => {
-				e.stopPropagation();
-				const editor = getEditor();
-				if (!editor) return;
-
-				const editorText = editor.state.doc.toString();
-				let activeMap = currentOffsetMap;
-				if (!activeMap || currentTreeText !== editorText) {
-					try {
-						activeMap = window.JsonRepair.buildOffsetMap(editorText);
-						currentOffsetMap = activeMap;
-						currentTreeText = editorText;
-					} catch (err) { return; }
-				}
-
-				if (!activeMap.has(pathKey)) return;
-
-				const offset = activeMap.get(pathKey);
-				if (offset < 0 || offset >= editorText.length) return;
-
-				let end = offset;
-				if (editorText[offset] === '"') {
-					end++;
-					while (end < editorText.length && editorText[end] !== '"') {
-						if (editorText[end] === '\\') end++;
-						end++;
-					}
-					end++;
-				} else if (editorText[offset] === '{' || editorText[offset] === '[') {
-					end = offset + 1;
-				} else {
-					while (end < editorText.length && /[^,\]\}\s]/.test(editorText[end])) end++;
-				}
-
-				editor.dispatch({
-					selection: { anchor: offset, head: end },
-					effects: EditorView.scrollIntoView(offset, { y: 'center' }),
-					scrollIntoView: true
-				});
-				requestAnimationFrame(() => editor.focus());
-
-				node.classList.add('tree-node-active');
-				setTimeout(() => node.classList.remove('tree-node-active'), 600);
-			};
 
 			return node;
 		}
@@ -228,13 +330,30 @@
 		// ── Expand / Collapse ────────────────────────────────────────
 
 		function expandAll() {
-			roots.forEach(root => {
-				root.querySelectorAll('.json-node').forEach(n => n.classList.remove('collapsed'));
-			});
+			const root = activeRoot || pickActiveRoot();
+			if (!root) return;
+			// Breadth-first expansion so lazily-created children are visited once in O(N).
+			const MAX_EXPAND_NODES = 10000;
+			const queue = Array.from(root.querySelectorAll('.json-node.collapsed'));
+			let head = 0;
+			let expanded = 0;
+			while (head < queue.length && expanded < MAX_EXPAND_NODES) {
+				const n = queue[head++];
+				if (!n.classList.contains('collapsed')) continue;
+				ensureNodeChildren(n);
+				n.classList.remove('collapsed');
+				expanded++;
+				const childrenEl = n.querySelector(':scope > .json-children');
+				if (childrenEl) {
+					const subCollapsed = childrenEl.querySelectorAll(':scope > .json-node.collapsed');
+					for (const child of subCollapsed) queue.push(child);
+				}
+			}
 		}
 
 		function collapseAll() {
 			roots.forEach(root => {
+				if (!root) return;
 				root.querySelectorAll('.json-node').forEach(n => n.classList.add('collapsed'));
 			});
 		}

@@ -25,6 +25,28 @@
       'utv.html': { name: 'Base64 & URL', icon: 'ph ph-arrows-left-right', bg: 'tool-bg-utv' }
     };
 
+    // Pages a workspace tab may load. Anything else (external origins,
+    // protocol-relative paths, javascript: URLs, other site paths) is rejected.
+    const ALLOWED_TAB_PAGES = new Set([...Object.keys(TOOL_MAP), NEW_TAB_URL]);
+    const POST_TARGET_ORIGIN = window.location.origin !== 'null' ? window.location.origin : '*';
+
+    function sanitizeTabUrl(rawUrl) {
+      if (typeof rawUrl !== 'string' || rawUrl === '') return NEW_TAB_URL;
+      try {
+        const base = new URL(window.location.href);
+        const resolved = new URL(rawUrl, base);
+        if (resolved.origin !== base.origin) return NEW_TAB_URL;
+        const dir = base.pathname.replace(/[^/]*$/, '');
+        if (!resolved.pathname.startsWith(dir)) return NEW_TAB_URL;
+        const page = resolved.pathname.slice(dir.length);
+        if (!ALLOWED_TAB_PAGES.has(page)) return NEW_TAB_URL;
+        return page + resolved.search + resolved.hash;
+      } catch (e) {
+        console.error('Rejected invalid tab URL:', e);
+        return NEW_TAB_URL;
+      }
+    }
+
     function getToolItems() {
       return Object.entries(TOOL_MAP).map(([url, info]) => ({
         url,
@@ -275,8 +297,9 @@
         }
         if (stored) {
           const parsed = JSON.parse(stored);
-          tabs = parsed.tabs || [];
-          activeTabId = parsed.activeTabId || null;
+          tabs = Array.isArray(parsed.tabs) ? parsed.tabs.filter(t => t && Number.isInteger(t.id)) : [];
+          activeTabId = parsed.activeTabId ?? null;
+          tabs.forEach(t => { t.url = sanitizeTabUrl(t.url); });
           // Find max id, resolve tool info, and clean up legacy data
           tabs.forEach(t => {
             if (t.id >= tabIdCounter) tabIdCounter = t.id + 1;
@@ -394,19 +417,10 @@
         iframe.id = `iframe-${id}`;
         iframe.name = `tab_${id}`;
         iframe.className = 'workspace-iframe';
-        let targetUrl = tabData.url;
-        try {
-          const urlObj = new URL(targetUrl, window.location.origin + window.location.pathname);
-          urlObj.searchParams.set('show_chrome', '1');
-          targetUrl = urlObj.pathname + urlObj.search + urlObj.hash;
-        } catch (e) {
-          if (targetUrl.includes('?')) {
-            targetUrl += '&show_chrome=1';
-          } else {
-            targetUrl += '?show_chrome=1';
-          }
-        }
-        iframe.src = targetUrl;
+        const safeUrl = sanitizeTabUrl(tabData.url);
+        const urlObj = new URL(safeUrl, window.location.href);
+        urlObj.searchParams.set('show_chrome', '1');
+        iframe.src = urlObj.pathname + urlObj.search + urlObj.hash;
         
         iframe.onload = () => {
           try {
@@ -496,7 +510,7 @@
                   theme: window.ThemeManager.getTheme(),
                   mode: window.ThemeManager.getMode(),
                   resolvedMode: window.ThemeManager.getResolvedMode()
-                }, '*');
+                }, POST_TARGET_ORIGIN);
               } catch (e) {}
             }
           } catch(e) {
@@ -570,8 +584,9 @@
     }
 
     window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return;
       const data = event.data;
-      if (!data) return;
+      if (!data || typeof data !== 'object') return;
 
       // ── openMdPreview: any iframe asking us to open a new mdv tab ──
       if (data.type === 'openMdPreview') {
@@ -604,17 +619,16 @@
           if (t && t.pendingPreview) {
             const payload = t.pendingPreview;
             t.pendingPreview = null;
-            const trySend = () => {
-              try { event.source.postMessage({
+            try {
+              event.source.postMessage({
                 type: 'loadContent',
                 filename: payload.filename,
                 text: payload.text,
                 options: { lockFilename: true }
-              }, '*'); } catch (e) { }
-            };
-            trySend();
-            setTimeout(trySend, 200);
-            setTimeout(trySend, 600);
+              }, POST_TARGET_ORIGIN);
+            } catch (e) {
+              console.error('[workspace] Failed to send pending preview:', e);
+            }
             return;
           }
         }
@@ -631,10 +645,11 @@
         const t = tabs.find(x => x.id === id);
         if (!t) return;
         
-        const urlPath = data.url.split('?')[0];
+        const safeUrl = sanitizeTabUrl(data.url);
+        const urlPath = safeUrl.split('?')[0].split('#')[0];
         const toolInfo = TOOL_MAP[urlPath];
         
-        t.url = data.url;
+        t.url = safeUrl;
         if (toolInfo) {
           if (!t.assignedName) {
             const num = getNextToolNumber(toolInfo.name);

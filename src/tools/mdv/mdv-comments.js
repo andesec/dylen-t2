@@ -350,8 +350,14 @@
 			const json = text.substring(si + START_TAG.length, ei).trim();
 			try {
 				const parsed = JSON.parse(json);
+				if (!Array.isArray(parsed)) throw new Error("Embedded comments must be an array.");
+				// Ids end up in attribute selectors and DOM attributes, so only accept a strict shape.
+				const valid = parsed.filter((c) =>
+					c && typeof c === "object" &&
+					typeof c.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(c.id) &&
+					typeof c.quote === "string" && typeof c.text === "string");
 				const md = text.substring(0, si).trimEnd();
-				return { markdown: md, comments: parsed };
+				return { markdown: md, comments: valid };
 			} catch (e) {
 				console.error("Failed to parse embedded comments:", e);
 			}
@@ -758,7 +764,7 @@
 	}
 
 	function scrollToCommentMark(comment) {
-		const marks = Array.from(document.querySelectorAll(`.comment-highlight[data-comment-id="${comment.id}"]`));
+		const marks = Array.from(document.querySelectorAll(`.comment-highlight[data-comment-id="${CSS.escape(comment.id)}"]`));
 		if (marks.length > 0) {
 			marks[0].scrollIntoView({ behavior: "smooth", block: "center" });
 			marks.forEach((m) => {

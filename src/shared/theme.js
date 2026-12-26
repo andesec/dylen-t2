@@ -21,6 +21,8 @@
 
   // Tag iframe context so embedded tools hide redundant theme switcher
   const IS_IFRAME = Boolean(window.parent && window.parent !== window);
+  // Outbound theme messages go to same-origin frames only ('null' origins, e.g. file://, cannot be targeted).
+  const SELF_ORIGIN = window.location.origin && window.location.origin !== 'null' ? window.location.origin : '*';
   if (IS_IFRAME) {
     document.documentElement.classList.add('inside-iframe');
   }
@@ -154,9 +156,11 @@
       resolvedMode
     };
 
-    if (IS_IFRAME) {
+    // VS Code webviews have no workspace parent to notify; posting would only log origin errors.
+    const inEditorHost = typeof dylenEditorHost !== 'undefined' || Boolean(window.dylenEditorHost);
+    if (IS_IFRAME && !inEditorHost) {
       try {
-        window.parent.postMessage(msg, '*');
+        window.parent.postMessage(msg, SELF_ORIGIN);
       } catch (e) {}
     }
 
@@ -164,7 +168,7 @@
     iframes.forEach(iframe => {
       try {
         if (iframe.contentWindow) {
-          iframe.contentWindow.postMessage(msg, '*');
+          iframe.contentWindow.postMessage(msg, SELF_ORIGIN);
         }
       } catch (e) {}
     });
@@ -319,7 +323,7 @@
   document.addEventListener('pointerdown', (e) => {
     if (IS_IFRAME) {
       try {
-        window.parent.postMessage({ type: 't2_iframe_pointerdown' }, '*');
+        window.parent.postMessage({ type: 't2_iframe_pointerdown' }, SELF_ORIGIN);
       } catch (err) {}
     }
     if (e.target && e.target.closest && (e.target.closest('.theme-toggle-btn') || e.target.closest('.theme-dropdown-menu'))) {
@@ -378,7 +382,10 @@
 
   // Iframe sync + iframe click dismissal + VS Code host theme updates
   window.addEventListener('message', (e) => {
-    if (!e.data) return;
+    if (!e.data || typeof e.data !== 'object') return;
+    // Only same-origin senders may change theme state (sandboxed or foreign frames report another origin).
+    if (e.origin !== window.origin) return;
+    if (e.data.type === 'hostTheme' && (!e.isTrusted || e.source === window)) return;
     if (e.data.type === 't2_iframe_pointerdown') {
       closeAllThemeDropdowns();
       return;

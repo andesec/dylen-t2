@@ -35,7 +35,7 @@
 
             <!-- Center: Tool Logo Badge + Tool Title -->
             <div class="app-header-row-center">
-                <div class="app-header-logo-badge" style="background: linear-gradient(to bottom right, #dc2626, #991b1b);">
+                <div class="app-header-logo-badge pdf-logo-badge">
                     <i class="ph ph-file-pdf text-lg text-white"></i>
                 </div>
                 <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--text-primary)]">PDF Splitter</h1>
@@ -48,7 +48,7 @@
                         <i class="ph ph-palette text-base"></i>
                     </button>
                 </div>
-                <button id="new-pdf-btn" class="btn btn-sm" style="display:none" title="Start over with a new PDF">
+                <button id="new-pdf-btn" class="btn btn-sm pdf-initially-hidden" title="Start over with a new PDF">
                     <i class="ph ph-plus text-base"></i>
                     <span class="btn-text">New PDF</span>
                 </button>
@@ -63,9 +63,9 @@
                 </button>
             </div>
             <div class="toolbar-middle-scroll">
-                <span id="page-count" class="badge" style="display:none">0 Pages</span>
-                <span id="preview-status" class="badge-ghost" style="display:none"></span>
-                <button id="add-range-btn" class="btn btn-sm" style="display:none">
+                <span id="page-count" class="badge pdf-initially-hidden">0 Pages</span>
+                <span id="preview-status" class="badge-ghost pdf-initially-hidden"></span>
+                <button id="add-range-btn" class="btn btn-sm pdf-initially-hidden">
                     <i class="ph ph-plus text-base"></i>
                     <span class="btn-text">Add Range</span>
                 </button>
@@ -88,7 +88,7 @@
                     <div id="file-info" class="file-info">
                         <div class="file-details">
                             <span class="file-icon">📄</span>
-                            <div style="min-width:0;">
+                            <div class="pdf-file-meta">
                                 <div id="file-name" class="file-name">document.pdf</div>
                                 <div id="file-size" class="file-meta">0 MB</div>
                             </div>
@@ -104,7 +104,7 @@
                 <div class="sidebar-panel-header" data-panel="ranges">
                     <i class="ph ph-caret-down sidebar-panel-caret text-xs"></i>
                     <span class="sidebar-panel-title">Ranges</span>
-                    <span id="range-count" class="sidebar-panel-badge" style="display:none">0</span>
+                    <span id="range-count" class="sidebar-panel-badge pdf-initially-hidden">0</span>
                 </div>
                 <div class="sidebar-panel-body">
                     <div id="range-list" class="range-list">

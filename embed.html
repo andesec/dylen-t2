@@ -456,12 +456,11 @@ buf += decoder.<span class="tok-fn">decode</span>(value, <span class="tok-key">{
 					code-fence stripping that <code>loadContent</code> applies is deferred: it runs once at
 					<code>streamEnd</code>, so an LLM emitting a fenced <span class="inline-code">```json</span>
 					block still parses correctly.</li>
-				<li><strong>Origin validation differs by tool.</strong> <code>mdv.html</code> enforces
+				<li><strong>Origin and sender validation.</strong> <code>mdv.html</code> enforces
 					<span class="inline-code">options.targetOrigin</span> and replies with
 					<span class="inline-code">origin_mismatch</span> when it does not match the sender.
-					<code>jsv.html</code> currently accepts messages from any origin and uses
-					<span class="inline-code">targetOrigin</span> only to address its outbound replies — do not
-					rely on it as a security boundary.</li>
+					<code>jsv.html</code> and <code>pdf.html</code> apply the same rule. All tools accept messages only from
+					their embedding parent (or opener window), so a frame that is not the host cannot load content.</li>
 			</ul>
 
 			<h2 id="request-assets" class="anchor">Exporting a document with its assets</h2>
@@ -858,8 +857,7 @@ iframe.contentWindow.postMessage(<span class="tok-key">{</span> <span class="tok
 
 			<div class="demo-card">
 				<div class="demo-toolbar">
-					<span
-						style="font-size:.75rem;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.05em;">mdv.html</span>
+					<span class="demo-toolbar-label">mdv.html</span>
 					<select id="mdv-preset">
 						<option value="welcome">welcome.md</option>
 						<option value="lorem">lorem.md</option>
@@ -875,8 +873,7 @@ iframe.contentWindow.postMessage(<span class="tok-key">{</span> <span class="tok
 
 			<div class="demo-card">
 				<div class="demo-toolbar">
-					<span
-						style="font-size:.75rem;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.05em;">jsv.html</span>
+					<span class="demo-toolbar-label">jsv.html</span>
 					<select id="jsv-preset">
 						<option value="package">package.json</option>
 						<option value="users">users.json</option>
@@ -892,8 +889,7 @@ iframe.contentWindow.postMessage(<span class="tok-key">{</span> <span class="tok
 
 			<div class="demo-card">
 				<div class="demo-toolbar">
-					<span
-						style="font-size:.75rem;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.05em;">pdf.html</span>
+					<span class="demo-toolbar-label">pdf.html</span>
 					<label class="file-input-label">
 						<span>Choose PDF…</span>
 						<input type="file" id="pdf-file" accept="application/pdf" />
@@ -948,8 +944,8 @@ iframe.contentWindow.postMessage(<span class="tok-key">{</span> <span class="tok
 				<p>
 					<strong>Validate <code>event.origin</code>.</strong> The examples in this page use
 					<span class="inline-code">"*"</span> for brevity. In a production host you should check
-					<span class="inline-code">e.origin === "https://your-iframe-origin.example.com"</span> (or
-					<span class="inline-code">e.source === iframe.contentWindow</span>) before trusting the message.
+					<span class="inline-code">e.origin === "https://your-iframe-origin.example.com"</span> <em>and</em>
+					<span class="inline-code">e.source === iframe.contentWindow</span> before trusting the message.
 				</p>
 			</div>
 
@@ -973,10 +969,9 @@ iframe.contentWindow.postMessage(<span class="tok-key">{</span> <span class="tok
 		</main>
 	</div>
 
-	<footer
-		style="text-align:center; padding: 1.5rem 1rem; color: var(--text-tertiary); font-size: 0.8rem; border-top: 1px solid var(--border-default);">
+	<footer class="docs-footer">
 		<p>Made with ❤️ by <a href="https://github.com/andesec/dylen-t2" target="_blank" rel="noopener"
-				style="color:var(--accent-text); text-decoration:none;">Dylen</a></p>
+				class="docs-footer-link">Dylen</a></p>
 	</footer>
 
 	<script src="src/shared/footer.js"></script>

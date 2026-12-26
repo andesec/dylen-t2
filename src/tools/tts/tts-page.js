@@ -541,6 +541,7 @@ new MutationObserver(() => {
 }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
 window.addEventListener('pagehide', event => {
   cancelCurrent();
+  releaseSupertonic().catch(error => console.error('[Local TTS] Supertonic cleanup failed', error));
   if (phononModulePromise) phononModulePromise.then(module => module.disposePhonon()).catch(error => console.error('[Local TTS] Model cleanup failed', error));
   if (!event.persisted) {
     mediaContext?.close().catch(error => console.error('[Local TTS] Audio cleanup failed', error));
@@ -548,7 +549,9 @@ window.addEventListener('pagehide', event => {
   }
 });
 if (window.parent !== window) {
-  window.parent.postMessage({ type: 'toolSelection', url: window.location.pathname.split('/').pop() + window.location.search }, '*');
+  const targetOrigin = window.location.origin && window.location.origin !== 'null'
+    ? window.location.origin : '*';
+  window.parent.postMessage({ type: 'toolSelection', url: window.location.pathname.split('/').pop() + window.location.search }, targetOrigin);
 }
 clearCanvas();
 engineSelect.value = 'supertonic';

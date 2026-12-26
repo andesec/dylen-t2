@@ -669,7 +669,11 @@
 		if (!ctx) return false;
 		try {
 			ctx.clearRect(0, 0, sampleSize, sampleSize);
-			ctx.drawImage(source, 0, 0, sampleSize, sampleSize);
+			if (source && typeof source.draw === "function") {
+				source.draw(ctx, sampleSize, sampleSize);
+			} else {
+				ctx.drawImage(source, 0, 0, sampleSize, sampleSize);
+			}
 			const data = ctx.getImageData(0, 0, sampleSize, sampleSize).data;
 			for (let i = 3; i < data.length; i += 4) {
 				if (data[i] < 250) return true; // Real transparency detected
@@ -778,7 +782,7 @@
 				if (!naturalW || !naturalH) return;
 
 				// Scale to displayed dimensions (1.5x - 2x for print DPI, capped at 1200px max)
-				const maxDesiredW = Math.min(naturalW, Math.max(Math.round(displayW * 1.75), 500));
+				const maxDesiredW = Math.min(naturalW, 1200, Math.max(Math.round(displayW * 1.75), 500));
 				const scale = maxDesiredW / naturalW;
 				const targetW = Math.round(naturalW * scale);
 				const targetH = Math.round(naturalH * scale);

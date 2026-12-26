@@ -1,6 +1,5 @@
 		MdvComments.init();
-		loadMdvState();
-		updatePreview();
+		applyPendingInitialComments();
 
 		// ── Two-way sync: send ready message ─────────────────────────────
 		if (vscodeHost) {
@@ -21,6 +20,7 @@
 					if (!loadedDocument) {
 						loadedDocument = true;
 						isEditing = false;
+						previewDirty = true;
 						updateViewMode();
 					} else {
 						updatePreview();
@@ -32,10 +32,12 @@
 			});
 		} else if (window.parent && window.parent !== window) {
 			// Send toolSelection as always (for backward compatibility)
+			const localOrigin = window.location.origin && window.location.origin !== 'null'
+				? window.location.origin : '*';
 			window.parent.postMessage({
 				type: 'toolSelection',
 				url: window.location.pathname.split('/').pop() + window.location.search
-			}, '*');
+			}, localOrigin);
 			// Send ready message after editor is initialized
 			// Use setTimeout to ensure initEditor has completed
 			setTimeout(() => {
@@ -57,11 +59,40 @@
 			return origin;
 		}
 
+		// Only the embedding parent (or the window that opened this one) may drive
+		// the editor. Anything else — notably the sandboxed iframes rendered from
+		// untrusted Markdown — is ignored.
+		function _syncIsTrustedSource(event) {
+			if (window.parent && window.parent !== window && event.source === window.parent) return true;
+			return Boolean(window.opener) && event.source === window.opener;
+		}
+
+		// When the host pins options.targetOrigin, it must match the real sender origin.
+		function _syncOriginMatches(event, msg) {
+			const expected = msg.options?.targetOrigin;
+			if (!expected) return true;
+			if (!event.origin || event.origin === 'null' || event.origin === 'null://null') return true;
+			return event.origin === expected;
+		}
+
 		// ── postMessage API: receive content from parent frame ─────────────
 		window.addEventListener('message', function (event) {
 			if (vscodeHost) return;
 			const msg = event.data;
 			if (!msg || !msg.type) return;
+			if (!_syncIsTrustedSource(event)) return;
+			if (!_syncOriginMatches(event, msg)) {
+				try {
+					event.source.postMessage({
+						type: 'error',
+						code: 'origin_mismatch',
+						message: 'options.targetOrigin does not match the sender origin.'
+					}, event.origin);
+				} catch (e) {
+					console.error('[mdv sync] Failed to report origin mismatch:', e);
+				}
+				return;
+			}
 
 			if (msg.type === 'appendContent') {
 				syncTargetOrigin = _syncResolveTargetOrigin(event, msg);
@@ -77,10 +108,13 @@
 
 				if (!editor) {
 					_syncLoadingContent = true;
-					if (typeof msg.filename === 'string') currentFileName = msg.filename;
-					initEditor(text);
-					updateTabTitle();
-					_syncLoadingContent = false;
+					try {
+						if (typeof msg.filename === 'string') currentFileName = msg.filename;
+						initEditor(text);
+						updateTabTitle();
+					} finally {
+						_syncLoadingContent = false;
+					}
 					_streaming = true;
 					isEditing = true;
 					updateViewMode();
@@ -97,12 +131,16 @@
 
 				if (text) {
 					_syncLoadingContent = true;
-					const end = editor.state.doc.length;
-					editor.dispatch({
-						changes: { from: end, insert: text },
-						effects: EditorView.scrollIntoView(end + text.length)
-					});
-					_syncLoadingContent = false;
+					try {
+						const end = editor.state.doc.length;
+						editor.dispatch({
+							changes: { from: end, insert: text },
+							effects: EditorView.scrollIntoView(end + text.length)
+						});
+					} finally {
+						_syncLoadingContent = false;
+					}
+					previewDirty = true;
 				}
 				return;
 			}
@@ -119,6 +157,7 @@
 				updateTabTitle();
 
 				isEditing = false;
+				previewDirty = true;
 				updateViewMode();
 				saveMdvState();
 
@@ -240,52 +279,52 @@
 
 			// Set loading flag to skip change events from initEditor
 			_syncLoadingContent = true;
+			try {
+				// Update state
+				currentFileName = filename;
 
-			// Update state
-			currentFileName = filename;
-
-			// Reinitialise editor with new content
-			initEditor(text);
-			updatePreview();
-			updateTabTitle();
-			saveMdvState();
-
-			if (msg.options?.openImagesPanel) {
-				const imgPanel = document.getElementById('images-panel');
-				if (imgPanel) {
-					imgPanel.classList.remove('collapsed');
+				// Reinitialise editor with new content and render once
+				initEditor(text);
+				if (window.isEditing) {
+					isEditing = false;
+					updateViewMode();
+				} else {
+					updatePreview();
 				}
-			}
+				updateTabTitle();
+				saveMdvState();
 
-			// Switch to view mode if currently editing
-			if (window.isEditing) {
-				isEditing = false;
-				updateViewMode();
-			}
+				if (msg.options?.openImagesPanel) {
+					const imgPanel = document.getElementById('images-panel');
+					if (imgPanel) {
+						imgPanel.classList.remove('collapsed');
+					}
+				}
 
-			// Increment version and acknowledge back to sender.
-			let ackOrigin = event.origin;
-			if (!ackOrigin || ackOrigin === 'null' || ackOrigin === 'null://null') {
-				ackOrigin = '*';
-			}
-			syncVersion++;
-			const replyVersion = syncVersion;
-			if (event.source) {
-				event.source.postMessage({
-					type: 'loadContentAck',
-					filename: filename,
-					format: 'markdown',
-					version: replyVersion
-				}, ackOrigin);
-			}
+				// Increment version and acknowledge back to sender.
+				let ackOrigin = event.origin;
+				if (!ackOrigin || ackOrigin === 'null' || ackOrigin === 'null://null') {
+					ackOrigin = '*';
+				}
+				syncVersion++;
+				const replyVersion = syncVersion;
+				if (event.source) {
+					event.source.postMessage({
+						type: 'loadContentAck',
+						filename: filename,
+						format: 'markdown',
+						version: replyVersion
+					}, ackOrigin);
+				}
 
-			// Show visual feedback for successful load
-			if (window.MdvComments && typeof window.MdvComments.toast === 'function') {
-				MdvComments.toast(`Loaded: ${filename}`);
+				// Show visual feedback for successful load
+				if (window.MdvComments && typeof window.MdvComments.toast === 'function') {
+					MdvComments.toast(`Loaded: ${filename}`);
+				}
+			} finally {
+				// Clear loading flag even if init/render/storage throws
+				_syncLoadingContent = false;
 			}
-
-			// Clear loading flag
-			_syncLoadingContent = false;
 		});
 
 		// ── Visual feedback helper for sync operations ─────────────────

@@ -6,3 +6,7 @@
 		textarea {
 			font-family: var(--font-mono);
 		}
+
+		.utv-logo-badge {
+			background: linear-gradient(to bottom right, rgb(99, 102, 241), rgb(168, 85, 247));
+		}

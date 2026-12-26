@@ -245,6 +245,105 @@
 		return false;
 	}
 
+	// ── Closing-quote search ─────────────────────────────────────────
+
+	// Bounds for the expensive whole-document validation used when a string
+	// contains stray inner quotes. Well-formed strings never reach it.
+	const MAX_QUOTE_VALIDATIONS = 8;
+	const MAX_VALIDATION_DOC_LENGTH = 200000;
+	// Documents up to this size get the exhaustive per-string validation pass when
+	// the quick pass produces something jsonrepair cannot repair.
+	const STRICT_PASS_MAX_LENGTH = 12000;
+
+	// Escape unescaped double quotes inside a string body so it can be re-quoted;
+	// for single-quoted strings, `\'` becomes a plain apostrophe.
+	function escapeStringBody(body, quote) {
+		let escaped = '';
+		for (let j = 0; j < body.length; j++) {
+			const c = body[j];
+			if (c === '"') {
+				let bc = 0; let k = j - 1;
+				while (k >= 0 && body[k] === '\\') { bc++; k--; }
+				escaped += (bc % 2 === 0) ? '\\"' : '"';
+			} else if (quote === "'" && c === "'" && j > 0 && body[j - 1] === '\\') {
+				escaped = escaped.slice(0, -1) + "'";
+			} else {
+				escaped += c;
+			}
+		}
+		return escaped;
+	}
+
+	function isUnescapedQuoteAt(text, i, j, quote) {
+		if (text[j] !== quote) return false;
+		let backslashCount = 0;
+		let k = j - 1;
+		while (k > i && text[k] === '\\') { backslashCount++; k--; }
+		return backslashCount % 2 === 0;
+	}
+
+	function endsValue(text, qIndex) {
+		let p = qIndex + 1;
+		while (p < text.length && /\s/.test(text[p])) p++;
+		if (p >= text.length) return true;
+		const c = text[p];
+		return c === ',' || c === '}' || c === ']';
+	}
+
+	/**
+	 * Find the closing quote for the string opened at text[i].
+	 * Returns -1 when the string has no usable closing quote.
+	 *
+	 * Fast path (the overwhelmingly common case): the first unescaped quote
+	 * already ends the string, so it is accepted after scanning only the string
+	 * itself. The costly path that tries later quotes and re-validates the whole
+	 * document with jsonrepair runs for strings with stray inner quotes (and, in
+	 * `strict` mode, for every string), and is capped.
+	 */
+	function findClosingQuote(text, i, quote, expectKey, stack, result, strict) {
+		const n = text.length;
+
+		if (expectKey) {
+			let first = -1;
+			for (let j = i + 1; j < n; j++) {
+				if (!isUnescapedQuoteAt(text, i, j, quote)) continue;
+				if (first === -1) first = j;
+				if (isValidFollowUp(text, j, true, stack)) return j;
+			}
+			return first;
+		}
+
+		let first = -1;
+		for (let j = i + 1; j < n; j++) {
+			if (isUnescapedQuoteAt(text, i, j, quote)) { first = j; break; }
+		}
+		if (first === -1) return -1;
+		if (!strict && endsValue(text, first)) return first;
+
+		const valid = [];
+		for (let j = first; j < n; j++) {
+			if (isUnescapedQuoteAt(text, i, j, quote) && endsValue(text, j)) valid.push(j);
+		}
+		if (valid.length === 0) return -1;
+
+		const canValidate = Boolean(window.JSONRepair) && n <= MAX_VALIDATION_DOC_LENGTH;
+		if (!canValidate) return n > MAX_VALIDATION_DOC_LENGTH ? valid[0] : valid[valid.length - 1];
+
+		const limit = Math.min(valid.length, MAX_QUOTE_VALIDATIONS);
+		for (let idx = 0; idx < limit; idx++) {
+			const qIndex = valid[idx];
+			const body = escapeStringBody(text.slice(i + 1, qIndex), quote);
+			const testDocument = result + '"' + body + '"' + text.substring(qIndex + 1);
+			try {
+				window.JSONRepair.jsonrepair(escapeLiteralNewlinesInStrings(testDocument));
+				return qIndex;
+			} catch (e) {
+				// try the next candidate
+			}
+		}
+		return valid[valid.length - 1];
+	}
+
 	// ── robustCleanJson ──────────────────────────────────────────────
 
 	/**
@@ -260,6 +359,19 @@
 	 * This is a PRE-PROCESSOR: its output is fed into jsonrepair.
 	 */
 	function robustCleanJson(text) {
+		const fast = cleanJsonPass(text, false);
+		if (!window.JSONRepair || text.length > STRICT_PASS_MAX_LENGTH) return fast;
+		try {
+			window.JSONRepair.jsonrepair(escapeLiteralNewlinesInStrings(fast));
+			return fast;
+		} catch (e) {
+			// The quick pass left a document jsonrepair cannot fix; retry with the
+			// slower per-string whole-document validation (small inputs only).
+			return cleanJsonPass(text, true);
+		}
+	}
+
+	function cleanJsonPass(text, strict) {
 		let i = 0;
 		let result = '';
 		const stack = [];
@@ -300,85 +412,7 @@
 
 			// Double-quoted string
 			if (ch === '"') {
-				let candidateIndices = [];
-				let j = i + 1;
-				while (j < text.length) {
-					if (text[j] === '"') {
-						let backslashCount = 0;
-						let k = j - 1;
-						while (k > i && text[k] === '\\') { backslashCount++; k--; }
-						if (backslashCount % 2 === 0) candidateIndices.push(j);
-					}
-					j++;
-				}
-
-				let closingQuoteIndex = -1;
-				if (expectKey) {
-					for (let idx = 0; idx < candidateIndices.length; idx++) {
-						const qIndex = candidateIndices[idx];
-						if (isValidFollowUp(text, qIndex, true, stack)) {
-							closingQuoteIndex = qIndex;
-							break;
-						}
-					}
-					if (closingQuoteIndex === -1 && candidateIndices.length > 0) {
-						closingQuoteIndex = candidateIndices[0];
-					}
-				} else {
-					let validCandidates = [];
-					for (let idx = 0; idx < candidateIndices.length; idx++) {
-						const qIndex = candidateIndices[idx];
-						let passes = false;
-						let nextNonWs = '';
-						let nextPos = qIndex + 1;
-						while (nextPos < text.length) {
-							if (!/\s/.test(text[nextPos])) { nextNonWs = text[nextPos]; break; }
-							nextPos++;
-						}
-						if (nextNonWs === '' || nextNonWs === ',' || nextNonWs === '}' || nextNonWs === ']') {
-							passes = true;
-						}
-						if (passes) {
-							validCandidates.push(qIndex);
-						}
-					}
-
-					// Validate candidates from start (to avoid swallowing subsequent fields/structures)
-					for (let idx = 0; idx < validCandidates.length; idx++) {
-						const qIndex = validCandidates[idx];
-						const stringContent = text.slice(i + 1, qIndex);
-						let escapedContent = '';
-						for (let j2 = 0; j2 < stringContent.length; j2++) {
-							const curChar = stringContent[j2];
-							if (curChar === '"') {
-								let bc = 0; let k2 = j2 - 1;
-								while (k2 >= 0 && stringContent[k2] === '\\') { bc++; k2--; }
-								escapedContent += (bc % 2 === 0) ? '\\"' : '"';
-							} else {
-								escapedContent += curChar;
-							}
-						}
-						
-						const testRemaining = text.substring(qIndex + 1);
-						try {
-							if (window.JSONRepair) {
-								const testDocument = result + '"' + escapedContent + '"' + testRemaining;
-								const escapedDoc = typeof escapeLiteralNewlinesInStrings === 'function' 
-									? escapeLiteralNewlinesInStrings(testDocument) 
-									: testDocument;
-								window.JSONRepair.jsonrepair(escapedDoc);
-								closingQuoteIndex = qIndex;
-								break;
-							}
-						} catch (e) {
-							// continue
-						}
-					}
-
-					if (closingQuoteIndex === -1 && validCandidates.length > 0) {
-						closingQuoteIndex = validCandidates[validCandidates.length - 1];
-					}
-				}
+				const closingQuoteIndex = findClosingQuote(text, i, '"', expectKey, stack, result, strict);
 
 				if (closingQuoteIndex !== -1) {
 					const stringContent = text.slice(i + 1, closingQuoteIndex);
@@ -403,87 +437,7 @@
 
 			// Single-quoted string (handled by converting to double-quoted string safely)
 			if (ch === "'") {
-				let candidateIndices = [];
-				let j = i + 1;
-				while (j < text.length) {
-					if (text[j] === "'") {
-						let backslashCount = 0;
-						let k = j - 1;
-						while (k > i && text[k] === '\\') { backslashCount++; k--; }
-						if (backslashCount % 2 === 0) candidateIndices.push(j);
-					}
-					j++;
-				}
-
-				let closingQuoteIndex = -1;
-				if (expectKey) {
-					for (let idx = 0; idx < candidateIndices.length; idx++) {
-						const qIndex = candidateIndices[idx];
-						if (isValidFollowUp(text, qIndex, true, stack)) {
-							closingQuoteIndex = qIndex;
-							break;
-						}
-					}
-					if (closingQuoteIndex === -1 && candidateIndices.length > 0) {
-						closingQuoteIndex = candidateIndices[0];
-					}
-				} else {
-					let validCandidates = [];
-					for (let idx = 0; idx < candidateIndices.length; idx++) {
-						const qIndex = candidateIndices[idx];
-						let passes = false;
-						let nextNonWs = '';
-						let nextPos = qIndex + 1;
-						while (nextPos < text.length) {
-							if (!/\s/.test(text[nextPos])) { nextNonWs = text[nextPos]; break; }
-							nextPos++;
-						}
-						if (nextNonWs === '' || nextNonWs === ',' || nextNonWs === '}' || nextNonWs === ']') {
-							passes = true;
-						}
-						if (passes) {
-							validCandidates.push(qIndex);
-						}
-					}
-
-					// Validate candidates from start (to avoid swallowing subsequent fields/structures)
-					for (let idx = 0; idx < validCandidates.length; idx++) {
-						const qIndex = validCandidates[idx];
-						const stringContent = text.slice(i + 1, qIndex);
-						let escapedContent = '';
-						for (let j2 = 0; j2 < stringContent.length; j2++) {
-							const curChar = stringContent[j2];
-							if (curChar === '"') {
-								let bc = 0; let k2 = j2 - 1;
-								while (k2 >= 0 && stringContent[k2] === '\\') { bc++; k2--; }
-								escapedContent += (bc % 2 === 0) ? '\\"' : '"';
-							} else if (curChar === "'" && j2 > 0 && stringContent[j2 - 1] === '\\') {
-								escapedContent = escapedContent.slice(0, -1) + "'";
-							} else {
-								escapedContent += curChar;
-							}
-						}
-						
-						const testRemaining = text.substring(qIndex + 1);
-						try {
-							if (window.JSONRepair) {
-								const testDocument = result + '"' + escapedContent + '"' + testRemaining;
-								const escapedDoc = typeof escapeLiteralNewlinesInStrings === 'function' 
-									? escapeLiteralNewlinesInStrings(testDocument) 
-									: testDocument;
-								window.JSONRepair.jsonrepair(escapedDoc);
-								closingQuoteIndex = qIndex;
-								break;
-							}
-						} catch (e) {
-							// continue
-						}
-					}
-
-					if (closingQuoteIndex === -1 && validCandidates.length > 0) {
-						closingQuoteIndex = validCandidates[validCandidates.length - 1];
-					}
-				}
+				const closingQuoteIndex = findClosingQuote(text, i, "'", expectKey, stack, result, strict);
 
 				if (closingQuoteIndex !== -1) {
 					const stringContent = text.slice(i + 1, closingQuoteIndex);
@@ -527,8 +481,8 @@
 		// 0. Wrap bare key: value at top level
 		cleaned = wrapBareKeyValue(cleaned);
 
-		// 1. Remove JavaScript-style comments
-		cleaned = cleaned.replace(/\/\*[\s\S]*?\*\/|([^:]|^)\/\/.*$/gm, '$1');
+		// 1. Remove JavaScript-style comments (linear regex, avoids backtracking on unclosed /*)
+		cleaned = cleaned.replace(/\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/|([^:]|^)\/\/.*$/gm, '$1');
 
 		// 2. Normalize single quotes to double quotes is now handled safely by robustCleanJson state machine.
 

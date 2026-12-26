@@ -45,16 +45,68 @@
 		return name.replace(/[^A-Za-z0-9._-]/g, "-");
 	}
 
+	// Limits for fetching remote images during asset export.
+	const REMOTE_FETCH_TIMEOUT_MS = 15000;
+	const REMOTE_FETCH_MAX_BYTES = 25 * 1024 * 1024;
+
+	// Fetch one remote image without credentials, bounded in time and size.
+	async function fetchRemoteImage(url) {
+		const res = await fetch(url, {
+			credentials: "omit",
+			referrerPolicy: "no-referrer",
+			signal: AbortSignal.timeout(REMOTE_FETCH_TIMEOUT_MS),
+		});
+		if (!res.ok) throw new Error("HTTP " + res.status);
+		const mime = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+		if (!mime.startsWith("image/")) throw new Error("Not an image: " + (mime || "unknown type"));
+		const declared = Number(res.headers.get("content-length"));
+		if (declared > REMOTE_FETCH_MAX_BYTES) throw new Error("Image too large");
+		const bytes = await res.arrayBuffer();
+		if (bytes.byteLength > REMOTE_FETCH_MAX_BYTES) throw new Error("Image too large");
+		return { bytes, mime };
+	}
+
+	// Character ranges covered by fenced code blocks; images shown as code are not assets.
+	// Follows CommonMark: a fence is 3+ backticks or tildes (up to 3 spaces of indent), a
+	// backtick fence's info string cannot contain backticks, and the closing fence must
+	// use the same character and be at least as long. An unclosed fence runs to the end.
+	function _fencedCodeRanges(text) {
+		const ranges = [];
+		const lineRe = /[^\n]*(?:\n|$)/g;
+		let open = null; // { char, length, start }
+		let m;
+		while ((m = lineRe.exec(text)) !== null && m[0].length > 0) {
+			const line = m[0];
+			const body = line.replace(/\r?\n$/, "");
+			if (!open) {
+				const f = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(body);
+				if (f && !(f[1][0] === "`" && f[2].includes("`"))) {
+					open = { char: f[1][0], length: f[1].length, start: m.index };
+				}
+			} else {
+				const c = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(body);
+				if (c && c[1][0] === open.char && c[1].length >= open.length) {
+					ranges.push([open.start, m.index + line.length]);
+					open = null;
+				}
+			}
+		}
+		if (open) ranges.push([open.start, text.length]);
+		return ranges;
+	}
+
 	// ── Scan markdown text for assets ──────────────────
 	// Returns { assets: Map<key, {kind, url|dataUri, mime}>, matches: [{index, length, fullMatch, prefix, urlText, suffix, key}] }
 	function _scanMarkdownAssets(text) {
 		const assets = new Map(); // key (url or dataUri) -> { kind: 'remote'|'data', url, mime }
 		const matches = [];
+		const fencedRanges = _fencedCodeRanges(text);
 
 		function consider(re, isImage) {
 			re.lastIndex = 0;
 			let m;
 			while ((m = re.exec(text)) !== null) {
+				if (fencedRanges.some(([start, end]) => m.index >= start && m.index < end)) continue;
 				const alt = m[1];
 				const urlToken = m[2];
 				const titlePart = m[3] || "";
@@ -187,7 +239,7 @@
 
 		// Materialize remote assets
 		const fetchResults = await Promise.allSettled(
-			remoteKeys.map((key) => fetch(assets.get(key).url))
+			remoteKeys.map((key) => fetchRemoteImage(assets.get(key).url))
 		);
 
 		const failedUrls = [];
@@ -196,17 +248,12 @@
 		for (let i = 0; i < remoteKeys.length; i++) {
 			const key = remoteKeys[i];
 			const result = fetchResults[i];
-			if (result.status !== "fulfilled" || !result.value.ok) {
+			if (result.status !== "fulfilled") {
+				console.error("[mdv assets] Failed to fetch", key, result.reason);
 				failedUrls.push(key);
 				continue;
 			}
-			try {
-				const res = result.value;
-				const bytes = await res.arrayBuffer();
-				remoteBytes.set(key, { bytes, mime: res.headers.get("content-type") || "" });
-			} catch (e) {
-				failedUrls.push(key);
-			}
+			remoteBytes.set(key, result.value);
 		}
 
 		if (failedUrls.length > 0) {

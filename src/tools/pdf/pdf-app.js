@@ -413,6 +413,7 @@
                         canvasContext: context,
                         viewport: viewport
                     }).promise;
+                    page.cleanup();
 
                     card.addEventListener('click', (e) => {
                         e.stopPropagation();
@@ -426,7 +427,10 @@
                 previewStatus.textContent = `${numPages} Pages Loaded`;
             } catch (err) {
                 console.error('Error rendering preview:', err);
-                previewContainer.innerHTML = `<p style="color: var(--danger); width: 100%; text-align: center;">Failed to load preview cards.</p>`;
+                const errorMsg = document.createElement('p');
+                errorMsg.className = 'preview-error-message';
+                errorMsg.textContent = 'Failed to load preview cards.';
+                previewContainer.replaceChildren(errorMsg);
                 previewStatus.textContent = 'Preview error';
             }
         }
@@ -485,6 +489,23 @@
         window.addEventListener('message', function (event) {
             const msg = event.data;
             if (!msg || msg.type !== 'loadContent') return;
+            // Only the embedding parent (or opener) may load a document.
+            const trusted = (window.parent && window.parent !== window && event.source === window.parent) ||
+                (Boolean(window.opener) && event.source === window.opener);
+            if (!trusted) return;
+            const hasRealOrigin = event.origin && event.origin !== 'null' && event.origin !== 'null://null';
+            if (msg.options?.targetOrigin && hasRealOrigin && event.origin !== msg.options.targetOrigin) {
+                try {
+                    event.source.postMessage({
+                        type: 'error',
+                        code: 'origin_mismatch',
+                        message: 'options.targetOrigin does not match the sender origin.'
+                    }, event.origin);
+                } catch (e) {
+                    console.error('[pdf sync] Failed to report origin mismatch:', e);
+                }
+                return;
+            }
 
             if (!msg.bytes) {
                 postMsgToast('pdf.html requires binary PDF bytes — use ArrayBuffer for the "bytes" field', true);
@@ -502,7 +523,7 @@
             if (msg.options?.targetOrigin) {
                 syncTargetOrigin = msg.options.targetOrigin;
             } else {
-                syncTargetOrigin = event.origin || '*';
+                syncTargetOrigin = hasRealOrigin ? event.origin : '*';
             }
 
             const file = new File([bytes], filename, { type: 'application/pdf' });
@@ -523,10 +544,12 @@
         });
 
         if (window.parent && window.parent !== window) {
+            const localOrigin = window.location.origin && window.location.origin !== 'null'
+                ? window.location.origin : '*';
             window.parent.postMessage({
                 type: 'toolSelection',
                 url: window.location.pathname.split('/').pop() + window.location.search
-            }, '*');
+            }, localOrigin);
             setTimeout(() => {
                 syncPostMessage({
                     type: 'ready',

@@ -58,7 +58,10 @@ export async function initPipeline(device, onProgress) {
     }
 
     return cachedPipeline;
-  })();
+  })().catch((err) => {
+    pipelineLoadPromise = null;
+    throw err;
+  });
 
   return pipelineLoadPromise;
 }

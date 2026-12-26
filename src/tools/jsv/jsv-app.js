@@ -43,19 +43,11 @@
 							setTimeout(() => editor.focus(), 10);
 						}
 
-						copyToast.textContent = "Pasted from clipboard!";
-						copyToast.style.opacity = "1";
-						setTimeout(() => copyToast.style.opacity = "0", 2000);
+						toast("Pasted from clipboard!");
 					}
 				} catch (err) {
 					console.error('Failed to read clipboard contents: ', err);
-					copyToast.textContent = "Use Ctrl+V / Cmd+V to paste";
-					copyToast.style.background = "#ef4444";
-					copyToast.style.opacity = "1";
-					setTimeout(() => {
-						copyToast.style.opacity = "0";
-						setTimeout(() => copyToast.style.background = "#333", 300);
-					}, 3000);
+					toast("Use Ctrl+V / Cmd+V to paste", 'error', 3000);
 				}
 			};
 		}
@@ -77,6 +69,11 @@
 			EditorView
 		});
 
+		const NON_JSON_TREE_HTML = '<div class="text-gray-400 p-8 text-center italic">Not currently showing tree for non-JSON content.</div>';
+		function showNonJsonTreeMessage() {
+			if (treeRoot) treeRoot.innerHTML = NON_JSON_TREE_HTML;
+			if (treeMobile) treeMobile.innerHTML = NON_JSON_TREE_HTML;
+		}
 		function debouncedBuildTree(text) { treeView.debouncedBuildTree(text); }
 		function buildTree(text) { treeView.buildTree(text); }
 
@@ -149,6 +146,7 @@
 		// Beforeunload: flush any pending changes
 		window.addEventListener('beforeunload', () => {
 			syncFlushImmediate();
+			flushPendingSave();
 		});
 
 		// Dropdown handling
@@ -334,6 +332,8 @@
 		}
 
 		function updateTabTitle() {
+			// Title derivation parses the whole document; it runs once when a stream ends.
+			if (_streaming) return;
 			const text = editor ? editor.state.doc.toString() : "";
 			const derived = deriveJsonTitle(text);
 			let title = derived || currentFileName || "scratchpad.json";
@@ -367,6 +367,34 @@
 			el.textContent = parts.join(' · ');
 		}
 		window.updateFooterInfo = updateFooterInfo;
+
+		// Title, footer and persistence each walk the whole document, so rapid edits
+		// and stream chunks coalesce them into a single trailing update.
+		const CHROME_UPDATE_DELAY_MS = 250;
+		let chromeUpdateTimer = null;
+		let chromeSavePending = false;
+
+		function flushPendingSave() {
+			if (!chromeSavePending) return;
+			chromeSavePending = false;
+			saveJsvState();
+		}
+
+		function flushChromeUpdate() {
+			clearTimeout(chromeUpdateTimer);
+			chromeUpdateTimer = null;
+			flushPendingSave();
+			updateTabTitle();
+			updateFooterInfo();
+		}
+
+		function scheduleChromeUpdate(options = {}) {
+			if (options.save) chromeSavePending = true;
+			clearTimeout(chromeUpdateTimer);
+			chromeUpdateTimer = setTimeout(flushChromeUpdate, CHROME_UPDATE_DELAY_MS);
+		}
+
+		window.addEventListener('pagehide', flushPendingSave);
 
 		loadJsvState();
 
@@ -630,9 +658,7 @@
 						}
 						instances[currentInstance].content = content;
 						debouncedBuildTree(content);
-						saveJsvState();
-						updateTabTitle();
-						updateFooterInfo();
+						scheduleChromeUpdate({ save: true });
 					}
 				})
 			];
@@ -723,7 +749,7 @@
 			if (isJson || !instances[index].content.trim() || instances[index].content.trim().startsWith("{") || instances[index].content.trim().startsWith("[")) {
 				buildTree(instances[index].content);
 			} else {
-				treeRoot.innerHTML = '<div class="text-gray-400 p-8 text-center italic">Not currently showing tree for non-JSON content.</div>';
+				showNonJsonTreeMessage();
 			}
 		};
 
@@ -763,6 +789,44 @@
 			return window.JsonRepair.cleanLiteralNewlinesIfJson(text, filename);
 		}
 
+		// Single-pass escape resolver so "\\n" becomes literal "\n" instead of backslash + newline.
+		function resolveEscapes(str) {
+			return str.replace(/\\(u[0-9a-fA-F]{4}|n|r|t|"|'|\\)/g, (match, esc) => {
+				if (esc === 'n') return '\n';
+				if (esc === 'r') return '\r';
+				if (esc === 't') return '\t';
+				if (esc === '"') return '"';
+				if (esc === "'") return "'";
+				if (esc === '\\') return '\\';
+				if (esc.startsWith('u')) return String.fromCharCode(parseInt(esc.slice(1), 16));
+				return match;
+			});
+		}
+
+		// Linear trim for whitespace and literal \n, \r, \t escape sequences (no regex backtracking).
+		function trimEscapedWhitespace(str) {
+			let start = 0;
+			let end = str.length;
+			const isWs = (ch) => ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f' || ch === '\v';
+			while (start < end) {
+				if (isWs(str[start])) { start++; continue; }
+				if (str[start] === '\\' && start + 1 < end) {
+					const next = str[start + 1].toLowerCase();
+					if (next === 'n' || next === 'r' || next === 't') { start += 2; continue; }
+				}
+				break;
+			}
+			while (end > start) {
+				if (isWs(str[end - 1])) { end--; continue; }
+				if (end - 2 >= start && str[end - 2] === '\\') {
+					const next = str[end - 1].toLowerCase();
+					if (next === 'n' || next === 'r' || next === 't') { end -= 2; continue; }
+				}
+				break;
+			}
+			return str.slice(start, end);
+		}
+
 		function normalizePastedText(text) {
 			if (typeof text !== 'string') return text;
 			let result = text.trim();
@@ -772,7 +836,7 @@
 			do {
 				prev = result;
 				// Trim spaces, actual newlines, and literal newlines (\n, \r, \t)
-				result = result.replace(/^(?:\\n|\\r|\\t|\s)+|(?:\\n|\\r|\\t|\s)+$/gi, '');
+				result = trimEscapedWhitespace(result);
 
 				// 1. Handle markdown code fences
 				const leadingFence = result.match(/^```(?:json|javascript|js|typescript|ts)?\s*/i);
@@ -796,13 +860,7 @@
 								continue;
 							}
 						} else {
-							const unescaped = result.slice(1, -1)
-								.replace(/\\'/g, "'")
-								.replace(/\\"/g, '"')
-								.replace(/\\n/g, '\n')
-								.replace(/\\r/g, '\r')
-								.replace(/\\t/g, '\t')
-								.replace(/\\\\/g, '\\');
+							const unescaped = resolveEscapes(result.slice(1, -1));
 							result = unescaped;
 							continue;
 						}
@@ -815,7 +873,7 @@
 			} while (result !== prev);
 
 			// One final trim of literal and actual whitespace/newlines
-			result = result.replace(/^(?:\\n|\\r|\\t|\s)+|(?:\\n|\\r|\\t|\s)+$/gi, '');
+			result = trimEscapedWhitespace(result);
 			return result;
 		}
 
@@ -845,7 +903,7 @@
 			if (isJson || !cleanedText.trim() || cleanedText.trim().startsWith("{") || cleanedText.trim().startsWith("[")) {
 				buildTree(cleanedText);
 			} else {
-				treeRoot.innerHTML = '<div class="text-gray-400 p-8 text-center italic">Not currently showing tree for non-JSON content.</div>';
+				showNonJsonTreeMessage();
 			}
 		}
 
@@ -860,8 +918,7 @@
 		function copyToClipboard(text) {
 			if (navigator.clipboard && window.isSecureContext) {
 				navigator.clipboard.writeText(text).then(() => {
-					copyToast.style.opacity = "1";
-					setTimeout(() => (copyToast.style.opacity = "0"), 2000);
+					toast("Copied!");
 				}).catch(() => fallbackCopy(text));
 			} else {
 				fallbackCopy(text);
@@ -909,13 +966,7 @@
 					}
 				} else if (type === "resolveNewlines") {
 					sourceJSON = content; // Save the original
-					result = content.replace(/\\n/g, "\n")
-						.replace(/\\r/g, "\r")
-						.replace(/\\t/g, "\t")
-						.replace(/\\"/g, '"')
-						.replace(/\\u([0-9a-fA-F]{4})/g, (match, grp) => {
-							return String.fromCharCode(parseInt(grp, 16));
-						});
+					result = resolveEscapes(content);
 					initEditor(result, "javascript", false); // Show in editor, NOT read-only
 					sourceBtn.classList.remove("hidden");
 					return;
@@ -934,7 +985,8 @@
 				});
 				// Removed manual buildTree call as updateListener handles it
 			} catch (e) {
-				alert("Transformation failed: " + e.message);
+				console.error("[JSV] Transformation failed:", e);
+				toast("Transformation failed. Check that the JSON is valid.", 'error', 3000);
 			}
 		};
 
@@ -954,7 +1006,7 @@
 				toast("JSON successfully repaired and formatted!");
 			} catch (e) {
 				console.error("[repairJsonAction] failed:", e);
-				toast("Failed to repair JSON: " + e.message);
+				toast("Could not repair this JSON automatically.", 'error', 3000);
 			}
 		};
 
@@ -983,13 +1035,8 @@
 			try {
 				data = safeJsonParse(content);
 			} catch (e) {
-				copyToast.textContent = 'Invalid JSON: ' + e.message;
-				copyToast.style.background = '#ef4444';
-				copyToast.style.opacity = '1';
-				setTimeout(() => {
-					copyToast.style.opacity = '0';
-					setTimeout(() => copyToast.style.background = '#333', 300);
-				}, 3000);
+				console.error('[JSV] Invalid JSON:', e);
+				toast('Invalid JSON — check for syntax issues or try Auto-Fix.', 'error', 3000);
 				return null;
 			}
 			const markdown = window.J2MD.toMarkdown(data);
@@ -1011,13 +1058,8 @@
 				}
 				toast(`Copied ${result.filename} (${result.markdown.length} chars)`);
 			} catch (e) {
-				copyToast.textContent = 'Copy failed: ' + e.message;
-				copyToast.style.background = '#ef4444';
-				copyToast.style.opacity = '1';
-				setTimeout(() => {
-					copyToast.style.opacity = '0';
-					setTimeout(() => copyToast.style.background = '#333', 300);
-				}, 3000);
+				console.error('[JSV] Copy failed:', e);
+				toast('Could not copy to clipboard.', 'error', 3000);
 			}
 		};
 
@@ -1039,9 +1081,11 @@
 			};
 
 			// 1. Workspace parent (tabbed host) — ask it to open a new tab.
+			const localOrigin = window.location.origin && window.location.origin !== 'null'
+				? window.location.origin : '*';
 			if (window.parent && window.parent !== window) {
 				const targetOrigin = syncTargetOrigin && syncTargetOrigin !== '*'
-					? syncTargetOrigin : '*';
+					? syncTargetOrigin : localOrigin;
 				window.parent.postMessage({
 					type: 'openMdPreview',
 					filename: result.filename,
@@ -1055,7 +1099,7 @@
 			const sibling = document.querySelector('iframe[src$="mdv.html"], iframe[name^="tab_"][src$="mdv.html"]');
 			if (sibling && sibling.contentWindow) {
 				const trySend = () => {
-					try { sibling.contentWindow.postMessage(payload, '*'); } catch (e) { }
+					try { sibling.contentWindow.postMessage(payload, localOrigin); } catch (e) { }
 				};
 				trySend();
 				setTimeout(trySend, 300);
@@ -1067,17 +1111,11 @@
 			// 3. Standalone: open mdv.html in a new tab and post on ready.
 			const win = window.open('mdv.html', '_blank');
 			if (!win) {
-				copyToast.textContent = 'Pop-up blocked — allow pop-ups to open MD Explorer.';
-				copyToast.style.background = '#ef4444';
-				copyToast.style.opacity = '1';
-				setTimeout(() => {
-					copyToast.style.opacity = '0';
-					setTimeout(() => copyToast.style.background = '#333', 300);
-				}, 3000);
+				toast('Pop-up blocked — allow pop-ups to open MD Explorer.', 'error', 3000);
 				return;
 			}
 			const trySend = () => {
-				try { win.postMessage(payload, '*'); } catch (e) { }
+				try { win.postMessage(payload, localOrigin); } catch (e) { }
 			};
 			trySend();
 			setTimeout(trySend, 300);
@@ -1251,10 +1289,18 @@
 			});
 		})();
 
-		function toast(msg) {
+		let toastTimer = null;
+		function toast(msg, variant = 'default', duration = 2000) {
+			if (!copyToast) return;
+			clearTimeout(toastTimer);
 			copyToast.textContent = msg;
-			copyToast.classList.add("visible");
-			setTimeout(() => copyToast.classList.remove("visible"), 2000);
+			copyToast.classList.toggle('toast-error', variant === 'error');
+			copyToast.classList.add('visible');
+			toastTimer = setTimeout(() => {
+				copyToast.classList.remove('visible');
+				copyToast.classList.remove('toast-error');
+				toastTimer = null;
+			}, duration);
 		}
 
 		function getSuggestedJsonFilename(defaultExt = '.json') {
@@ -1562,7 +1608,7 @@
 			if (cleanedContent.trim()) {
 				buildTree(cleanedContent);
 			} else {
-				treeRoot.innerHTML = '<div class="text-gray-400 p-8 text-center italic">Not currently showing tree for non-JSON content.</div>';
+				showNonJsonTreeMessage();
 			}
 
 			// Update UI
@@ -1575,10 +1621,12 @@
 			});
 
 			if (window.parent && window.parent !== window) {
+				const targetOrigin = window.location.origin && window.location.origin !== 'null'
+					? window.location.origin : '*';
 				window.parent.postMessage({
 					type: 'toolSelection',
 					url: window.location.pathname.split('/').pop() + window.location.search
-				}, '*');
+				}, targetOrigin);
 				// Send ready message after editor is initialized
 				setTimeout(() => {
 					syncPostMessage({
@@ -1607,10 +1655,38 @@
 			return origin;
 		}
 
+		// Only the embedding parent (or the window that opened this one) may drive
+		// the editor; messages from any other frame are ignored.
+		function _syncIsTrustedSource(event) {
+			if (window.parent && window.parent !== window && event.source === window.parent) return true;
+			return Boolean(window.opener) && event.source === window.opener;
+		}
+
+		// When the host pins options.targetOrigin, it must match the real sender origin.
+		function _syncOriginMatches(event, msg) {
+			const expected = msg.options?.targetOrigin;
+			if (!expected) return true;
+			if (!event.origin || event.origin === 'null' || event.origin === 'null://null') return true;
+			return event.origin === expected;
+		}
+
 		window.addEventListener('message', function (event) {
 			if (vscodeHost) return;
 			const msg = event.data;
 			if (!msg || !msg.type) return;
+			if (!_syncIsTrustedSource(event)) return;
+			if (!_syncOriginMatches(event, msg)) {
+				try {
+					event.source.postMessage({
+						type: 'error',
+						code: 'origin_mismatch',
+						message: 'options.targetOrigin does not match the sender origin.'
+					}, event.origin);
+				} catch (e) {
+					console.error('[jsv sync] Failed to report origin mismatch:', e);
+				}
+				return;
+			}
 
 			if (msg.type === 'appendContent') {
 				syncTargetOrigin = _syncResolveTargetOrigin(event, msg);
@@ -1626,11 +1702,14 @@
 
 				if (!editor) {
 					_syncLoadingContent = true;
-					if (typeof msg.filename === 'string') currentFileName = msg.filename;
-					initEditor(text, isJsonFile() ? 'json' : 'javascript');
-					updateTabTitle();
-					updateFooterInfo();
-					_syncLoadingContent = false;
+					try {
+						if (typeof msg.filename === 'string') currentFileName = msg.filename;
+						initEditor(text, isJsonFile() ? 'json' : 'javascript');
+						updateTabTitle();
+						updateFooterInfo();
+					} finally {
+						_syncLoadingContent = false;
+					}
 					_streaming = true;
 					return;
 				}
@@ -1643,14 +1722,16 @@
 
 				if (text) {
 					_syncLoadingContent = true;
-					const end = editor.state.doc.length;
-					editor.dispatch({
-						changes: { from: end, insert: text },
-						effects: EditorView.scrollIntoView(end + text.length)
-					});
-					_syncLoadingContent = false;
-					updateTabTitle();
-					updateFooterInfo();
+					try {
+						const end = editor.state.doc.length;
+						editor.dispatch({
+							changes: { from: end, insert: text },
+							effects: EditorView.scrollIntoView(end + text.length)
+						});
+					} finally {
+						_syncLoadingContent = false;
+					}
+					scheduleChromeUpdate();
 				}
 				return;
 			}
@@ -1675,23 +1756,24 @@
 				const finalText = cleanLiteralNewlinesIfJson(normalizePastedText(rawFinal), currentFileName || '');
 				if (editor && finalText !== rawFinal) {
 					_syncLoadingContent = true;
-					editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: finalText } });
-					_syncLoadingContent = false;
+					try {
+						editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: finalText } });
+					} finally {
+						_syncLoadingContent = false;
+					}
 				}
 				const isJson = (currentFileName || '').toLowerCase().endsWith('.json');
 				const trimmed = finalText.trim();
 				if (isJson || !trimmed || trimmed.startsWith('{') || trimmed.startsWith('[')) {
-					// Re-arm the pending debounce with the correct text so a
-					// stale mid-stream rebuild can't overwrite this tree.
-					debouncedBuildTree(finalText);
 					buildTree(finalText);
 				} else {
-					treeRoot.innerHTML = '<div class="text-gray-400 p-8 text-center italic">Not currently showing tree for non-JSON content.</div>';
+					showNonJsonTreeMessage();
 				}
 				// Streamed appends bypass the updateListener, so instances[]
 				// still holds pre-stream content; sync it before persisting.
 				instances[currentInstance].content = finalText;
 				if (currentFileName) instances[currentInstance].fileName = currentFileName;
+				chromeSavePending = false;
 				saveJsvState();
 
 				syncVersion++;
@@ -1718,10 +1800,9 @@
 					const isJson = (currentFileName || '').toLowerCase().endsWith('.json');
 					const trimmed = currentText.trim();
 					if (isJson || !trimmed || trimmed.startsWith('{') || trimmed.startsWith('[')) {
-						debouncedBuildTree(currentText);
 						buildTree(currentText);
 					} else {
-						treeRoot.innerHTML = '<div class="text-gray-400 p-8 text-center italic">Not currently showing tree for non-JSON content.</div>';
+						showNonJsonTreeMessage();
 					}
 				}
 				return;
@@ -1732,9 +1813,7 @@
 			// Binary payload: jsv.html is a text/JSON editor and does not
 			// render PDFs. Surface a red toast and bail.
 			if (msg.bytes && !(typeof msg.text === 'string' && msg.text.length > 0)) {
-				toast('jsv.html does not accept PDF bytes — load PDFs in pdf.html');
-				copyToast.style.background = '#ef4444';
-				setTimeout(() => { copyToast.style.opacity = '0'; setTimeout(() => copyToast.style.background = '#333', 300); }, 3000);
+				toast('jsv.html does not accept PDF bytes — load PDFs in pdf.html', 'error', 3000);
 				syncPostMessage({
 					type: 'error',
 					code: 'load_failed',
@@ -1746,12 +1825,8 @@
 			const text = typeof msg.text === 'string' ? msg.text : '';
 			const filename = typeof msg.filename === 'string' ? msg.filename : `scratchpad-${currentInstance + 1}.json`;
 
-			// Store targetOrigin for outbound messages (default to event.origin)
-			if (msg.options?.targetOrigin) {
-				syncTargetOrigin = msg.options.targetOrigin;
-			} else {
-				syncTargetOrigin = event.origin || '*';
-			}
+			// Store targetOrigin for outbound messages (default to the sender's origin)
+			syncTargetOrigin = _syncResolveTargetOrigin(event, msg);
 
 			// A plain loadContent always supersedes any in-progress stream.
 			_streaming = false;
@@ -1763,50 +1838,51 @@
 
 			// Set loading flag to skip change events from initEditor
 			_syncLoadingContent = true;
+			try {
+				// Update state
+				currentFileName = filename;
+				sourceJSON = null;
+				sourceBtn.classList.add('hidden');
+				const normalizedText = normalizePastedText(text);
+				const cleanedText = cleanLiteralNewlinesIfJson(normalizedText, filename);
+				instances[currentInstance].content = cleanedText;
+				instances[currentInstance].fileName = filename;
 
-			// Update state
-			currentFileName = filename;
-			sourceJSON = null;
-			sourceBtn.classList.add('hidden');
-			const normalizedText = normalizePastedText(text);
-			const cleanedText = cleanLiteralNewlinesIfJson(normalizedText, filename);
-			instances[currentInstance].content = cleanedText;
-			instances[currentInstance].fileName = filename;
+				// Auto-detect language from filename extension
+				const isJson = filename.toLowerCase().endsWith('.json');
+				const lang = isJson ? 'json' : 'javascript';
+				initEditor(cleanedText, lang);
+				updateTabTitle();
+				updateFooterInfo();
+				saveJsvState();
 
-			// Auto-detect language from filename extension
-			const isJson = filename.toLowerCase().endsWith('.json');
-			const lang = isJson ? 'json' : 'javascript';
-			initEditor(cleanedText, lang);
-			updateTabTitle();
-			updateFooterInfo();
-			saveJsvState();
+				// Rebuild tree for JSON-shaped content; otherwise show the
+				// existing "not JSON" hint used in displayFile()
+				const trimmed = cleanedText.trim();
+				if (isJson || !trimmed || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+					buildTree(cleanedText);
+				} else {
+					showNonJsonTreeMessage();
+				}
 
-			// Rebuild tree for JSON-shaped content; otherwise show the
-			// existing "not JSON" hint used in displayFile()
-			const trimmed = cleanedText.trim();
-			if (isJson || !trimmed || trimmed.startsWith('{') || trimmed.startsWith('[')) {
-				buildTree(cleanedText);
-			} else {
-				treeRoot.innerHTML = '<div class="text-gray-400 p-8 text-center italic">Not currently showing tree for non-JSON content.</div>';
+				// Increment version and acknowledge back to sender
+				syncVersion++;
+				const replyVersion = syncVersion;
+				if (event.source) {
+					event.source.postMessage({
+						type: 'loadContentAck',
+						filename: filename,
+						format: lang,
+						version: replyVersion
+					}, syncTargetOrigin);
+				}
+
+				// Show visual feedback for successful load
+				toast(`Loaded: ${filename}`);
+			} finally {
+				// Clear loading flag even if init/render/storage throws
+				_syncLoadingContent = false;
 			}
-
-			// Increment version and acknowledge back to sender
-			syncVersion++;
-			const replyVersion = syncVersion;
-			if (event.source) {
-				event.source.postMessage({
-					type: 'loadContentAck',
-					filename: filename,
-					format: lang,
-					version: replyVersion
-				}, syncTargetOrigin);
-			}
-
-			// Show visual feedback for successful load
-			toast(`Loaded: ${filename}`);
-
-			// Clear loading flag
-			_syncLoadingContent = false;
 		});
 		// ── Iframe Embed Mode + Shared Sidebar Toggle ─────────────────────
 		(function () {

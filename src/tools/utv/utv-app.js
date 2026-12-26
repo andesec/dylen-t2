@@ -29,6 +29,35 @@
 		inputEl.addEventListener('input', saveState);
 		outputEl.addEventListener('input', saveState);
 
+		function utf8ToBase64(text) {
+			const bytes = new TextEncoder().encode(text);
+			let binary = '';
+			for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+			return btoa(binary);
+		}
+
+		function base64ToUtf8(b64) {
+			const normalized = b64.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+			const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+			const binary = atob(padded);
+			const bytes = new Uint8Array(binary.length);
+			for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+			return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+		}
+
+		// Single-pass escape resolver so "\\n" becomes literal "\n" instead of backslash + newline.
+		function resolveEscapes(text) {
+			return text.replace(/\\(u[0-9a-fA-F]{4}|n|r|t|"|\\)/g, (match, esc) => {
+				if (esc === 'n') return '\n';
+				if (esc === 'r') return '\r';
+				if (esc === 't') return '\t';
+				if (esc === '"') return '"';
+				if (esc === '\\') return '\\';
+				if (esc.startsWith('u')) return String.fromCharCode(parseInt(esc.slice(1), 16));
+				return match;
+			});
+		}
+
 		function transform(type) {
 			const text = inputEl.value;
 			if (!text) return;
@@ -36,25 +65,18 @@
 			try {
 				let result = '';
 				switch (type) {
-					case 'b64e': result = btoa(unescape(encodeURIComponent(text))); break;
-					case 'b64d': result = decodeURIComponent(escape(atob(text))); break;
+					case 'b64e': result = utf8ToBase64(text); break;
+					case 'b64d': result = base64ToUtf8(text); break;
 					case 'urie': result = encodeURIComponent(text); break;
 					case 'urid': result = decodeURIComponent(text); break;
-					case 'resolve':
-						result = text.replace(/\\n/g, "\n")
-							.replace(/\\r/g, "\r")
-							.replace(/\\t/g, "\t")
-							.replace(/\\"/g, '"')
-							.replace(/\\u([0-9a-fA-F]{4})/g, (match, grp) => {
-								return String.fromCharCode(parseInt(grp, 16));
-							});
-						break;
+					case 'resolve': result = resolveEscapes(text); break;
 				}
 				outputEl.value = result;
 				saveState();
 				showToast('Transformation successful!');
 			} catch (e) {
-				alert('Operation failed: ' + e.message);
+				console.error('[utv] Transform failed:', e);
+				showToast('Operation failed. Check that the input is valid for this transform.', true);
 			}
 		}
 
@@ -111,16 +133,25 @@
 			}
 		}
 
-		function showToast(msg) {
+		let toastTimer = null;
+		function showToast(msg, isError = false) {
+			clearTimeout(toastTimer);
 			toastEl.textContent = msg;
+			toastEl.classList.toggle('toast-error', isError);
 			toastEl.classList.add('visible');
-			setTimeout(() => toastEl.classList.remove('visible'), 2000);
+			toastTimer = setTimeout(() => {
+				toastEl.classList.remove('visible');
+				toastEl.classList.remove('toast-error');
+				toastTimer = null;
+			}, isError ? 3000 : 2000);
 		}
 
 		loadState();
 		if (window.parent && window.parent !== window) {
+			const targetOrigin = window.location.origin && window.location.origin !== 'null'
+				? window.location.origin : '*';
 			window.parent.postMessage({
 				type: 'toolSelection',
 				url: window.location.pathname.split('/').pop() + window.location.search
-			}, '*');
+			}, targetOrigin);
 		}

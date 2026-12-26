@@ -555,3 +555,24 @@
 				font-size: 0.95rem;
 			}
 		}
+
+		.demo-toolbar-label {
+			font-size: 0.75rem;
+			font-weight: 600;
+			color: var(--text-tertiary);
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+		}
+
+		.docs-footer {
+			text-align: center;
+			padding: 1.5rem 1rem;
+			color: var(--text-tertiary);
+			font-size: 0.8rem;
+			border-top: 1px solid var(--border-default);
+		}
+
+		.docs-footer-link {
+			color: var(--accent-text);
+			text-decoration: none;
+		}

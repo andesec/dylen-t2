@@ -20,6 +20,13 @@
 		var isEditing = true;
 		var currentFileName = "Untitled.md";
 		var editor = null;
+		const nestedEditors = new Set();
+		function destroyNestedEditors() {
+			nestedEditors.forEach((ed) => {
+				try { ed.destroy(); } catch (e) { /* already destroyed */ }
+			});
+			nestedEditors.clear();
+		}
 		let lineWrap = true;
 		let currentFileHandle = null;
 		let _isEditingWidgetCode = false;
@@ -28,8 +35,8 @@
 			if (!editor) return;
 			const text = editor.state.doc.toString();
 			let currentIndex = 0;
-			// Match code fences: ```html or ```xml
-			const regex = /(^|\n)([`~]{3,})(html|xml)\s*\n([\s\S]*?)\n\2(?=\n|$)/g;
+			// Match only ```html fences (matching the preview runnable button selector)
+			const regex = /(^|\n)([`~]{3,})(html)\s*\n([\s\S]*?)\n\2(?=\n|$)/g;
 			let match;
 			let found = false;
 
@@ -37,8 +44,8 @@
 				if (currentIndex === blockIndex) {
 					const matchStart = match.index;
 					const matchEnd = regex.lastIndex;
-					// Reconstruct code block with the same delimiter and type
-					const newBlock = match[1] + match[2] + match[3] + "\n" + newCode + "\n" + match[2];
+					// Reconstruct code block with the same delimiter and type (default empty for bare fences)
+					const newBlock = match[1] + match[2] + (match[3] || "") + "\n" + newCode + "\n" + match[2];
 					const replacedText = text.substring(0, matchStart) + newBlock + text.substring(matchEnd);
 					
 					_isEditingWidgetCode = true;
@@ -67,8 +74,8 @@
 				if (currentIndex === blockIndex) {
 					const matchStart = match.index;
 					const matchEnd = regex.lastIndex;
-					// Reconstruct code block with the same delimiter and type
-					const newBlock = match[1] + match[2] + match[3] + "\n" + newCode + "\n" + match[2];
+					// Reconstruct code block with the same delimiter and type (default empty for bare fences)
+					const newBlock = match[1] + match[2] + (match[3] || "") + "\n" + newCode + "\n" + match[2];
 					const replacedText = text.substring(0, matchStart) + newBlock + text.substring(matchEnd);
 
 					_isEditingWidgetCode = true;
@@ -171,6 +178,7 @@
 
 				// Destroy CodeMirror instance if exists
 				if (innerEditor) {
+					nestedEditors.delete(innerEditor);
 					innerEditor.destroy();
 				}
 			};
@@ -211,6 +219,7 @@
 				],
 				parent: panelEditorEl
 			});
+			nestedEditors.add(innerEditor);
 		}
 
 		function buildMdFenceToolbar(container, preEl, codeEl, blockIndex) {
@@ -379,6 +388,7 @@
 						],
 						parent: panelEditorEl
 					});
+					nestedEditors.add(innerEditor);
 				}
 
 				if (tabIdx === 1) {
@@ -403,6 +413,7 @@
 				buildMdFenceToolbar(container, preEl, codeEl, blockIndex);
 
 				if (innerEditor) {
+					nestedEditors.delete(innerEditor);
 					innerEditor.destroy();
 				}
 			};
@@ -480,9 +491,17 @@
 			}, SYNC_DEBOUNCE_MS);
 		}
 
-		// Beforeunload: flush any pending changes
+		// Beforeunload / pagehide: flush any pending sync & storage writes
 		window.addEventListener('beforeunload', () => {
+			clearTimeout(previewUpdateTimer);
+			clearTimeout(chromeUpdateTimer);
 			syncFlushImmediate();
+			flushMdvPendingSave();
+		});
+		window.addEventListener('pagehide', () => {
+			clearTimeout(previewUpdateTimer);
+			clearTimeout(chromeUpdateTimer);
+			flushMdvPendingSave();
 		});
 
 		const isFileSystemApiSupported = (() => {
@@ -495,37 +514,81 @@
 		const MDV_STORAGE_KEY = window.name && window.name.startsWith('tab_')
 			? `mdv_state_${window.name}`
 			: 'mdv_state_default';
-		const MDV_LEGACY_MARKDOWN_KEY = `${MDV_STORAGE_KEY}_markdown`;
+		let pendingInitialComments = null;
+		let previewDirty = true;
+		let previewUpdateTimer = null;
+		let chromeUpdateTimer = null;
+		let mdvSavePending = false;
+		let mermaidRenderGen = 0;
 
 		function getCurrentComments() {
 			if (window.MdvComments && typeof MdvComments.getComments === "function") {
 				return MdvComments.getComments() || [];
 			}
-			return [];
+			return Array.isArray(pendingInitialComments) ? pendingInitialComments : [];
 		}
 
 		function saveMdvState() {
 			if (!editor || vscodeHost) return;
+			mdvSavePending = false;
 
 			const state = {
 				markdown: editor.state.doc.toString(),
 				comments: getCurrentComments()
 			};
 
-			localStorage.setItem(MDV_STORAGE_KEY, JSON.stringify(state));
-			localStorage.setItem(MDV_LEGACY_MARKDOWN_KEY, state.markdown);
+			try {
+				localStorage.setItem(MDV_STORAGE_KEY, JSON.stringify(state));
+			} catch (e) {
+				console.error('[mdv] Failed to persist state:', e);
+			}
+		}
+
+		function flushMdvPendingSave() {
+			if (!mdvSavePending) return;
+			saveMdvState();
+		}
+
+		function scheduleMdvChromeUpdate(options = {}) {
+			if (options.save) mdvSavePending = true;
+			clearTimeout(chromeUpdateTimer);
+			chromeUpdateTimer = setTimeout(() => {
+				chromeUpdateTimer = null;
+				flushMdvPendingSave();
+				updateTabTitle();
+				updateFooterInfo();
+			}, 250);
+		}
+
+		function schedulePreviewUpdate() {
+			clearTimeout(previewUpdateTimer);
+			previewUpdateTimer = setTimeout(() => {
+				previewUpdateTimer = null;
+				if (!isEditing) updatePreview();
+			}, 200);
 		}
 
 		function loadMdvState() {
 			if (vscodeHost) return '';
-			const raw = localStorage.getItem(MDV_STORAGE_KEY);
+			let raw = null;
+			try {
+				raw = localStorage.getItem(MDV_STORAGE_KEY);
+			} catch (e) {
+				console.error('[mdv] Failed to read state:', e);
+				return '';
+			}
 			if (!raw) return "";
 
 			try {
 				const state = JSON.parse(raw);
 				if (state && typeof state === "object") {
+					const loadedComments = Array.isArray(state.comments) ? state.comments : [];
 					if (window.MdvComments && typeof MdvComments.setComments === "function") {
-						MdvComments.setComments(Array.isArray(state.comments) ? state.comments : []);
+						MdvComments.setComments(loadedComments);
+						pendingInitialComments = null;
+					} else {
+						// mdv-comments.js loads after mdv-app.js; defer applying until init completes.
+						pendingInitialComments = loadedComments;
 					}
 					return typeof state.markdown === "string" ? state.markdown : "";
 				}
@@ -534,6 +597,16 @@
 			}
 
 			return "";
+		}
+
+		function applyPendingInitialComments() {
+			if (!pendingInitialComments || !window.MdvComments || typeof MdvComments.setComments !== "function") return;
+			const commentsToApply = pendingInitialComments;
+			pendingInitialComments = null;
+			MdvComments.setComments(commentsToApply);
+			if (commentsToApply.length > 0 && typeof MdvComments.applyHighlights === "function") {
+				MdvComments.applyHighlights();
+			}
 		}
 
 		function updateTabTitle() {
@@ -710,10 +783,12 @@
 						} else {
 							syncScheduleChange(text, selection);
 						}
-						saveMdvState();
-						updateTabTitle();
+						scheduleMdvChromeUpdate({ save: true });
 						if (_isEditingWidgetCode) return;
-						updatePreview();
+						previewDirty = true;
+						if (!isEditing) {
+							schedulePreviewUpdate();
+						}
 					}
 				})
 			];
@@ -735,6 +810,7 @@
 			}
 
 			setupEditorResizeObserver();
+			previewDirty = true;
 			if (isEditing && editorContainer && !editorContainer.classList.contains("hidden")) {
 				requestAnimationFrame(() => {
 					if (editor) editor.requestMeasure();
@@ -834,7 +910,10 @@
 				}
 
 				if (isNew) {
-					const id = rawText.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+					let id = rawText.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+					if (isReservedDocumentId(id, contentArea)) {
+						id = 'mdv-h-' + id;
+					}
 					h.id = id;
 					const a = document.createElement('a');
 					a.className = 'anchor';
@@ -1149,6 +1228,7 @@
 		}
 
 		async function renderMermaidDiagrams() {
+			const gen = ++mermaidRenderGen;
 			if (contentArea.querySelectorAll('pre code.language-mermaid').length === 0) return;
 			try {
 				await ensureMermaidLoaded();
@@ -1156,6 +1236,7 @@
 				console.error('[mermaid] lazy load failed:', err);
 				return;
 			}
+			if (gen !== mermaidRenderGen) return;
 			const codeBlocks = contentArea.querySelectorAll('pre code.language-mermaid');
 			if (codeBlocks.length === 0) return;
 
@@ -1197,13 +1278,15 @@
 			});
 
 			try {
-				await mermaid.run({ querySelector: '.mermaid', suppressErrors: true });
+				await mermaid.run({ nodes: items.map(({ diagramDiv }) => diagramDiv), suppressErrors: true });
 			} catch (err) {
 				console.error('[mermaid] run failed:', err);
 			}
+			if (gen !== mermaidRenderGen) return;
 
 			// Fallback for any block that didn't produce an SVG
 			items.forEach(({ diagramDiv, source }) => {
+				if (!diagramDiv.isConnected) return;
 				if (!diagramDiv.querySelector('svg')) {
 					diagramDiv.innerHTML = '';
 					const errorBox = document.createElement('div');
@@ -1637,10 +1720,7 @@
 				}
 			}
 			if (window.innerWidth < 768) {
-				const sidebar = document.getElementById("sidebar");
-				if (sidebar && !sidebar.classList.contains("hidden")) {
-					document.getElementById("toggle-sidebar")?.click();
-				}
+				document.body.classList.remove("mobile-sidebar-active");
 			}
 		}
 
@@ -1760,10 +1840,42 @@
 			return { table, length: block[0].length };
 		}
 
+		// Names that could clobber critical globals or document properties via DOM clobbering.
+		const RESERVED_CLOBBER_NAMES = new Set([
+			'DOMPurify', 'marked', 'Prism', 'mermaid', 'editor', 'MdvComments',
+			'MdvAssets', 'CM_MD', 'dylenEditorHost', 'body', 'forms', 'images',
+			'links', 'scripts', 'cookie', 'location'
+		]);
+
+		// True when `id`/`name` belongs to an element outside the rendered document
+		// or collides with a reserved global/document property.
+		function isReservedDocumentId(id, container) {
+			if (!id) return false;
+			if (RESERVED_CLOBBER_NAMES.has(id)) return true;
+			const existing = document.getElementById(id);
+			return Boolean(existing) && !container.contains(existing);
+		}
+
+		function hardenSanitizedContent(fragment, container) {
+			// Only disabled task-list checkboxes may remain as form controls.
+			for (const input of fragment.querySelectorAll('input')) {
+				const isTaskCheckbox = input.getAttribute('type') === 'checkbox' && input.hasAttribute('disabled');
+				if (!isTaskCheckbox) input.remove();
+			}
+			for (const el of fragment.querySelectorAll('[id], [name]')) {
+				if (isReservedDocumentId(el.getAttribute('id'), container)) el.removeAttribute('id');
+				if (isReservedDocumentId(el.getAttribute('name'), container)) el.removeAttribute('name');
+			}
+		}
+
 		function renderMarkdown(container, text) {
 			const frontMatter = readFrontMatter(text);
 			const bodyStart = frontMatter?.length ?? 0;
-			const content = DOMPurify.sanitize(marked.parse(text.slice(bodyStart)), { RETURN_DOM_FRAGMENT: true });
+			const content = DOMPurify.sanitize(marked.parse(text.slice(bodyStart)), {
+				RETURN_DOM_FRAGMENT: true,
+				FORBID_TAGS: ['form', 'button', 'select', 'option', 'textarea']
+			});
+			hardenSanitizedContent(content, container);
 			if (frontMatter) content.prepend(frontMatter.table);
 			if (vscodeHost) {
 				for (const image of content.querySelectorAll('img[src]')) {
@@ -1801,7 +1913,15 @@
 		}
 
 		function updatePreview() {
+			if (previewUpdateTimer) {
+				clearTimeout(previewUpdateTimer);
+				previewUpdateTimer = null;
+			}
 			if (editor) {
+				// enhanceContent() only runs in View mode, so keep previewDirty true
+				// when rendering while editing so switching to View enhances interactive blocks.
+				previewDirty = isEditing;
+				destroyNestedEditors();
 				const text = editor.state.doc.toString();
 				const bodyStart = renderMarkdown(contentArea, text);
 				if (!isEditing) enhanceContent();
@@ -2123,16 +2243,21 @@
 					changed = true;
 				}
 				if (t.startsWith('```') && t.endsWith('```')) {
-					t = t.slice(3, -3).trim();
-					// Remove language tag at the beginning if any, e.g. "markdown\n" or "javascript\n"
-					const firstNewLine = t.indexOf('\n');
-					if (firstNewLine !== -1) {
-						const firstLine = t.slice(0, firstNewLine).trim();
-						if (/^[a-zA-Z0-9_-]+$/.test(firstLine)) {
-							t = t.slice(firstNewLine + 1).trim();
+					const inner = t.slice(3, -3);
+					// Only unwrap if there is no intermediate closing fence (otherwise the doc
+					// simply starts and ends with separate code blocks).
+					const hasInnerClose = /\n[ \t]*```[ \t]*(?:\n|$)/.test(inner);
+					if (!hasInnerClose) {
+						t = inner.trim();
+						const firstNewLine = t.indexOf('\n');
+						if (firstNewLine !== -1) {
+							const firstLine = t.slice(0, firstNewLine).trim();
+							if (/^[a-zA-Z0-9_-]+$/.test(firstLine)) {
+								t = t.slice(firstNewLine + 1).trim();
+							}
 						}
+						changed = true;
 					}
-					changed = true;
 				}
 			}
 			return t;
@@ -2177,15 +2302,15 @@
 			document.querySelectorAll(".file-item").forEach((el) => el.classList.remove("active"));
 			if (element) element.classList.add("active");
 
-			// Initialize editor with current text
+			// Initialize editor with current text and render once
 			initEditor(text);
-			updatePreview();
-			updateTabTitle();
-
 			if (window.innerWidth < 1024) {
 				isEditing = false;
 				updateViewMode();
+			} else {
+				updatePreview();
 			}
+			updateTabTitle();
 
 			if (window.innerWidth < 768 && document.body.classList.contains("mobile-sidebar-active")) toggleSidebar();
 		}
@@ -2211,8 +2336,10 @@
 				toggleEditBtn.style.background = "";
 				toggleEditBtn.style.color = "";
 				toggleEditBtn.style.borderColor = "";
+				if (previewDirty) {
+					updatePreview();
+				}
 			}
-			updatePreview();
 		}
 
 		toggleEditBtn.onclick = () => {
@@ -2220,7 +2347,9 @@
 			updateViewMode();
 		};
 
-		window.addEventListener('resize', updateViewMode);
+		window.addEventListener('resize', () => {
+			if (isEditing && editor) editor.requestMeasure();
+		});
 
 
 
@@ -2626,13 +2755,16 @@
 		window.resolveNewlines = function () {
 			if (editor) {
 				const currentText = editor.state.doc.toString();
-				const newText = currentText.replace(/\\n/g, '\n')
-					.replace(/\\r/g, '\r')
-					.replace(/\\t/g, '\t')
-					.replace(/\\"/g, '"')
-					.replace(/\\u([0-9a-fA-F]{4})/g, (match, grp) => {
-						return String.fromCharCode(parseInt(grp, 16));
-					});
+				// Single-pass unescape so "\\n" becomes literal "\n" instead of backslash + newline.
+				const newText = currentText.replace(/\\(u[0-9a-fA-F]{4}|n|r|t|"|\\)/g, (match, esc) => {
+					if (esc === 'n') return '\n';
+					if (esc === 'r') return '\r';
+					if (esc === 't') return '\t';
+					if (esc === '"') return '"';
+					if (esc === '\\') return '\\';
+					if (esc.startsWith('u')) return String.fromCharCode(parseInt(esc.slice(1), 16));
+					return match;
+				});
 				if (currentText !== newText) {
 					editor.dispatch({
 						changes: { from: 0, to: currentText.length, insert: newText }
@@ -2678,6 +2810,9 @@
 		// Initial setup
 		initEditor(loadMdvState());
 		updateViewMode();
+		if (isEditing) {
+			updatePreview();
+		}
 		updateTabTitle();
 
 		// ── Iframe Embed Mode + Shared Sidebar Toggle ─────────────────────

@@ -372,6 +372,7 @@
             canvas.height = viewport.height;
 
             await page.render({ canvasContext: ctx, viewport }).promise;
+            page.cleanup();
 
             card.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -423,6 +424,7 @@
             modalCanvasContainer.style.height = viewport.height + 'px';
 
             await page.render({ canvasContext: ctx, viewport }).promise;
+            page.cleanup();
         } catch (err) {
             console.error('[pdf2md] Error in large preview:', err);
         } finally {
@@ -999,26 +1001,11 @@
     // Returns an array of { lines: string[][], startY, endY }.
 
     function detectGridTables(items) {
-        console.log('[grid] detectGridTables called with', items.length, 'items');
         // Filter to text items with non-empty strings
         const txtItems = items.filter(it => it.str && it.str.trim() && it.transform && it.transform.length >= 6);
-        console.log('[grid] after filter:', txtItems.length, 'non-empty text items');
-        if (txtItems.length === 0) {
-            console.log('[grid] BAIL: no text items');
-            return [];
-        }
         if (txtItems.length < 6) {
-            console.log('[grid] BAIL: fewer than 6 items');
             return [];
         }
-        // Log first 3 items so we can see the actual shape
-        console.log('[grid] first 3 items:', txtItems.slice(0, 3).map(it => ({
-            str: it.str.slice(0, 30),
-            x: it.transform[4]?.toFixed(1),
-            y: it.transform[5]?.toFixed(1),
-            w: it.width?.toFixed(1)
-        })));
-        console.log('[pdf2md] detectGridTables: processing', txtItems.length, 'text items');
 
         // Sort by Y descending (top of page first)
         const sortedByY = txtItems.slice().sort((a, b) => b.transform[5] - a.transform[5]);
@@ -1046,7 +1033,6 @@
         // ~1 line of each other (intra-row), but separates items >1 line
         // apart (inter-row). The 0.9 leaves a small safety margin.
         const yTolerance = Math.max(2, modalDiff * 0.9);
-        console.log('[pdf2md] detectGridTables: modal Y diff =', modalDiff.toFixed(2), 'yTolerance =', yTolerance.toFixed(2));
 
         // Step 1: group by Y (within tolerance)
         const lineGroups = [];
@@ -1066,8 +1052,6 @@
         if (currentGroup.length > 0) lineGroups.push({ y: currentY, items: currentGroup });
 
         if (lineGroups.length < 2) {
-            console.log('[pdf2md] detectGridTables: too few line groups');
-            console.log('[pdf2md] First 10 Y values:', sortedByY.slice(0, 10).map(i => i.transform[5].toFixed(1)).join(','));
             return [];
         }
 
@@ -1110,14 +1094,11 @@
         // Step 3: find modal cell count (excluding single-cell lines)
         const cellCounts = lineCells.map(l => l.cells.length);
         const multiCellCounts = cellCounts.filter(c => c > 1);
-        console.log('[pdf2md] detectGridTables:', lineGroups.length, 'line groups, cell counts:', cellCounts.join(','));
         if (multiCellCounts.length < 2) {
-            console.log('[pdf2md] detectGridTables: fewer than 2 multi-cell lines, bailing');
             return [];
         }
 
         const modalCellCount = mode(multiCellCounts);
-        console.log('[pdf2md] detectGridTables: modal cell count =', modalCellCount);
         if (modalCellCount < 2) return [];
 
         // Step 4: group consecutive lines with modal count into tables
@@ -1370,22 +1351,21 @@
         return images;
     }
 
-    async function renderImageRegion(pdfDoc, pageNum, img, pageHeight, scale) {
-        const page = await pdfDoc.getPage(pageNum);
-        const vp = page.getViewport({ scale });
-        const canvas = document.createElement('canvas');
-        canvas.width = vp.width; canvas.height = vp.height;
-        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-
+    async function cropImageFromCanvas(sourceCanvas, img, scale) {
         const cropX = img.x * scale, cropY = img.y * scale, cropW = img.w * scale, cropH = img.h * scale;
         if (cropW < 1 || cropH < 1) return null;
 
         const crop = document.createElement('canvas');
         crop.width = Math.round(cropW); crop.height = Math.round(cropH);
-        try { crop.getContext('2d').drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH); }
-        catch (e) { return null; }
-
-        return new Promise(resolve => crop.toBlob(resolve, 'image/png'));
+        try {
+            crop.getContext('2d').drawImage(sourceCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+            return await new Promise(resolve => crop.toBlob(resolve, 'image/png'));
+        } catch (e) {
+            return null;
+        } finally {
+            crop.width = 0;
+            crop.height = 0;
+        }
     }
 
     // ═══════════════════════════════════════════════════
@@ -1426,9 +1406,7 @@
             excludedPatterns.forEach(idx => { if (allPatterns[idx]) excludedTexts.add(allPatterns[idx].text); });
         }
 
-        console.log('[pdf2md] Starting conversion of', totalPages, 'pages');
         for (let i = 1; i <= totalPages; i++) {
-            console.log('[pdf2md] Processing page', i, '/', totalPages);
             progressText.textContent = 'Page ' + i + ' of ' + totalPages;
             progressBar.style.width = Math.round((i / totalPages) * 100) + '%';
             progressInline.textContent = i + '/' + totalPages;
@@ -1461,7 +1439,6 @@
                 try {
                     const tcForGrid = await page.getTextContent();
                     const gridTables = detectGridTables(tcForGrid.items);
-                    console.log('[pdf2md] Page', i, 'grid detector found', gridTables.length, 'tables');
                     if (gridTables.length > 0) {
                         finalPageMd = replaceTableRegionInStructMd(structMd, gridTables);
                     }
@@ -1488,8 +1465,25 @@
                     if (gridTables.length > 0) {
                         const tableMd = gridTablesToMarkdown(gridTables);
                         const lines = reconstructLines(tc, pageHeight, !opts.includeHF, excludedTexts);
-                        const headingLines = linesToMarkdown(lines).filter(l => /^#{1,6}\s/.test(l));
-                        const pageMd = headingLines.join('\n') + '\n\n' + tableMd.join('\n\n');
+                        const tableRowKeys = new Set();
+                        for (const tbl of gridTables) {
+                            for (const row of tbl) {
+                                const normRow = row.join(' ').replace(/\s+/g, ' ').trim();
+                                if (normRow) tableRowKeys.add(normRow);
+                                for (const cell of row) {
+                                    const normCell = String(cell || '').replace(/\s+/g, ' ').trim();
+                                    // Only filter long cells verbatim so short words like "Yes" or "Note" in prose survive.
+                                    if (normCell.length >= 30) tableRowKeys.add(normCell);
+                                }
+                            }
+                        }
+                        const proseLines = linesToMarkdown(lines).filter(l => {
+                            const stripped = l.replace(/\s+/g, ' ').trim();
+                            if (!stripped) return false;
+                            if (/^#{1,6}\s/.test(stripped)) return true;
+                            return !tableRowKeys.has(stripped);
+                        });
+                        const pageMd = proseLines.join('\n') + '\n\n' + tableMd.join('\n\n');
                         allPageLines.push({ lines: pageMd.split('\n').filter(l => l.trim()), pageNum: i, images: [], structMode: false });
                     } else {
                         const lines = reconstructLines(tc, pageHeight, !opts.includeHF, excludedTexts);
@@ -1502,25 +1496,41 @@
                 }
             }
 
-            // Extract images (with timeout safety)
+            // Extract images — render the page canvas once per page and release it immediately
             if (opts.extractImages) {
+                let pageCanvas = null;
                 try {
                     const images = await Promise.race([
                         extractImages(pdfJsDoc, i, pageHeight, opts.imageScale, opts.minImageSize),
                         new Promise((_, reject) => setTimeout(() => reject(new Error('img timeout')), 5000))
                     ]);
-                    for (const img of (images || [])) {
-                        try {
-                            const blob = await renderImageRegion(pdfJsDoc, i, img, pageHeight, opts.imageScale);
-                            if (blob && blob.size > 100) {
-                                generatedImages['images/' + img.name] = blob;
-                                allImages.push(img);
-                            }
-                        } catch (imgErr) { /* skip bad image */ }
+                    if (images && images.length > 0) {
+                        const imgVp = page.getViewport({ scale: opts.imageScale });
+                        pageCanvas = document.createElement('canvas');
+                        pageCanvas.width = imgVp.width;
+                        pageCanvas.height = imgVp.height;
+                        await page.render({ canvasContext: pageCanvas.getContext('2d'), viewport: imgVp }).promise;
+                        for (const img of images) {
+                            try {
+                                const blob = await cropImageFromCanvas(pageCanvas, img, opts.imageScale);
+                                if (blob && blob.size > 100) {
+                                    generatedImages['images/' + img.name] = blob;
+                                    allImages.push(img);
+                                }
+                            } catch (imgErr) { /* skip bad image */ }
+                        }
                     }
-                } catch (e) { console.warn('[pdf2md] Image extraction failed for page', i, e); }
+                } catch (e) {
+                    console.warn('[pdf2md] Image extraction failed for page', i, e);
+                } finally {
+                    if (pageCanvas) {
+                        pageCanvas.width = 0;
+                        pageCanvas.height = 0;
+                    }
+                }
             }
 
+            page.cleanup();
             if (i % 5 === 0) await sleep(5);
         }
 
@@ -1535,8 +1545,6 @@
         $('#stat-images').textContent = imgCount;
         $('#stat-tables').textContent = Math.max(0, tableCount) + ' tbl';
         $('#stat-size').textContent = formatBytes(mdSize);
-        console.log('[pdf2md] FINAL markdown (first 2000):', JSON.stringify(md.slice(0, 2000)));
-        console.log('[pdf2md] FINAL markdown (last 2000):', JSON.stringify(md.slice(-2000)));
 
         progressSection.classList.add('hidden');
         progressInline.classList.add('hidden');
@@ -1746,7 +1754,6 @@
                 // Use the raw markdown string to preserve blank-line
                 // separators between tables and headings.
                 const rawMd = allPageLines[pi].rawMd;
-                console.log('[pdf2md] assemble page', pi, 'rawMd first 200:', JSON.stringify((rawMd || '').slice(0, 200)));
                 sections.push(rawMd || lines.join('\n'));
             } else {
                 sections.push(lines.join('\n'));
@@ -1803,7 +1810,7 @@
         if (!generatedMarkdown || !mdPreviewFrame) return;
         const payload = { type: 'loadContent', text: generatedMarkdown, filename: fileName + '.md' };
         const trySend = () => {
-            try { mdPreviewFrame.contentWindow.postMessage(payload, '*'); } catch (e) { }
+            try { mdPreviewFrame.contentWindow.postMessage(payload, window.location.origin !== 'null' ? window.location.origin : '*'); } catch (e) { }
         };
         trySend();
         // Retry multiple times to handle iframe load race
@@ -1814,7 +1821,7 @@
 
     // Listen for mdv.html ready message — always re-send (do not gate on previewVisible)
     window.addEventListener('message', (event) => {
-        if (event.data && event.data.type === 'ready') {
+        if (event.source === mdPreviewFrame?.contentWindow && event.data && event.data.type === 'ready') {
             iframeReady = true;
             if (previewVisible) sendMarkdownToIframe();
         }
@@ -1911,6 +1918,10 @@
     window.addEventListener('message', function (event) {
         const msg = event.data;
         if (!msg || msg.type !== 'loadContent') return;
+        // Only the embedding parent (or opener) may load a document.
+        const trusted = (window.parent && window.parent !== window && event.source === window.parent) ||
+            (Boolean(window.opener) && event.source === window.opener);
+        if (!trusted) return;
         if (!msg.bytes) {
             showToast('pdf2md requires binary PDF bytes — use "bytes" field', true);
             return;
@@ -1918,12 +1929,14 @@
         const f = new File([msg.bytes], msg.filename || 'document.pdf', { type: 'application/pdf' });
         handleFile(f);
         if (event.source) {
-            event.source.postMessage({ type: 'loadContentAck', filename: msg.filename || 'document.pdf', format: 'pdf' }, event.origin || '*');
+            event.source.postMessage({ type: 'loadContentAck', filename: msg.filename || 'document.pdf', format: 'pdf' }, event.origin && event.origin !== 'null' ? event.origin : '*');
         }
     });
 
     if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'toolSelection', url: window.location.pathname.split('/').pop() + window.location.search }, '*');
+        const targetOrigin = window.location.origin && window.location.origin !== 'null'
+            ? window.location.origin : '*';
+        window.parent.postMessage({ type: 'toolSelection', url: window.location.pathname.split('/').pop() + window.location.search }, targetOrigin);
     }
 
 })();

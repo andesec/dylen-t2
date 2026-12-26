@@ -119,21 +119,25 @@
 					filename = `${presetSelect.value}.${kind === 'mdv' ? 'md' : (presetSelect.value === 'js' ? 'js' : 'json')}`;
 					content = customInput.value.trim() || PRESETS[prefix][presetSelect.value];
 				}
+				const targetOrigin = window.location.origin && window.location.origin !== 'null'
+					? window.location.origin : '*';
 				frame.contentWindow.postMessage({
 					type: 'loadContent',
 					filename,
 					[kind === 'pdf' ? 'bytes' : 'text']: content
-				}, '*');
+				}, targetOrigin);
 				setStatus(`sending “${filename}”…`);
 			});
 
 			if (resetBtn) {
 				resetBtn.addEventListener('click', () => {
+					const targetOrigin = window.location.origin && window.location.origin !== 'null'
+						? window.location.origin : '*';
 					frame.contentWindow.postMessage({
 						type: 'loadContent',
 						filename: kind === 'pdf' ? 'document.pdf' : `empty.${kind === 'mdv' ? 'md' : 'json'}`,
 						text: ''
-					}, '*');
+					}, targetOrigin);
 					customInput.value = '';
 					setStatus('cleared', true);
 				});
@@ -153,8 +157,10 @@
 
 		// ── Tool selection announcement ─────────────────────────────────────
 		if (window.parent && window.parent !== window) {
+			const targetOrigin = window.location.origin && window.location.origin !== 'null'
+				? window.location.origin : '*';
 			window.parent.postMessage({
 				type: 'toolSelection',
 				url: 'embed.html'
-			}, '*');
+			}, targetOrigin);
 		}

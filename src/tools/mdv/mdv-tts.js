@@ -21,6 +21,7 @@
 		let isPlaying = false;
 		let isScanning = false;
 		let playbackToken = 0;
+		const MAX_PREFETCH_CACHE = 4;
 		let prefetchCache = new Map(); // blockIdx -> Blob
 		let prefetchQueue = new Set(); // blockIdxes currently being synthesized
 
@@ -170,6 +171,10 @@
 				if (!output || !output.audio || output.audio.length === 0) return null;
 				const blob = engine.audioToWavBlob(output.audio, output.sampling_rate);
 				prefetchCache.set(idx, blob);
+				while (prefetchCache.size > MAX_PREFETCH_CACHE) {
+					const oldestKey = prefetchCache.keys().next().value;
+					prefetchCache.delete(oldestKey);
+				}
 				return blob;
 			} catch (err) {
 				console.error('[TTS] Synthesis error at block', idx, err);
@@ -401,3 +406,10 @@
 			}
 		});
 		contentObserver.observe(contentArea, { childList: true, subtree: false });
+
+		window.addEventListener('pagehide', () => {
+			if (audioEl && audioEl.src && audioEl.src.startsWith('blob:')) {
+				URL.revokeObjectURL(audioEl.src);
+			}
+			prefetchCache.clear();
+		});

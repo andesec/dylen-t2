@@ -335,6 +335,12 @@ body.iframe-mode #sidebar.iframe-sidebar-collapsed {
     transform: scale(0.98);
 }
 
+.preview-error-message {
+  color: var(--danger);
+  width: 100%;
+  text-align: center;
+}
+
 .page-thumbnail-wrapper {
     background: #fff;
     border-radius: var(--radius-sm);
@@ -509,4 +515,16 @@ body.iframe-mode #sidebar.iframe-sidebar-collapsed {
     .page-thumbnail-wrapper {
         height: 180px;
     }
+}
+
+.pdf-logo-badge {
+    background: linear-gradient(to bottom right, rgb(220, 38, 38), rgb(153, 27, 27));
+}
+
+.pdf-initially-hidden {
+    display: none;
+}
+
+.pdf-file-meta {
+    min-width: 0;
 }

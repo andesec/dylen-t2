@@ -20,11 +20,11 @@
 
 	const TITLE_KEYS = ['title', 'name', 'heading', 'label'];
 
+	const MAX_MD_DEPTH = 64;
+
 	const META_KEYS = new Set([
 		'study_duration', 'duration_seconds', 'align', 'karut',
-		'keywords', 'lang', 'ai_prompt', 'grader_prompt',
-		'wordlist_csv', 'criteria', 'hint', 'explanation',
-		'structure', 'match', 'id', 'roleplay'
+		'keywords', 'lang', 'criteria', 'match', 'id', 'roleplay'
 	]);
 
 	const NO_LABEL_FIELDS = new Set([
@@ -108,7 +108,7 @@
 	function stripTitle(obj) {
 		const t = pickTitle(obj);
 		if (!t) return obj;
-		const out = {};
+		const out = Object.create(null);
 		for (const k of Object.keys(obj)) {
 			if (TITLE_KEYS.includes(k) && typeof obj[k] === 'string' && obj[k].trim() === t) continue;
 			out[k] = obj[k];
@@ -128,7 +128,7 @@
 	function renderString(s) {
 		if (looksLikeCode(s)) return '```\n' + s + '\n```';
 		const linked = autoLink(s);
-		return linked.split(/\n\s*\n+/).map(p => p.trim()).filter(Boolean).join('\n\n');
+		return linked.split(/\n(?:[ \t]*\n)+/).map(p => p.trim()).filter(Boolean).join('\n\n');
 	}
 
 	// ── Renderers ────────────────────────────────────────────────────
@@ -194,8 +194,9 @@
 		const title = pickTitle(cfg);
 		const headingLevel = Math.min(6, opts.sectionDepth + 2);
 
-		const meta = {};
-		const content = {};
+		// Null-prototype maps so untrusted keys such as "__proto__" stay plain data.
+		const meta = Object.create(null);
+		const content = Object.create(null);
 		for (const k of Object.keys(cfg)) {
 			if (TITLE_KEYS.includes(k)) continue;
 			if (META_KEYS.has(k)) meta[k] = cfg[k];
@@ -316,45 +317,51 @@
 	// ── Main entry point ─────────────────────────────────────────────
 
 	function toMarkdown(value, opts) {
-		opts = opts || {};
-		const depth = opts.depth || 0;
-		const sectionDepth = opts.sectionDepth || 0;
-		const seen = opts.seen || new WeakSet();
+		const baseOpts = opts || {};
+		const depth = baseOpts.depth || 0;
+		const sectionDepth = baseOpts.sectionDepth || 0;
+		const seen = baseOpts.seen || new WeakSet();
+		const nextOpts = { ...baseOpts, seen };
 
 		if (value === null || value === undefined) return '';
+		if (depth > MAX_MD_DEPTH) return '_(max depth reached)_';
 		if (typeof value === 'object') {
 			if (seen.has(value)) return '_(circular)_';
 			seen.add(value);
 		}
-		if (typeof value === 'boolean') return value ? 'true' : 'false';
-		if (typeof value === 'number') return String(value);
-		if (typeof value === 'string') return renderString(value);
+		try {
+			if (typeof value === 'boolean') return value ? 'true' : 'false';
+			if (typeof value === 'number') return String(value);
+			if (typeof value === 'string') return renderString(value);
 
-		if (Array.isArray(value)) {
-			if (value.length === 0) return '';
-			if (isTable(value)) return renderTable(value);
-			if (value.every(v => v && typeof v === 'object' && !Array.isArray(v))) {
-				if (value.every(isSmallObject)) {
-					return renderObjectList(value);
+			if (Array.isArray(value)) {
+				if (value.length === 0) return '';
+				if (isTable(value)) return renderTable(value);
+				if (value.every(v => v && typeof v === 'object' && !Array.isArray(v))) {
+					if (value.every(isSmallObject)) {
+						return renderObjectList(value);
+					}
+					const sep = '\n\n---\n\n';
+					return value
+						.map((v, i) => renderSectionItem(v, i, { ...nextOpts, sectionDepth: sectionDepth + 1 }))
+						.filter(Boolean)
+						.join(sep);
 				}
-				const sep = '\n\n---\n\n';
-				return value
-					.map((v, i) => renderSectionItem(v, i, { ...opts, sectionDepth: sectionDepth + 1 }))
-					.filter(Boolean)
-					.join(sep);
+				return value.map(v => {
+					if (typeof v === 'string' && !isShortString(v)) {
+						return renderString(v);
+					}
+					const inner = toMarkdown(v, { ...nextOpts, depth: depth + 1, sectionDepth });
+					const flat = inner.replace(/\n/g, ' ').trim();
+					return `- ${flat}`;
+				}).join('\n\n');
 			}
-			return value.map(v => {
-				if (typeof v === 'string' && !isShortString(v)) {
-					return renderString(v);
-				}
-				const inner = toMarkdown(v, { ...opts, depth: depth + 1, sectionDepth });
-				const flat = inner.replace(/\n/g, ' ').trim();
-				return `- ${flat}`;
-			}).join('\n\n');
-		}
 
-		if (depth === 0) return renderTopLevel(value, opts);
-		return renderNestedObject(value, opts);
+			if (depth === 0) return renderTopLevel(value, nextOpts);
+			return renderNestedObject(value, nextOpts);
+		} finally {
+			if (typeof value === 'object') seen.delete(value);
+		}
 	}
 
 	// ── Filename helpers ─────────────────────────────────────────────

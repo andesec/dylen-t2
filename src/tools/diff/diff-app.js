@@ -81,6 +81,38 @@ function langExt(name) {
 
 // ── initialization ──────────────────────────────────────────
 
+let _diffResizeObserver = null;
+let _diffWindowListenersAttached = false;
+
+function setupDiffEditorObservers() {
+  if (!_diffWindowListenersAttached) {
+    _diffWindowListenersAttached = true;
+    const measureBoth = () => {
+      if (editorL) editorL.requestMeasure();
+      if (editorR) editorR.requestMeasure();
+    };
+    window.addEventListener('focus', measureBoth);
+    window.addEventListener('resize', measureBoth);
+    if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+      document.fonts.ready.then(measureBoth);
+    }
+  }
+  if (_diffResizeObserver) {
+    _diffResizeObserver.disconnect();
+    _diffResizeObserver = null;
+  }
+  if (typeof ResizeObserver === 'function') {
+    _diffResizeObserver = new ResizeObserver(() => {
+      if (editorL) editorL.requestMeasure();
+      if (editorR) editorR.requestMeasure();
+    });
+    const elL = document.getElementById('editor-left');
+    const elR = document.getElementById('editor-right');
+    if (elL) _diffResizeObserver.observe(elL);
+    if (elR) _diffResizeObserver.observe(elR);
+  }
+}
+
 function createEditors(leftDoc = '', rightDoc = '') {
   // Destroy existing
   if (editorL) { editorL.destroy(); editorL = null; }
@@ -88,38 +120,6 @@ function createEditors(leftDoc = '', rightDoc = '') {
 
   const leftName  = document.getElementById('lbl-left').textContent;
   const rightName = document.getElementById('lbl-right').textContent;
-
-  let _diffResizeObserver = null;
-  function setupDiffEditorResizeObserver() {
-    if (_diffResizeObserver) return;
-    if (typeof ResizeObserver === "function") {
-      _diffResizeObserver = new ResizeObserver(() => {
-        if (editorL) editorL.requestMeasure();
-        if (editorR) editorR.requestMeasure();
-      });
-      const elL = document.getElementById('editor-left');
-      const elR = document.getElementById('editor-right');
-      if (elL) _diffResizeObserver.observe(elL);
-      if (elR) _diffResizeObserver.observe(elR);
-    }
-  }
-
-  if (document.fonts && typeof document.fonts.ready?.then === "function") {
-    document.fonts.ready.then(() => {
-      if (editorL) editorL.requestMeasure();
-      if (editorR) editorR.requestMeasure();
-    });
-  }
-
-  window.addEventListener("focus", () => {
-    if (editorL) editorL.requestMeasure();
-    if (editorR) editorR.requestMeasure();
-  });
-
-  window.addEventListener("resize", () => {
-    if (editorL) editorL.requestMeasure();
-    if (editorR) editorR.requestMeasure();
-  });
 
   editorL = new EditorView({
     state: EditorState.create({
@@ -155,7 +155,7 @@ function createEditors(leftDoc = '', rightDoc = '') {
     parent: document.getElementById('editor-right'),
   });
 
-  setupDiffEditorResizeObserver();
+  setupDiffEditorObservers();
   requestAnimationFrame(() => {
     if (editorL) editorL.requestMeasure();
     if (editorR) editorR.requestMeasure();
@@ -249,7 +249,8 @@ function lineCount(text) {
 
 // ── move detection ───────────────────────────────────────────
 function detectMovedBlocks(lineDiffs) {
-  const delSegs = [], insSegs = [];
+  const delSegs = [];
+  const insByKey = new Map();
   let lLine = 1, rLine = 1;
 
   for (const [op, text] of lineDiffs) {
@@ -259,7 +260,11 @@ function detectMovedBlocks(lineDiffs) {
       delSegs.push({ key, fromLine: lLine, toLine: lLine + cnt - 1 });
       lLine += cnt;
     } else if (op === 1) {
-      insSegs.push({ key, fromLine: rLine, toLine: rLine + cnt - 1 });
+      if (key) {
+        let bucket = insByKey.get(key);
+        if (!bucket) { bucket = { items: [], cursor: 0 }; insByKey.set(key, bucket); }
+        bucket.items.push({ fromLine: rLine, toLine: rLine + cnt - 1 });
+      }
       rLine += cnt;
     } else {
       lLine += cnt;
@@ -269,18 +274,14 @@ function detectMovedBlocks(lineDiffs) {
 
   const movedFromLines = new Set();
   const movedToLines   = new Set();
-  const usedIns = new Set();
 
   for (const del of delSegs) {
     if (!del.key) continue;
-    for (let i = 0; i < insSegs.length; i++) {
-      if (!usedIns.has(i) && del.key === insSegs[i].key) {
-        for (let l = del.fromLine;      l <= del.toLine;      l++) movedFromLines.add(l);
-        for (let l = insSegs[i].fromLine; l <= insSegs[i].toLine; l++) movedToLines.add(l);
-        usedIns.add(i);
-        break;
-      }
-    }
+    const bucket = insByKey.get(del.key);
+    if (!bucket || bucket.cursor >= bucket.items.length) continue;
+    const ins = bucket.items[bucket.cursor++];
+    for (let l = del.fromLine; l <= del.toLine; l++) movedFromLines.add(l);
+    for (let l = ins.fromLine; l <= ins.toLine; l++) movedToLines.add(l);
   }
 
   return { movedFromLines, movedToLines };
@@ -322,21 +323,22 @@ function runDiff() {
   const leftText  = editorL.state.doc.toString();
   const rightText = editorR.state.doc.toString();
 
-  updateEmptyState();
-  updateStats(leftText, rightText);
-  updateOutline(leftText);
-
-  if (viewMode === 'unified') {
-    renderUnified(leftText, rightText);
-    return;
-  }
-
   const dmp = new diff_match_patch();
+  dmp.Diff_Timeout = 0.05;
 
-  // Line-level diff
+  // Line-level diff (shared by stats, move detection, and rendering)
   const encoded   = dmp.diff_linesToChars_(norm(leftText), norm(rightText));
   const lineDiffs = dmp.diff_main(encoded.chars1, encoded.chars2, false);
   dmp.diff_charsToLines_(lineDiffs, encoded.lineArray);
+
+  updateEmptyState();
+  updateStats(leftText, rightText, lineDiffs);
+  updateOutline(leftText);
+
+  if (viewMode === 'unified') {
+    renderUnified(leftText, rightText, lineDiffs);
+    return;
+  }
 
   // Detect moved blocks
   const { movedFromLines, movedToLines } = detectMovedBlocks(lineDiffs);
@@ -378,7 +380,12 @@ function runDiff() {
  * Runs diff_match_patch at the character level, then applies diff_cleanupSemantic
  * to merge adjacent small edits into contiguous highlighted regions.
  */
-function diffCharsWithCleanup(dmp, lineA, lineB) {
+const MAX_CHAR_DIFF_LINE_LEN = 2000;
+const MAX_CHAR_DIFF_BUDGET_MS = 150;
+
+function diffCharsWithCleanup(dmp, lineA, lineB, deadline) {
+  if (lineA.length > MAX_CHAR_DIFF_LINE_LEN || lineB.length > MAX_CHAR_DIFF_LINE_LEN) return null;
+  if (performance.now() > deadline) return null;
   const diffs = dmp.diff_main(lineA, lineB, false);
   dmp.diff_cleanupSemantic(diffs);
   return diffs;
@@ -393,6 +400,7 @@ function addIntraLineDiffs(dmp, leftCharDecos, rightCharDecos, lineDiffs, movedF
   const ldoc = editorL.state.doc;
   const rdoc = editorR.state.doc;
   const SIMILARITY_THRESHOLD = 0.3;
+  const deadline = performance.now() + MAX_CHAR_DIFF_BUDGET_MS;
 
   let leftLine = 1;
   let rightLine = 1;
@@ -427,7 +435,8 @@ function addIntraLineDiffs(dmp, leftCharDecos, rightCharDecos, lineDiffs, movedF
         const ll = ldoc.line(lNum).text;
         const rl = rdoc.line(rNum).text;
 
-        const diffs = diffCharsWithCleanup(dmp, ll, rl);
+        const diffs = diffCharsWithCleanup(dmp, ll, rl, deadline);
+        if (!diffs) continue;
 
         const equalLen = diffs.reduce((s, [cop, txt]) => s + (cop === 0 ? txt.length : 0), 0);
         const maxLen   = Math.max(ll.length, rl.length);
@@ -469,32 +478,37 @@ function addIntraLineDiffs(dmp, leftCharDecos, rightCharDecos, lineDiffs, movedF
 }
 
 // ── stats ───────────────────────────────────────────────────
-function updateStats(left, right) {
+function updateStats(left, right, lineDiffs) {
   const el = document.getElementById('diff-stats');
   if (!el) return;
-  const dmp   = new diff_match_patch();
-  const diffs = dmp.diff_main(norm(left), norm(right));
-  dmp.diff_cleanupSemantic(diffs);
   let added = 0, removed = 0;
-  diffs.forEach(([op]) => { if (op === 1) added++; else if (op === -1) removed++; });
+  for (const [op, text] of lineDiffs) {
+    const cnt = lineCount(text);
+    if (op === 1) added += cnt;
+    else if (op === -1) removed += cnt;
+  }
   el.innerHTML = `
     <span class="stat-add inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold text-emerald-600 bg-emerald-500/10">+${added}</span>
     <span class="stat-del inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold text-rose-600 bg-rose-500/10">−${removed}</span>
-    <span class="text-[var(--text-tertiary)] text-[11px]">${(left||'').split('\n').length}↔${(right||'').split('\n').length} lines</span>`;
+    <span class="text-[var(--text-tertiary)] text-[11px]">${lineCount(left)}↔${lineCount(right)} lines</span>`;
   el.classList.remove('hidden');
   el.classList.add('flex');
 }
 
 // ── unified view ────────────────────────────────────────────
-function renderUnified(left, right) {
+function renderUnified(left, right, precomputedLineDiffs) {
   const dmp = new diff_match_patch();
+  dmp.Diff_Timeout = 0.05;
   const leftLines  = left.split('\n');
   const rightLines = right.split('\n');
 
-  // Line-level diff on normalized text
-  const encoded   = dmp.diff_linesToChars_(norm(left), norm(right));
-  const lineDiffs = dmp.diff_main(encoded.chars1, encoded.chars2, false);
-  dmp.diff_charsToLines_(lineDiffs, encoded.lineArray);
+  let lineDiffs = precomputedLineDiffs;
+  if (!lineDiffs) {
+    const encoded = dmp.diff_linesToChars_(norm(left), norm(right));
+    lineDiffs = dmp.diff_main(encoded.chars1, encoded.chars2, false);
+    dmp.diff_charsToLines_(lineDiffs, encoded.lineArray);
+  }
+  const deadline = performance.now() + MAX_CHAR_DIFF_BUDGET_MS;
 
   // Move detection
   const { movedFromLines, movedToLines } = detectMovedBlocks(lineDiffs);
@@ -552,7 +566,8 @@ function renderUnified(left, right) {
       const SIMILARITY_THRESHOLD = 0.3;
       const pairDiffs = Array.from({ length: pairCount }, (_, k) => {
         if (movedFromLines.has(leftLineNum + k) || movedToLines.has(rightLineNum + k)) return null;
-        const cd = diffCharsWithCleanup(dmp, delLines[k], insLines[k]);
+        const cd = diffCharsWithCleanup(dmp, delLines[k], insLines[k], deadline);
+        if (!cd) return null;
         // Skip char highlights if lines are too dissimilar
         const equalLen = cd.reduce((s, [op, txt]) => s + (op === 0 ? txt.length : 0), 0);
         const maxLen   = Math.max(delLines[k].length, insLines[k].length);
@@ -607,10 +622,12 @@ function updateTabTitle() {
 
   // Sync title changes with the parent workspace environment
   if (window.parent && window.parent !== window) {
+    const targetOrigin = window.location.origin && window.location.origin !== 'null'
+      ? window.location.origin : '*';
     window.parent.postMessage({
       type: 'titleChange',
       title: `${leftName} ↔ ${rightName}`
-    }, '*');
+    }, targetOrigin);
   }
 }
 
@@ -637,14 +654,30 @@ function updateOutline(content) {
 
   if (!symbols.length) { el.innerHTML = '<div class="text-[var(--text-tertiary)] italic p-4 text-center">No symbols found.</div>'; return; }
 
-  el.innerHTML = symbols.map(s => `
-    <button onclick="jumpToLine(${s.line})"
-      class="file-item hover:text-violet-600 dark:hover:text-violet-400 transition-colors duration-150 py-1"
-      style="padding-left: ${Math.max(8, s.level * 10)}px" title="Line ${s.line+1}: ${s.text}">
-      <span class="outline-icon opacity-60 font-mono shrink-0 mr-1.5">${s.icon}</span>
-      <span class="truncate">${s.text.replace(/</g,'&lt;')}</span>
-    </button>`).join('');
+  // Build with DOM APIs so file content (headings, comments) is never parsed as HTML.
+  const fragment = document.createDocumentFragment();
+  symbols.forEach(s => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `file-item hover:text-violet-600 dark:hover:text-violet-400 transition-colors duration-150 py-1 outline-indent-${Math.min(6, Math.max(1, s.level))}`;
+    button.dataset.line = String(s.line);
+    button.title = `Line ${s.line + 1}: ${s.text}`;
+    const icon = document.createElement('span');
+    icon.className = 'outline-icon opacity-60 font-mono shrink-0 mr-1.5';
+    icon.textContent = s.icon;
+    const label = document.createElement('span');
+    label.className = 'truncate';
+    label.textContent = s.text;
+    button.append(icon, label);
+    fragment.appendChild(button);
+  });
+  el.replaceChildren(fragment);
 }
+
+document.getElementById('outline-list').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-line]');
+  if (button) window.jumpToLine(Number(button.dataset.line));
+});
 
 window.jumpToLine = function(lineIdx) {
   [editorL, editorR].forEach(ed => {
@@ -988,9 +1021,11 @@ window.addEventListener('themechange', applyEditorTheme);
   if (!loadFromStorage()) createEditors('', '');
 
   if (window.parent && window.parent !== window) {
+    const targetOrigin = window.location.origin && window.location.origin !== 'null'
+      ? window.location.origin : '*';
     window.parent.postMessage({
       type: 'toolSelection',
       url: window.location.pathname.split('/').pop() + window.location.search
-    }, '*');
+    }, targetOrigin);
   }
 })();

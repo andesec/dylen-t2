@@ -7,10 +7,12 @@
           a.setAttribute('href', url.pathname.split('/').pop() + url.search + url.hash);
         } catch(e) {}
       });
+      const targetOrigin = window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin : '*';
       window.parent.postMessage({
         type: 'toolSelection',
         url: window.location.pathname.split('/').pop() + window.location.search
-      }, '*');
+      }, targetOrigin);
     }
 
     const searchInput = document.getElementById('tool-search');

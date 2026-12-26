@@ -7329,6 +7329,11 @@ footer {
   transform: translateX(-50%) translateY(0);
 }
 
+.toast.toast-error {
+  background: var(--danger);
+  color: rgb(255, 255, 255);
+}
+
 /* ── File List Items ── */
 .file-item {
   display: flex;

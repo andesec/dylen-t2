@@ -19,23 +19,29 @@ on:
           - marketplace
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: publish-vscode
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Build & Publish Extension
+  build:
+    name: Build Extension
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      should_publish: ${{ steps.meta.outputs.should_publish }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -103,40 +109,99 @@ jobs:
         if: steps.meta.outputs.should_publish == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: dylen-t2-${{ steps.meta.outputs.version }}.vsix
+          name: vsix
           path: ${{ steps.meta.outputs.vsix }}
+          if-no-files-found: error
+
+  publish-marketplace:
+    name: Publish to Visual Studio Marketplace
+    needs: build
+    if: needs.build.outputs.should_publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'marketplace')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Download VSIX artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: vsix
 
       - name: Publish to Visual Studio Marketplace
-        if: steps.meta.outputs.should_publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'marketplace')
         env:
-          VSIX: ${{ steps.meta.outputs.vsix }}
-          VERSION: ${{ steps.meta.outputs.version }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
-          npx --yes --package @vscode/vsce@4.1.1 -- vsce publish --packagePath "$VSIX" --oidc
+          npx --yes --package @vscode/vsce@4.1.1 -- vsce publish --packagePath "vsix/dylen-t2-${VERSION}.vsix" --oidc
           echo "- **Visual Studio Marketplace:** Published \`v${VERSION}\` via Trusted Publishing (OIDC)." >> "$GITHUB_STEP_SUMMARY"
 
+  publish-openvsx:
+    name: Publish to Open VSX Registry
+    needs: build
+    if: needs.build.outputs.should_publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'openvsx')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Download VSIX artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: vsix
+
       - name: Publish to Open VSX Registry
-        if: steps.meta.outputs.should_publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'openvsx')
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-          VSIX: ${{ steps.meta.outputs.vsix }}
-          VERSION: ${{ steps.meta.outputs.version }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
           if [ -z "$OVSX_PAT" ]; then
             echo "::warning::OVSX_PAT secret is not set; skipping Open VSX Registry publish."
             echo "- **Open VSX Registry:** Skipped (\`OVSX_PAT\` secret not configured). Add the secret and re-run via **workflow_dispatch**." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          npx --yes ovsx publish "$VSIX" -p "$OVSX_PAT"
+          # ovsx reads the token from the OVSX_PAT environment variable, so it never appears in argv.
+          npx --yes ovsx@1.5.0 publish "vsix/dylen-t2-${VERSION}.vsix"
           echo "- **Open VSX Registry:** Published \`v${VERSION}\`." >> "$GITHUB_STEP_SUMMARY"
 
+  release:
+    name: Create GitHub Release
+    needs: [build, publish-marketplace, publish-openvsx]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.build.outputs.should_publish == 'true' && needs.publish-marketplace.result != 'failure' && needs.publish-openvsx.result != 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Download VSIX artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: vsix
+
       - name: Create GitHub Release
-        if: steps.meta.outputs.should_publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.meta.outputs.tag }}
-          VERSION: ${{ steps.meta.outputs.version }}
-          VSIX: ${{ steps.meta.outputs.vsix }}
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION: ${{ needs.build.outputs.version }}
           OVSX_SET: ${{ secrets.OVSX_PAT != '' }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -145,6 +210,7 @@ jobs:
             exit 0
           fi
 
+          VSIX="vsix/dylen-t2-${VERSION}.vsix"
           NOTES_FILE="${RUNNER_TEMP}/release-notes-${VERSION}.md"
           export NOTES_FILE
           node <<'EOF'

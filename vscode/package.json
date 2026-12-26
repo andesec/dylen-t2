@@ -1,8 +1,8 @@
 {
   "name": "dylen-t2",
   "displayName": "Dylen T2 — MD & JSON Explorer",
-  "description": "Sleek, offline-first Markdown Explorer (YAML tables, KaTeX, Mermaid) and JSON Explorer (interactive tree, auto-repair) with VS Code theme sync and 7 Dylen Orbit palettes.",
-  "version": "1.3.0",
+  "description": "Beautiful, private Markdown and JSON viewers & editors right inside VS Code — live preview, math, diagrams, interactive JSON tree, one-click repair, and automatic theme sync.",
+  "version": "1.4.0",
   "publisher": "dylen",
   "author": {
     "name": "Nasir Devlani",
@@ -40,7 +40,7 @@
     "Formatters",
     "Other"
   ],
-  "icon": "app/logo.png",
+  "icon": "app/assets/brand/logo.png",
   "extensionKind": [
     "ui"
   ],
@@ -51,6 +51,7 @@
     "extension.cjs",
     "editor-host.js",
     "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
     "CHANGELOG.md"
   ],
   "contributes": {

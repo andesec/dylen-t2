@@ -15,19 +15,40 @@ repo=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/app"
-cp "$repo"/vscode/package.json "$repo"/vscode/extension.cjs "$repo"/vscode/editor-host.js "$stage"
-cp "$repo/vscode/README.md" "$repo/vscode/CHANGELOG.md" "$repo/LICENSE" "$stage"
 
-cd "$repo"
-cp mdv.html jsv.html theme.css mdv-comments.css jsv.css favicon.ico favicon.png apple-touch-icon.png logo.png \
-  footer.js json-repair.js json-to-markdown.js json-tree.js \
-  mdv-assets.js mdv-comments.js mdv-print.js theme.js tts-engine.js THIRD_PARTY_NOTICES.md "$stage/app"
-mkdir "$stage/app/vendor"
-cp vendor/cm-js-bundle.js vendor/cm-md-bundle.js vendor/jsonrepair.min.js \
-  vendor/jszip.min.js vendor/marked.min.js vendor/mermaid.min.js vendor/prism*.js \
-  vendor/prism-tomorrow.min.css vendor/purify.min.js vendor/tailwind.min.css \
-  vendor/mdv-yaml.min.js vendor/mdv-yaml.LICENSE vendor/MANIFEST.json "$stage/app/vendor"
-cp -R vendor/katex vendor/licenses "$stage/app/vendor"
+node - "$repo" "$stage" <<'EOF'
+const fs = require('fs');
+const path = require('path');
+
+const [repo, stage] = process.argv.slice(2);
+const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'vscode', 'assets.manifest.json'), 'utf8'));
+
+function copyFilePreserving(srcRel, dstBase, flatten) {
+  const src = path.join(repo, srcRel);
+  if (!fs.existsSync(src)) {
+    throw new Error(`Missing manifest file: ${srcRel}`);
+  }
+  const dst = flatten ? path.join(dstBase, path.basename(srcRel)) : path.join(dstBase, srcRel);
+  fs.mkdirSync(path.dirname(dst), { recursive: true });
+  fs.copyFileSync(src, dst);
+}
+
+function copyDirPreserving(srcRel, dstBase) {
+  const src = path.join(repo, srcRel);
+  if (!fs.existsSync(src)) {
+    throw new Error(`Missing manifest directory: ${srcRel}`);
+  }
+  const dst = path.join(dstBase, srcRel);
+  fs.cpSync(src, dst, {
+    recursive: true,
+    filter: (entry) => path.basename(entry) !== '.DS_Store',
+  });
+}
+
+for (const rel of manifest.rootFiles) copyFilePreserving(rel, stage, true);
+for (const rel of manifest.appFiles) copyFilePreserving(rel, path.join(stage, 'app'), false);
+for (const rel of manifest.appDirs) copyDirPreserving(rel, path.join(stage, 'app'));
+EOF
 
 cd "$stage"
 npx --yes --package @vscode/vsce@4.1.1 -- vsce package --no-dependencies --out "$output"

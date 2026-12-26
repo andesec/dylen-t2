@@ -55,18 +55,18 @@ jobs:
 
           APP_VERSION=$(node <<'EOF'
             const fs = require('fs');
-            const src = fs.readFileSync('footer.js', 'utf8');
+            const src = fs.readFileSync('src/shared/footer.js', 'utf8');
             const match = src.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
             if (!match) process.exit(2);
             process.stdout.write(match[1]);
           EOF
           ) || {
-            echo "::error::Could not read APP_VERSION from footer.js"
+            echo "::error::Could not read APP_VERSION from src/shared/footer.js"
             exit 1
           }
 
           if [ "$VERSION" != "$APP_VERSION" ]; then
-            echo "::error::Version mismatch: vscode/package.json has '${VERSION}' but footer.js APP_VERSION has '${APP_VERSION}'."
+            echo "::error::Version mismatch: vscode/package.json has '${VERSION}' but src/shared/footer.js APP_VERSION has '${APP_VERSION}'."
             exit 1
           fi
 

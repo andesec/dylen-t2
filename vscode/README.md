@@ -1,35 +1,37 @@
 # Dylen T2 — MD & JSON Explorer
 
-Open Markdown and JSON files directly in sleek, offline-first custom editors inside VS Code and compatible IDEs.
+Read, edit, and explore Markdown and JSON files in clean, distraction-free views right inside VS Code, Cursor, Windsurf, and compatible editors.
 
-| File Types | Custom Editor |
-| --- | --- |
-| `.md`, `.markdown` | **MD Explorer** — live preview/source split, YAML front-matter tables, KaTeX math, lazy-loaded Mermaid diagrams with zoom modal, resizable tables, outline, and print/PDF export |
-| `.json` | **JSON Explorer** — formatted CodeMirror editor, auto-expanded interactive Tree View, one-click JSON repair, escape/unescape tools, and Markdown export |
+Everything runs locally on your machine — your files never leave your computer.
 
-## Highlights
+## What's Included
 
-- **Automatic VS Code Theme Sync + 7 Dylen Orbit Palettes:** Follows your IDE's active Light/Dark theme automatically, with instant switching across `Classic`, `Focus`, `Forest`, `Ocean`, `Cliff`, `Library`, and `Aurora`.
-- **Native IDE Editing:** Uses your editor's real document model, undo/redo stack, and `Cmd/Ctrl+S` save workflow. Switch back to plain text anytime via **Reopen Editor With… → Text Editor**.
-- **Resizable Sidebars:** Drag the sidebar edge to resize Outline, Files, or Tree View (double-click to reset).
-- **100% Local & Private:** Runs completely inside the local webview with zero cloud uploads. *(Optional Markdown read-aloud downloads its TTS runtime only if clicked.)*
+### Markdown Explorer (`.md`, `.markdown`)
 
-## Build From Source
+- **Live reading and writing:** Switch smoothly between a clean rendered view and source editing, with native save and undo/redo.
+- **Rich documents out of the box:** Supports GitHub-flavored Markdown, clean metadata tables for front matter, math equations, syntax-highlighted code blocks, and interactive Mermaid diagrams with pan-and-zoom inspection.
+- **Built for reviewing:** Jump through headings in the outline sidebar, resize table columns, add inline comments, print or save to PDF, or listen with optional on-device read-aloud.
 
-From the repository root:
+### JSON Explorer (`.json`)
 
-```sh
-sh vscode/package.sh /absolute/path/dylen-t2.vsix
-```
+- **Interactive tree view:** Explore nested objects and arrays visually alongside your formatted JSON, with click-to-jump navigation.
+- **One-click cleanup and repair:** Automatically repair messy or broken JSON, format or minify in a click, escape or unescape strings, and export JSON to readable Markdown.
 
-Install locally via **Extensions: Install from VSIX…** in VS Code, Cursor, Windsurf, or Antigravity.
+## Designed for Your Editor
 
-## Publish a Release
+- **Matches your theme automatically:** Follows your editor's Light or Dark theme, with 7 curated color themes (`Focus`, `Classic`, `Forest`, `Ocean`, `Cliff`, `Library`, and `Aurora`).
+- **Native editor workflow:** Works seamlessly with `Cmd/Ctrl+S`, undo/redo, and your open workspace files. Switch back to plain text anytime via **Reopen Editor With… → Text Editor**.
+- **Flexible workspace:** Drag the sidebar edge to resize Outline, Files, or Tree panels, or double-click the divider to reset.
+- **Private by default:** Runs completely locally with no accounts, tracking, or cloud uploads. *(Optional Markdown read-aloud only downloads voice files if you turn it on.)*
 
-Pushing a version bump in `vscode/package.json` (kept in sync with `APP_VERSION` in `footer.js`) to `main` triggers [`.github/workflows/publish-vscode.yml`](../.github/workflows/publish-vscode.yml), which checks for an existing `v<version>` tag, builds one `.vsix`, publishes it to both registries, and creates the GitHub Release. It can also be triggered manually via `workflow_dispatch`.
+## Getting Started
 
-Configure publishing once:
-- [Visual Studio Marketplace](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) — **Trusted Publishing** policy for `andesec/dylen-t2` workflow `publish-vscode.yml` (OIDC, no PAT required)
-- `OVSX_PAT` repository secret — access token for [Open VSX Registry](https://github.com/eclipse-openvsx/openvsx/wiki/Publishing-Extensions)
+1. Open any `.md`, `.markdown`, or `.json` file — Dylen T2 opens it automatically.
+2. Right-click a file tab and choose **Reopen Editor With…** whenever you want to switch between Dylen T2 and the standard text editor.
+3. Click the palette button in the top bar to switch color themes or Light/Dark mode.
 
-Manual publishing of the same `.vsix` artifact also remains available using an authorized `dylen` publisher account (`vsce publish` or Marketplace Upload UI, and `ovsx publish`).
+## Also Available on the Web
+
+Try the full Dylen T2 toolkit — including Diff Explorer, PDF tools, Local TTS, and Base64/URL utilities — free in your browser at [t2.dylen.app](https://t2.dylen.app).
+
+Open source under the MIT License · [GitHub](https://github.com/andesec/dylen-t2) · [Report an issue](https://github.com/andesec/dylen-t2/issues)

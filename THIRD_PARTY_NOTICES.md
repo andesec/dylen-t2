@@ -17,7 +17,7 @@ Dylen T2 vendors the following third-party libraries locally under `vendor/` and
 | `jsonrepair` | `3.15.0` | ISC | [`vendor/licenses/jsonrepair.LICENSE.md`](vendor/licenses/jsonrepair.LICENSE.md) | <https://github.com/josdejong/jsonrepair> |
 | `yaml` (`MdvYaml`) | `2.9.1` | ISC | [`vendor/mdv-yaml.LICENSE`](vendor/mdv-yaml.LICENSE), [`vendor/licenses/yaml.LICENSE`](vendor/licenses/yaml.LICENSE) | <https://github.com/eemeli/yaml> |
 | CodeMirror 6 bundles (`codemirror`, `@codemirror/*`, `@lezer/highlight`) | `codemirror@6.0.2` (see `vendor/MANIFEST.json`) | MIT | [`vendor/licenses/codemirror.LICENSE`](vendor/licenses/codemirror.LICENSE) | <https://github.com/codemirror> |
-| `diff-match-patch` (in `cm-diff-bundle.js`) | `1.0.5` | Apache-2.0 | [`vendor/licenses/diff-match-patch.LICENSE`](vendor/licenses/diff-match-patch.LICENSE) | <https://github.com/google/diff-match-patch> |
+| `diff-match-patch` (in `vendor/codemirror/cm-diff-bundle.js`) | `1.0.5` | Apache-2.0 | [`vendor/licenses/diff-match-patch.LICENSE`](vendor/licenses/diff-match-patch.LICENSE) | <https://github.com/google/diff-match-patch> |
 | `tailwindcss` | `3.4.19` | MIT | [`vendor/licenses/tailwindcss.LICENSE`](vendor/licenses/tailwindcss.LICENSE) | <https://github.com/tailwindlabs/tailwindcss> |
 | `phonon-tts` (runtime JS only; WASM fetched at runtime) | `0.4.0` | MIT OR Apache-2.0 | [`vendor/phonon-tts/0.4.0/LICENSE-APACHE`](vendor/phonon-tts/0.4.0/LICENSE-APACHE), [`vendor/phonon-tts/0.4.0/LICENSE-MIT`](vendor/phonon-tts/0.4.0/LICENSE-MIT) | <https://github.com/gradium-ai/xn-ptts> |
 
@@ -27,6 +27,6 @@ Additional bundled dependency notices for Mermaid are preserved at the top of [`
 
 | Library | Version | License | Source | Used In |
 | --- | --- | --- | --- | --- |
-| `@huggingface/transformers` | `3.8.1` | Apache-2.0 | <https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1> | `tts-engine.js` |
+| `@huggingface/transformers` | `3.8.1` | Apache-2.0 | <https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1> | `src/tools/tts/tts-engine.js` |
 
-Phonon 31M weights and the Gradium voice catalogue are downloaded at runtime from Hugging Face under Apache-2.0 (see [`README.md`](README.md) and [`phonon-model.json`](phonon-model.json)).
+Phonon 31M weights and the Gradium voice catalogue are downloaded at runtime from Hugging Face under Apache-2.0 (see [`README.md`](README.md) and [`src/tools/tts/phonon-model.json`](src/tools/tts/phonon-model.json)).

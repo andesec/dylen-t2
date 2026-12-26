@@ -32,7 +32,7 @@ export async function loadPhonon({ signal, onProgress }) {
   const loadRevision = revision;
   loading = (async () => {
     const [manifest, { PhononTTS }] = await Promise.all([
-      getPhononManifest(), import('./vendor/phonon-tts/0.4.0/index.js'),
+      getPhononManifest(), import('../../../vendor/phonon-tts/0.4.0/index.js'),
     ]);
     signal.throwIfAborted();
     const base = `https://huggingface.co/${manifest.repository}/resolve/${manifest.revision}/`;

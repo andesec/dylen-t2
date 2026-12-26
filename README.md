@@ -1,7 +1,7 @@
 # Dylen T2 (T-Square)
 
 <p align="center">
-  <img src="logo.png" alt="Dylen T2 logo" width="72" height="72">
+  <img src="assets/brand/logo.png" alt="Dylen T2 logo" width="72" height="72">
 </p>
 
 A collection of lightweight, **fully client-side** tools to edit, view, and format your text and documents — Markdown, JSON, PDF, diffs, Base64, and high-quality text-to-speech. Zero build steps, private, fast, runs 100% in your browser (and in VS Code).
@@ -52,8 +52,8 @@ This project has no build step. Clone and serve the directory:
 git clone https://github.com/andesec/dylen-t2.git
 cd dylen-t2
 
-# any static server works; a few options:
-python3 server.py 8000
+# any static server works; recommended local dev server (binds 127.0.0.1, blocks dotfiles and internal directories):
+python3 scripts/dev-server.py 8000
 # or
 python3 -m http.server 8000
 # or
@@ -68,7 +68,7 @@ Then open <http://localhost:8000/index.html> in your browser.
 
 The `vscode/` directory packages **MD Explorer** (`.md`, `.markdown`) and **JSON Viewer** (`.json`) as native custom editors using the exact same viewer assets as the web app.
 
-See [`vscode/README.md`](vscode/README.md) for local `.vsix` packaging (`sh vscode/package.sh /path/to/dylen-t2.vsix`) and Marketplace / Open VSX publishing steps.
+See [`docs/vscode-extension.md`](docs/vscode-extension.md) for local `.vsix` packaging (`sh vscode/package.sh /path/to/dylen-t2.vsix`) and Marketplace / Open VSX publishing steps, or [`vscode/README.md`](vscode/README.md) for the extension overview.
 
 ## Project layout
 
@@ -78,37 +78,38 @@ dylen-t2/
 ├── workspace.html       # Tabbed workspace shell (loads tools in iframes)
 ├── tools.html           # In-frame tool picker for the workspace
 ├── mdv.html             # Markdown viewer (MD Explorer)
-├── mdv-assets.js        # Markdown image/asset export helpers
-├── mdv-comments.*       # Markdown inline comments UI & styling
-├── mdv-print.js         # Native print / Save-to-PDF formatting
-├── jsv.html             # JSON viewer
-├── jsv.css              # JSON viewer styles
-├── json-repair.js       # Multi-pass JSON repair wrapper
-├── json-to-markdown.js  # JSON → Markdown conversion
-├── json-tree.js         # Interactive JSON tree renderer
-├── tts.html             # Local text-to-speech UI
-├── tts-engine.js        # Shared Supertonic engine (also used by MD read-aloud)
-├── tts-page.js          # Standalone TTS controls and playback
-├── phonon-engine.js     # Lazy Phonon loading and cache status
-├── phonon-model.json    # Pinned public checkpoint and English voice catalogue
-├── tts-stream-player.js # Short-window PCM playback and WAV export
-├── pdf.html / pdf.css   # PDF splitter
-├── pdf2md.*             # PDF → Markdown converter (HTML, CSS, engine)
+├── jsv.html             # JSON viewer (JSON Explorer)
 ├── diff.html            # Diff Explorer
+├── pdf.html             # PDF splitter
+├── pdf2md.html          # PDF → Markdown converter
+├── tts.html             # Local text-to-speech UI
 ├── utv.html             # Base64 / URI tool
 ├── embed.html           # Embedding API & interactive sandbox
-├── theme.css / theme.js # Shared Dylen design tokens, Phosphor icons & theme switching
-├── footer.js            # Shared footer injection
-├── server.py            # Local no-cache dev HTTP server
-├── docs/                # Public specifications (two-way embedding sync)
-├── vscode/              # VS Code / Open VSX custom-editor extension
-└── vendor/              # Vendored third-party libraries and licenses
+├── assets/
+│   └── brand/           # Logo, favicons, and Apple touch icon
+├── src/
+│   ├── shared/          # theme.css, theme.js, footer.js
+│   ├── shell/           # index.*, workspace.*, tools.*, embed.* CSS/JS
+│   └── tools/
+│       ├── mdv/         # MD Explorer CSS/JS (app, tts, sync, comments, assets, print)
+│       ├── jsv/         # JSON Explorer CSS/JS (app, tree, repair, to-markdown)
+│       ├── tts/         # Local TTS CSS/JS (bootstrap, page, engine, phonon, model JSON, stream player)
+│       ├── pdf/         # PDF Splitter CSS/JS
+│       ├── pdf2md/      # PDF → Markdown CSS/JS
+│       ├── diff/        # Diff Explorer CSS/JS
+│       └── utv/         # Base64 / URI CSS/JS
+├── scripts/
+│   ├── dev-server.py    # Hardened local no-cache dev server (binds 127.0.0.1)
+│   └── check-repo.mjs   # Zero-dependency static verifier run locally & in CI
+├── docs/                # Public architecture & two-way embedding sync docs
+├── vscode/              # VS Code / Open VSX custom-editor extension + assets.manifest.json
+└── vendor/              # Vendored libraries (codemirror/, prism/, pdfjs/, katex/, phonon-tts/, licenses/, MANIFEST.json)
 ```
 
 ## Tech notes
 
 - **Supertonic:** the existing Transformers.js 3.8.1 integration downloads ONNX models and voices from Hugging Face. Its shared engine and Markdown read-aloud are unchanged.
-- **Phonon, Phase 1:** `phonon-tts` 0.4.0, public `gradium/phonon-31m-en` at `52433c46975bfa13144c56204c9f4ee1c5b148aa`, and 37 English catalogue presets plus the checkpoint default. The catalogue revision and exact model file sizes are in `phonon-model.json`.
+- **Phonon, Phase 1:** `phonon-tts` 0.4.0, public `gradium/phonon-31m-en` at `52433c46975bfa13144c56204c9f4ee1c5b148aa`, and 37 English catalogue presets plus the checkpoint default. The catalogue revision and exact model file sizes are in `src/tools/tts/phonon-model.json`.
 - **Runtime downloads:** local JavaScript starts the worker; WASM downloads from version-pinned jsDelivr URLs, and model/voice files download directly from pinned Hugging Face URLs. No model files or WASM binaries are included in this repository. Base model assets total 65,049,306 bytes, plus one WASM build (or an additional build if threaded initialization fails) and any selected additional voice. Package provenance and a small initialization-cancellation patch are documented in `vendor/phonon-tts/0.4.0/`.
 - **Playback:** Phonon streams into a short Web Audio scheduling window. Pause stops playback while generation continues; Stop discards incomplete audio and closes the active worker. Seeking and WAV export become available after generation succeeds. Export stays at the original synthesis speed; the speed slider changes playback.
 - **Caching and browser support:** the package caches model/voice downloads with the Cache API; the UI checks whether those entries exist. Storage restrictions and eviction can require downloading again. WASM uses the browser HTTP cache. HTTPS or localhost, module workers, WebAssembly SIMD, and Web Audio are required. WebGPU is selected automatically when available; otherwise CPU is used, with the actual device/thread count and reason displayed. No new isolation headers or whole-site offline installation are required or supplied.
@@ -122,7 +123,7 @@ dylen-t2/
 
 ## Contributing
 
-Bug fixes, performance improvements, and well-scoped feature pull requests are welcome. Please keep PRs focused, follow the design and coding guidelines in [`AGENTS.md`](AGENTS.md), and include a clear description of what changed and how you verified it.
+Bug fixes, performance improvements, and well-scoped feature pull requests are welcome. Please see [`CONTRIBUTING.md`](CONTRIBUTING.md), follow the design and coding guidelines in [`AGENTS.md`](AGENTS.md), and run `node scripts/check-repo.mjs` before opening a PR.
 
 ## License
 

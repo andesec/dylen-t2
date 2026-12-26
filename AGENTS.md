@@ -16,7 +16,7 @@
 
 ## Styling & Design System Rules
 
-- **Source of Truth**: All colors, icons, and theme tokens are defined in [`theme.css`](theme.css).
+- **Source of Truth**: All colors, icons, and theme tokens are defined in [`src/shared/theme.css`](src/shared/theme.css).
 - **Strictly No Transparency / Opacity**: Do NOT use `opacity`, `transparency`, `rgba()`, `hsla()`, or `color-mix()` for structural layout. Use `rgb()` for solid colors and semantic CSS variables.
 - **Permitted Exceptions**:
   - The `.glass` CSS class (and `var(--glass-bg)` / `var(--border-glass)`) for large panels.
@@ -36,11 +36,10 @@
 
 ## Development, Packaging & Embedding Workflow
 
-- **Zero-build Static Architecture**: Plain HTML/CSS/JS. Run locally with any static HTTP server:
+- **Zero-build Static Architecture**: Plain HTML/CSS/JS with stable root HTML entrypoints and organized modules under `src/`, `assets/`, `vendor/`, and `scripts/`. Run locally with:
   ```bash
-  python3 server.py 8000
-  # or
-  python3 -m http.server 8000
+  python3 scripts/dev-server.py 8000
   ```
-- **VS Code Extension**: Packaged directly from this repository's web assets via [`vscode/package.sh`](vscode/package.sh) (see [`vscode/README.md`](vscode/README.md)). Any shared asset added or removed for `mdv.html` or `jsv.html` must stay in sync with `vscode/package.sh`.
+- **Static Verification**: Run `node scripts/check-repo.mjs` (or `make check`) to validate syntax, asset paths, version parity, `vscode/assets.manifest.json`, and `vendor/MANIFEST.json` checksums.
+- **VS Code Extension**: Packaged directly from this repository's web assets via [`vscode/package.sh`](vscode/package.sh) and [`vscode/assets.manifest.json`](vscode/assets.manifest.json) (see [`docs/vscode-extension.md`](docs/vscode-extension.md)). Any shared asset added or removed for `mdv.html` or `jsv.html` must stay in sync with `vscode/assets.manifest.json`.
 - **Embedding API & Two-Way Sync**: Tools (`mdv.html`, `jsv.html`, etc.) communicate with host frames via the bidirectional `postMessage` protocol documented in [`embed.html`](embed.html) and [`docs/mdv-two-way-sync.md`](docs/mdv-two-way-sync.md).

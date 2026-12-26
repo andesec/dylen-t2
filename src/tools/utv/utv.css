@@ -1,0 +1,8 @@
+		body {
+			background-color: var(--bg-root);
+			color: var(--text-primary);
+		}
+
+		textarea {
+			font-family: var(--font-mono);
+		}

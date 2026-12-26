@@ -30,3 +30,7 @@ logs/
 node_modules/
 package-lock.json
 *.vsix
+
+# Python bytecode
+__pycache__/
+*.py[cod]

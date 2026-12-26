@@ -37,8 +37,9 @@
   const DEFAULT_MODE = 'system';
 
   function detectHostMode() {
-    if (typeof window.dylenEditorHost !== 'undefined' && window.dylenEditorHost.initialMode) {
-      const m = window.dylenEditorHost.initialMode;
+    const editorHost = typeof dylenEditorHost !== 'undefined' ? dylenEditorHost : window.dylenEditorHost;
+    if (editorHost && editorHost.initialMode) {
+      const m = editorHost.initialMode;
       if (m === 'dark' || m === 'light') return m;
     }
     const body = document.body;
@@ -263,11 +264,13 @@
   }
 
   function updateAllDropdownUIs() {
+    const rendered = new Set();
     if (globalDropdownMenu && globalDropdownMenu.classList.contains('visible')) {
       renderDropdownMenu(globalDropdownMenu);
+      rendered.add(globalDropdownMenu);
     }
     document.querySelectorAll('.theme-dropdown-menu').forEach(menu => {
-      renderDropdownMenu(menu);
+      if (!rendered.has(menu)) renderDropdownMenu(menu);
     });
   }
 
@@ -369,7 +372,7 @@
     if (e.key === STORAGE_KEY_THEME || e.key === STORAGE_KEY_MODE) {
       const theme = getStoredTheme();
       const mode = getStoredMode();
-      applyTheme(theme, mode, { silentStorage: true });
+      applyTheme(theme, mode, { silentStorage: true, silentBroadcast: true });
     }
   });
 
@@ -387,7 +390,7 @@
     if (e.data.type === 'theme_change') {
       const { theme, mode } = e.data;
       if (theme && mode) {
-        applyTheme(theme, mode, { silentBroadcast: true });
+        applyTheme(theme, mode, { silentStorage: true, silentBroadcast: true });
       }
     }
   });

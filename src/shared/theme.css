@@ -7800,15 +7800,27 @@ pre[class*="language-"] {
   border-left-width: 2px !important;
 }
 
+:root[data-mode="light"] .cm-editor .cm-selectionBackground,
+:root[data-mode="light"] .cm-editor.cm-focused .cm-selectionBackground,
+:root[data-mode="light"] .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background-color: rgb(199, 210, 254) !important;
+}
+
+:root[data-mode="light"] .cm-editor .cm-content ::selection,
+:root[data-mode="light"] .cm-editor .cm-line ::selection {
+  background-color: rgb(199, 210, 254) !important;
+  color: rgb(15, 23, 42) !important;
+}
+
 @media (prefers-color-scheme: light) {
-  .cm-editor .cm-selectionBackground,
-  .cm-editor.cm-focused .cm-selectionBackground,
-  .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  :root:not([data-mode]) .cm-editor .cm-selectionBackground,
+  :root:not([data-mode]) .cm-editor.cm-focused .cm-selectionBackground,
+  :root:not([data-mode]) .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
     background-color: rgb(199, 210, 254) !important;
   }
 
-  .cm-editor .cm-content ::selection,
-  .cm-editor .cm-line ::selection {
+  :root:not([data-mode]) .cm-editor .cm-content ::selection,
+  :root:not([data-mode]) .cm-editor .cm-line ::selection {
     background-color: rgb(199, 210, 254) !important;
     color: rgb(15, 23, 42) !important;
   }

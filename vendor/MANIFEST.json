@@ -10,8 +10,8 @@
       "license": "Apache-2.0",
       "licenseFile": "vendor/licenses/pdfjs-dist.LICENSE",
       "files": {
-        "vendor/pdf.min.js": "0391feb87d5acb1b9da44e2f702f4bbaa84c3df3cbd8054d075d79b11bae0fd1",
-        "vendor/pdf.worker.min.js": "5685194fe034ad1e224d5b5aa9463677537659b27ab449a0e69bed6e89d5ed78"
+        "vendor/pdfjs/pdf.min.js": "0391feb87d5acb1b9da44e2f702f4bbaa84c3df3cbd8054d075d79b11bae0fd1",
+        "vendor/pdfjs/pdf.worker.min.js": "5685194fe034ad1e224d5b5aa9463677537659b27ab449a0e69bed6e89d5ed78"
       },
       "notes": "Legacy build bundled with esbuild (--format=iife --platform=browser --define:import.meta.url=\"\" --target=es2022) exposing globalThis.pdfjsLib; worker is legacy/build/pdf.worker.min.mjs served as .js (loaded via new Worker(src, { type: \"module\" })). Upgraded to >= 4.2.67 (CVE-2024-4367) and paired with isEvalSupported: false in pdf.html and pdf2md.js. Kept on 4.10.38 instead of 5.x/6.x to avoid Math.sumPrecise/Map.prototype.getOrInsert requirements and preserve isEvalSupported option."
     },
@@ -100,12 +100,12 @@
       "license": "MIT",
       "licenseFile": "vendor/licenses/prismjs.LICENSE",
       "files": {
-        "vendor/prism.min.js": "d1df634fd46be749a89f4fe1a4e2f4d1acd05f817579d79b92b7e43be71efe16",
-        "vendor/prism-bash.min.js": "6260814110e5182f2956e3bd257429548d9dbf2a9b66a63719b26cf9fac966a7",
-        "vendor/prism-javascript.min.js": "0345ea83e12b7b974e953c79a64dea35a40308309449db70b82020fb688ac321",
-        "vendor/prism-markdown.min.js": "9f1166a087d9a9ffb3a833f2bccbe00920b55b41ade02a0b3054b7ab5fbc70ea",
-        "vendor/prism-python.min.js": "ed4385685bcf2d4935c8dbbab4bde16603da1329e092d2bf36c3dadd67e9a85c",
-        "vendor/prism-tomorrow.min.css": "1b15fe2971998a048aebb60f26f6eed76122071db9ef3b995abd003224f52a98"
+        "vendor/prism/prism.min.js": "d1df634fd46be749a89f4fe1a4e2f4d1acd05f817579d79b92b7e43be71efe16",
+        "vendor/prism/prism-bash.min.js": "6260814110e5182f2956e3bd257429548d9dbf2a9b66a63719b26cf9fac966a7",
+        "vendor/prism/prism-javascript.min.js": "0345ea83e12b7b974e953c79a64dea35a40308309449db70b82020fb688ac321",
+        "vendor/prism/prism-markdown.min.js": "9f1166a087d9a9ffb3a833f2bccbe00920b55b41ade02a0b3054b7ab5fbc70ea",
+        "vendor/prism/prism-python.min.js": "ed4385685bcf2d4935c8dbbab4bde16603da1329e092d2bf36c3dadd67e9a85c",
+        "vendor/prism/prism-tomorrow.min.css": "1b15fe2971998a048aebb60f26f6eed76122071db9ef3b995abd003224f52a98"
       },
       "notes": "prism.min.js is upstream prism.js minified with esbuild (--target=es2020); language components and prism-tomorrow.min.css copied verbatim from npm package."
     },
@@ -195,9 +195,9 @@
         "vendor/licenses/diff-match-patch.LICENSE"
       ],
       "files": {
-        "vendor/cm-md-bundle.js": "f594cba9fad6be88192e4e2887ec04e7d8726d85f7ef9963cc977367a3a2ec87",
-        "vendor/cm-js-bundle.js": "2ff7daf68eec4993e346705c53d6d241ad12f91ccc3158695554a5a8af238924",
-        "vendor/cm-diff-bundle.js": "e4875e96c9ea57f7e9b52b6338ef9e9f398a380aae005b7ef91bf4d707a0133e"
+        "vendor/codemirror/cm-md-bundle.js": "f594cba9fad6be88192e4e2887ec04e7d8726d85f7ef9963cc977367a3a2ec87",
+        "vendor/codemirror/cm-js-bundle.js": "2ff7daf68eec4993e346705c53d6d241ad12f91ccc3158695554a5a8af238924",
+        "vendor/codemirror/cm-diff-bundle.js": "e4875e96c9ea57f7e9b52b6338ef9e9f398a380aae005b7ef91bf4d707a0133e"
       },
       "notes": "Rebuilt with esbuild@0.28.2 (--bundle --minify --format=iife --target=es2020) preserving exact window.CM_MD (4 keys), window.CM_JS (13 keys), and window.CM_DIFF (30 keys) global interfaces with single @codemirror/state and @codemirror/view instances."
     },
@@ -258,7 +258,7 @@
       "previousVersion": "3.8.1",
       "version": "3.8.1",
       "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1",
-      "usedIn": "tts-engine.js",
+      "usedIn": "src/tools/tts/tts-engine.js",
       "license": "Apache-2.0",
       "notes": "3.8.1 is the latest 3.x release on npm. Major version 4.3.2 exists but was intentionally deferred to avoid unverified breaking changes with onnx-community/Supertonic-TTS-ONNX."
     }

@@ -422,3 +422,102 @@
 .jsv-btn-resolve {
 	color: var(--accent-text);
 }
+
+/* ── Extracted from jsv.html ── */
+		body.ide-editor [data-browser-only] {
+			display: none !important;
+		}
+
+		@media (min-width: 768px) {
+			#sidebar {
+				width: 240px;
+			}
+		}
+
+		/* ── Iframe Embed Mode ──────────────────────────────── */
+		body.iframe-mode .app-header-row {
+			display: none !important;
+		}
+
+		body.iframe-mode #files-panel {
+			display: none !important;
+		}
+
+		body.iframe-mode #app-footer {
+			display: none !important;
+		}
+
+		/* Sidebar in iframe mode: always visible, animated collapse */
+		body.iframe-mode #sidebar {
+			display: flex !important;
+			transition: width var(--transition-slow), min-width var(--transition-slow);
+		}
+
+		body.iframe-mode #sidebar.iframe-sidebar-collapsed {
+			display: flex !important;
+			width: 0 !important;
+			min-width: 0 !important;
+			overflow: hidden;
+		}
+
+		/* Hide editor syntax error highlights */
+		.cm-invalidChar, .cm-error, .cm-invalid, .ͼ1 .cm-invalid {
+			color: inherit !important;
+			background: transparent !important;
+			border: none !important;
+			text-decoration: none !important;
+		}
+
+		/* ── Tree Action Repair Wrench ── */
+		.tree-action-repair {
+			color: var(--warning) !important;
+		}
+
+		.tree-action-repair:hover {
+			color: var(--accent) !important;
+			background: var(--bg-surface-hover) !important;
+		}
+
+		/* ── Tree View Error Display ── */
+		.json-error-container {
+			color: var(--danger);
+			padding: 16px;
+			border: 1px solid var(--danger);
+			border-radius: var(--radius-md);
+		}
+
+		.json-error-title {
+			margin-bottom: 4px;
+			font-weight: 600;
+		}
+
+		.json-error-message {
+			font-size: 11px;
+			font-family: var(--font-mono);
+			color: var(--text-secondary);
+		}
+
+		.json-error-btn {
+			margin-top: 12px;
+			padding: 4px 10px;
+			background: rgb(239, 68, 68);
+			color: rgb(255, 255, 255);
+			border: none;
+			border-radius: var(--radius-sm);
+			font-size: 11px;
+			cursor: pointer;
+			transition: background-color var(--transition-fast);
+		}
+
+		.json-error-btn:hover {
+			background: rgb(220, 38, 38);
+		}
+
+		/* ── Tree View Empty Display ── */
+		.json-empty-message {
+			color: var(--text-tertiary);
+			padding: 32px;
+			text-align: center;
+			font-style: italic;
+			font-size: 12px;
+		}

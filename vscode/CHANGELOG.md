@@ -1,19 +1,27 @@
 # Changelog
 
+## 1.4.0
+
+- **Truly offline by default:** Markdown read-aloud no longer loads anything in the background — voice files are only fetched if you actually turn read-aloud on.
+- **Smoother theme & editing experience:** Fixed a brief light/dark flash on open when your IDE theme differs from your system theme, aligned editor selection highlights with the active light/dark mode, and fixed undo/redo inside dialogs and input fields.
+- **Save formatted JSON directly in your editor:** Choosing **Save Formatted JSON** now formats and saves your open file cleanly inside VS Code.
+- **Updated rendering & security:** Updated Markdown, math, diagram, syntax highlighting, and JSON repair engines to their latest releases, with safer error display for malformed JSON files.
+- **Cleaner extension overview:** Streamlined the extension description and details page to focus on everyday features.
+
 ## 1.3.0
 
-- **Compact Single-Row Desktop Headers & Density Pass:** Unified MD Explorer, JSON Explorer, and Diff Explorer into a single `42px` desktop header (`36px` inside Tabbed Workspace), tightened desktop controls to `28px`, removed nested editor card gutters, and slimmed default sidebar widths.
-- **Refined Typography & Chrome:** Softened Markdown bold (`550`) and table header (`500`) weights, fixed split-button divider colors (`Open` / `Save`), and unified `1px` sidebar resizer handles across all tools.
-- **Safe Multi-Row Table Comments:** Comment highlighting now wraps individual text nodes so selections spanning multiple table rows or blocks never break table structure.
-- **TTS Chunking & Read-Aloud Reliability:** Kept inline code readable, added table row support, prevented sentence shredding on quotes/parentheses, added hard chunk-length splitting, and tightened silence trimming and Markdown stripping.
+- **More room for your content:** Sleeker single-row toolbars, tighter spacing, and slimmer sidebars across Markdown and JSON views.
+- **Refined readability:** Balanced heading and table typography with cleaner toolbar controls and unified sidebar dividers.
+- **Reliable comments on tables:** Highlighting comments across multiple table rows or sections now keeps table layouts intact.
+- **Clearer read-aloud playback:** Improved phrasing across inline code, table rows, quotes, and long passages.
 
 ## 1.2.0
 
-- **VS Code Theme Sync & Dylen Orbit Palettes:** Automatically tracks VS Code's active Light/Dark theme in System mode and adds all 7 Dylen Orbit palettes (`Focus` default, plus `Classic`, `Forest`, `Ocean`, `Cliff`, `Library`, `Aurora`).
-- **Draggable Sidebar Resizing:** Drag the sidebar border to resize Outline/Files/Tree panels (persisted across sessions; double-click to reset).
-- **Faster Startup & Smaller Package:** Lazy-loads Mermaid only when diagrams are present, trims legacy KaTeX font duplicates, and removes redundant icon bundle copies.
-- **Cleaner IDE Toolbar:** Sleeker ghost toolbar buttons, single primary `Save` action, auto-expanded shallow JSON trees, and hidden browser-only controls.
+- **Automatic theme sync & 7 palettes:** Matches your editor's Light or Dark mode automatically, with instant switching across Focus, Classic, Forest, Ocean, Cliff, Library, and Aurora.
+- **Resizable sidebars:** Drag the sidebar border to resize Outline, Files, or Tree panels, or double-click to reset.
+- **Faster startup:** Diagrams now load only when a document includes them, making everyday Markdown files open faster.
+- **Streamlined IDE toolbar:** Cleaner buttons, a single Save action, and automatically expanded JSON trees for quick browsing.
 
 ## 1.1.5
 
-- Added resizable Markdown table columns, YAML front-matter tables, and tightened IDE editor/preview padding.
+- Added resizable Markdown table columns, clean tables for front-matter metadata, and improved editor and preview spacing.

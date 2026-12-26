@@ -46,14 +46,28 @@
 					renderNode(null, data, true, null, [], currentOffsetMap)
 				));
 			} catch (e) {
+				console.error('[JSON Tree] Parse failed:', e);
 				currentOffsetMap = null;
 				currentTreeText = null;
-				const errHtml = `<div class="json-error-container">
-					<div class="json-error-title">Invalid JSON</div>
-					<div class="json-error-message">${e.message}</div>
-					<button onclick="repairJsonAction()" class="json-error-btn">Try to Auto-Fix JSON</button>
-				</div>`;
-				roots.forEach(r => r.innerHTML = errHtml);
+				roots.forEach(r => {
+					const container = document.createElement('div');
+					container.className = 'json-error-container';
+					const title = document.createElement('div');
+					title.className = 'json-error-title';
+					title.textContent = 'Invalid JSON';
+					const message = document.createElement('div');
+					message.className = 'json-error-message';
+					message.textContent = 'Could not parse this JSON document. Check for syntax issues or try Auto-Fix.';
+					const button = document.createElement('button');
+					button.type = 'button';
+					button.className = 'json-error-btn';
+					button.textContent = 'Try to Auto-Fix JSON';
+					button.addEventListener('click', () => {
+						if (typeof window.repairJsonAction === 'function') window.repairJsonAction();
+					});
+					container.append(title, message, button);
+					r.replaceChildren(container);
+				});
 			}
 		}
 

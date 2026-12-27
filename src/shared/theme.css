@@ -8472,9 +8472,12 @@ html.in-workspace .app-header-row {
 
 /* ── Phones: one swipeable header row, sidebar toggle stays fixed ──
    The header is the scroller and both rows dissolve into it. Toolbar menus are
-   positioned `fixed` by their scripts, so the scroller does not clip them. */
+   positioned `fixed` by their scripts, so the scroller does not clip them.
+   z-index must stay auto: iOS clips fixed/absolute children to a scroller that
+   has a z-index, which hides the sidebar toggle (WebKit bug 160953). */
 @media (max-width: 767px) {
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) {
+    z-index: auto;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -8521,7 +8524,7 @@ html.in-workspace .app-header-row {
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .btn-icon {
     height: 36px;
     min-height: 36px;
-    min-width: 36px;
+    min-width: 36px !important;
     flex-shrink: 0;
   }
 
@@ -8530,7 +8533,7 @@ html.in-workspace .app-header-row {
   }
 
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .save-chevron-btn {
-    min-width: 28px;
+    min-width: 28px !important;
   }
 
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .mdv-zoom-group,
@@ -8544,7 +8547,24 @@ html.in-workspace .app-header-row {
   }
 
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .segment-btn {
-    height: 30px;
+    height: 36px;
+    min-width: 36px;
+    justify-content: center;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .mdv-zoom-btn {
+    width: 36px;
+    border: none;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .mdv-zoom-btn .ph {
+    font-size: 1rem;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .mdv-zoom-val {
+    min-width: 40px;
+    padding: 0;
+    color: var(--text-secondary);
   }
 
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .segment-btn.active {
@@ -8552,7 +8572,8 @@ html.in-workspace .app-header-row {
     color: var(--accent-text);
   }
 
-  /* Colour meaning: solid = main action, tint = switched on, plain = the rest */
+  /* One look: no boxes or outlines. Accent icon = save, tint = switched on,
+     plain = the rest. */
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .btn:not(.btn-primary):not(.btn-success):not(.btn-gradient-blue):not(.btn-gradient-green):not(.active),
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .btn-icon:not(.active) {
     background: transparent;
@@ -8560,9 +8581,49 @@ html.in-workspace .app-header-row {
     color: var(--text-secondary);
   }
 
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .save-dropdown-wrapper > .btn-primary {
+    background: transparent;
+    border-color: transparent !important;
+    color: var(--accent-text);
+  }
+
+  /* Both ids are needed to outrank the split-button rule that draws a right
+     border when the chevron is hidden. */
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) #open-dropdown-wrapper > #open-btn,
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) #save-dropdown-wrapper > #save-main-btn {
+    border-color: transparent !important;
+  }
+
+  /* !important because mdv-app.js colours this button inline while editing */
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) #toggle-edit-btn {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--text-secondary) !important;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .mdv-zoom-group,
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .segment-control {
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .diff-lang-select {
+    background-color: transparent;
+    color: var(--text-secondary);
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .diff-lang-select:not(:focus) {
+    border-color: transparent;
+  }
+
+  body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .btn-icon.active {
+    border-color: transparent !important;
+  }
+
   body.mobile-sidebar-active:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .sidebar-toggle-btn {
     background: var(--accent-muted) !important;
-    border-color: var(--accent) !important;
+    border-color: transparent !important;
     color: var(--accent-text) !important;
   }
 
@@ -8570,11 +8631,13 @@ html.in-workspace .app-header-row {
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) > .app-header-row > div:last-child {
     order: 1;
     flex: 0 0 auto;
+    gap: 4px;
   }
 
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .toolbar-middle-scroll {
     order: 2;
     flex: 0 0 auto;
+    gap: 4px;
     padding: 0;
     overflow: visible;
   }
@@ -8582,6 +8645,8 @@ html.in-workspace .app-header-row {
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) .toolbar-pinned-right {
     order: 3;
     margin-left: auto;
+    padding-left: 0;
+    border-left: none;
   }
 
   body:not(.iframe-mode) .app-header:has(> .app-header-toolbar) a[href="index.html"] {

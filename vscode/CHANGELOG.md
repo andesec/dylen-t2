@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.3
+
+- **Cleaner toolbar in narrow panels:** Header controls now share one plain style with even sizes and spacing. Save keeps an accent colour, and a light tint shows what is switched on.
+
 ## 1.5.2
 
 - **Phone header fixes:** The sidebar button now stays put while the row scrolls, and header buttons share one size and colour scheme.

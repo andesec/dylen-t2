@@ -2,6 +2,11 @@
 
 All notable updates to Dylen T2 are listed here. Release notes focused on the VS Code extension are also available in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md).
 
+## 1.5.3
+
+- **Sidebar button on phones:** The sidebar button no longer disappears in Safari and the installed iPhone app.
+- **Cleaner phone toolbar:** Header controls now share one plain style with even sizes and spacing. Save keeps an accent colour, and a light tint shows what is switched on.
+
 ## 1.5.2
 
 - **Phone header fixes:** The sidebar button now stays put while the row scrolls, header controls share one size and colour scheme, and inactive workspace tabs have a border.

@@ -89,36 +89,42 @@
       </button>
     </div>
 
-    <!-- Middle Scroll Track: View Toggle, Lang, Options, Typeset -->
+    <!-- Review controls -->
     <div class="toolbar-middle-scroll">
       <div class="segment-control shrink-0">
-        <button id="btn-view-split" onclick="setView('split')" class="segment-btn">
+        <button id="btn-view-split" title="Split" aria-label="Split" onclick="setView('split')" class="segment-btn">
           <i class="ph ph-columns text-base"></i>
           <span class="btn-text">Split</span>
         </button>
-        <button id="btn-view-unified" onclick="setView('unified')" class="segment-btn">
+        <button id="btn-view-unified" title="Unified" aria-label="Unified" onclick="setView('unified')" class="segment-btn">
           <i class="ph ph-rows text-base"></i>
           <span class="btn-text">Unified</span>
         </button>
       </div>
 
+      <div class="diff-navigation" role="group" aria-label="Change navigation">
+        <button id="change-prev" class="btn btn-sm" aria-label="Previous change" title="Previous change (Shift + F7)" aria-keyshortcuts="Shift+F7" disabled><i class="ph ph-arrow-up"></i></button>
+        <output id="change-count" aria-live="polite">0 changes</output>
+        <button id="change-next" class="btn btn-sm" aria-label="Next change" title="Next change (F7)" aria-keyshortcuts="F7" disabled><i class="ph ph-arrow-down"></i></button>
+      </div>
+      <button id="fold-unchanged" class="btn btn-sm" aria-label="Fold unchanged" aria-pressed="false" title="Fold unchanged lines" disabled>
+        <i class="ph ph-arrows-in-line-vertical"></i><span class="btn-text">Fold unchanged</span>
+      </button>
+      <button id="diff-retry" hidden>Retry comparison</button>
+      <div class="diff-zoom" role="group" aria-label="Text size">
+        <button id="zoom-out" title="Zoom out" aria-label="Zoom out"><i class="ph ph-magnifying-glass-minus"></i></button>
+        <button id="zoom-level" title="Reset text size to 100%">100%</button>
+        <button id="zoom-in" title="Zoom in" aria-label="Zoom in"><i class="ph ph-magnifying-glass-plus"></i></button>
+      </div>
+
       <div class="flex items-center shrink-0">
         <select id="lang-select" class="diff-lang-select" aria-label="Diff language">
           <option value="auto">Auto-detect</option>
-          <option value="javascript">JavaScript / TS</option>
-          <option value="json">JSON</option>
-          <option value="python">Python</option>
-          <option value="html">HTML</option>
-          <option value="css">CSS</option>
-          <option value="sql">SQL</option>
-          <option value="xml">XML</option>
-          <option value="markdown">Markdown</option>
-          <option value="text">Plain Text</option>
         </select>
       </div>
 
       <div class="relative shrink-0" id="dd-options">
-        <button id="btn-options" class="btn btn-sm">
+        <button id="btn-options" title="Options" aria-label="Options" class="btn btn-sm">
           <i class="ph ph-gear text-base"></i>
           <span class="btn-text">Options</span>
           <i class="ph ph-caret-down text-xs"></i>
@@ -139,7 +145,7 @@
         </div>
       </div>
 
-      <button id="btn-typeset"
+      <button id="btn-typeset" aria-label="Typeset"
         title="Convert plain punctuation in Modified pane to typographic characters"
         class="btn btn-sm">
         <i class="ph ph-quotes text-base"></i>
@@ -180,11 +186,15 @@
           <span class="text-[10px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">Original</span>
           <span id="lbl-left" class="text-[10px] text-[var(--text-secondary)] truncate"></span>
           <div class="ml-auto flex items-center gap-1">
-            <button id="btn-paste-left" class="btn diff-pane-btn">
+            <button data-copy="left" class="btn diff-pane-btn" title="Copy Original" aria-label="Copy Original">
+              <i class="ph ph-copy text-sm"></i>
+              <span class="btn-text">Copy</span>
+            </button>
+            <button id="btn-paste-left" title="Paste into Original" aria-label="Paste into Original" class="btn diff-pane-btn">
               <i class="ph ph-clipboard-text text-sm"></i>
               <span class="btn-text">Paste</span>
             </button>
-            <button id="btn-open-left" class="btn diff-pane-btn">
+            <button id="btn-open-left" title="Open file for Original" aria-label="Open file for Original" class="btn diff-pane-btn">
               <i class="ph ph-folder-open text-sm"></i>
               <span class="btn-text">Open</span>
             </button>
@@ -199,11 +209,15 @@
           <span class="text-[10px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">Modified</span>
           <span id="lbl-right" class="text-[10px] text-[var(--text-secondary)] truncate"></span>
           <div class="ml-auto flex items-center gap-1">
-            <button id="btn-paste-right" class="btn diff-pane-btn">
+            <button data-copy="right" class="btn diff-pane-btn" title="Copy Modified" aria-label="Copy Modified">
+              <i class="ph ph-copy text-sm"></i>
+              <span class="btn-text">Copy</span>
+            </button>
+            <button id="btn-paste-right" title="Paste into Modified" aria-label="Paste into Modified" class="btn diff-pane-btn">
               <i class="ph ph-clipboard-text text-sm"></i>
               <span class="btn-text">Paste</span>
             </button>
-            <button id="btn-open-right" class="btn diff-pane-btn">
+            <button id="btn-open-right" title="Open file for Modified" aria-label="Open file for Modified" class="btn diff-pane-btn">
               <i class="ph ph-folder-open text-sm"></i>
               <span class="btn-text">Open</span>
             </button>
@@ -217,23 +231,28 @@
     <div id="view-unified" class="hidden w-full h-full flex flex-col overflow-hidden bg-[var(--bg-surface)]">
       <div class="diff-pane-header">
         <span class="text-[10px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">Unified diff</span>
-        <!-- File load buttons visible in unified/mobile mode -->
-        <div class="flex items-center gap-1 ml-auto">
-          <button id="btn-paste-left-u" class="btn diff-pane-btn">
-            <i class="ph ph-clipboard-text text-sm"></i>
-            <span class="btn-text">Original</span>
+        <div class="diff-source-actions" role="group" aria-label="Original">
+          <span>Original</span>
+          <button data-copy="left" class="btn diff-pane-btn" title="Copy Original" aria-label="Copy Original">
+            <i class="ph ph-copy text-sm"></i>
           </button>
-          <button id="btn-open-left-u" class="btn diff-pane-btn">
+          <button id="btn-paste-left-u" class="btn diff-pane-btn" title="Paste into Original" aria-label="Paste into Original">
+            <i class="ph ph-clipboard-text text-sm"></i>
+          </button>
+          <button id="btn-open-left-u" class="btn diff-pane-btn" title="Open file for Original" aria-label="Open file for Original">
             <i class="ph ph-folder-open text-sm"></i>
-            <span class="btn-text">Original</span>
           </button>
-          <button id="btn-paste-right-u" class="btn diff-pane-btn">
+        </div>
+        <div class="diff-source-actions" role="group" aria-label="Modified">
+          <span>Modified</span>
+          <button data-copy="right" class="btn diff-pane-btn" title="Copy Modified" aria-label="Copy Modified">
+            <i class="ph ph-copy text-sm"></i>
+          </button>
+          <button id="btn-paste-right-u" class="btn diff-pane-btn" title="Paste into Modified" aria-label="Paste into Modified">
             <i class="ph ph-clipboard-text text-sm"></i>
-            <span class="btn-text">Modified</span>
           </button>
-          <button id="btn-open-right-u" class="btn diff-pane-btn">
-            <i class="ph ph-folder-open text-base"></i>
-            <span class="btn-text">Modified</span>
+          <button id="btn-open-right-u" class="btn diff-pane-btn" title="Open file for Modified" aria-label="Open file for Modified">
+            <i class="ph ph-folder-open text-sm"></i>
           </button>
         </div>
       </div>
@@ -251,10 +270,11 @@
 </div>
 
 <!-- Toast -->
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 <!-- ══ SCRIPTS ═══════════════════════════════════════════════ -->
 <script src="vendor/codemirror/cm-diff-bundle.js"></script>
+<script src="vendor/codemirror/cm-diff-modes.js"></script>
 <script src="src/tools/diff/diff-app.js"></script>
 <script src="src/shared/footer.js"></script>
 </body>

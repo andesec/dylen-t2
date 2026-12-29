@@ -17,7 +17,8 @@ Dylen T2 vendors the following third-party libraries locally under `vendor/` and
 | `jsonrepair` | `3.15.0` | ISC | [`vendor/licenses/jsonrepair.LICENSE.md`](vendor/licenses/jsonrepair.LICENSE.md) | <https://github.com/josdejong/jsonrepair> |
 | `yaml` (`MdvYaml`) | `2.9.1` | ISC | [`vendor/mdv-yaml.LICENSE`](vendor/mdv-yaml.LICENSE), [`vendor/licenses/yaml.LICENSE`](vendor/licenses/yaml.LICENSE) | <https://github.com/eemeli/yaml> |
 | CodeMirror 6 bundles (`codemirror`, `@codemirror/*`, `@lezer/highlight`) | `codemirror@6.0.2` (see `vendor/MANIFEST.json`) | MIT | [`vendor/licenses/codemirror.LICENSE`](vendor/licenses/codemirror.LICENSE) | <https://github.com/codemirror> |
-| `diff-match-patch` (in `vendor/codemirror/cm-diff-bundle.js`) | `1.0.5` | Apache-2.0 | [`vendor/licenses/diff-match-patch.LICENSE`](vendor/licenses/diff-match-patch.LICENSE) | <https://github.com/google/diff-match-patch> |
+| `@codemirror/legacy-modes` (Diff Explorer language modes) | `6.5.5` | MIT | [`vendor/licenses/codemirror.LICENSE`](vendor/licenses/codemirror.LICENSE) | <https://github.com/codemirror/legacy-modes> |
+| `diff-match-patch` (in `vendor/codemirror/cm-diff-bundle.js` and `vendor/codemirror/diff-match-patch.min.js`) | `1.0.5` | Apache-2.0 | [`vendor/licenses/diff-match-patch.LICENSE`](vendor/licenses/diff-match-patch.LICENSE) | <https://github.com/google/diff-match-patch> |
 | `tailwindcss` | `3.4.19` | MIT | [`vendor/licenses/tailwindcss.LICENSE`](vendor/licenses/tailwindcss.LICENSE) | <https://github.com/tailwindlabs/tailwindcss> |
 | `phonon-tts` (runtime JS only; WASM fetched at runtime) | `0.4.0` | MIT OR Apache-2.0 | [`vendor/phonon-tts/0.4.0/LICENSE-APACHE`](vendor/phonon-tts/0.4.0/LICENSE-APACHE), [`vendor/phonon-tts/0.4.0/LICENSE-MIT`](vendor/phonon-tts/0.4.0/LICENSE-MIT) | <https://github.com/gradium-ai/xn-ptts> |
 

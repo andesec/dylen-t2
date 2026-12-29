@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+- This release keeps the extension version in sync with Dylen T2. The new Diff Explorer features are available in the web app. The extension's Markdown and JSON tools are unchanged.
+
 ## 1.5.3
 
 - **Cleaner toolbar in narrow panels:** Header controls now share one plain style with even sizes and spacing. Save keeps an accent colour, and a light tint shows what is switched on.

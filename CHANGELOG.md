@@ -2,6 +2,13 @@
 
 All notable updates to Dylen T2 are listed here. Release notes focused on the VS Code extension are also available in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md).
 
+## 1.6.0
+
+- **Review changes in Diff Explorer.** Jump between edits with the arrow buttons, F7 or Shift+F7. Fold unchanged lines and expand any section to see more context.
+- **Follow edits across lines.** Split view aligns matching text, and both views highlight changes that span multiple lines. A background worker compares long edits without a time cutoff.
+- **Read and copy code.** Adjust text size from 50% to 250% and copy either document, including folded lines.
+- **More languages.** Diff Explorer recognizes Kotlin, Rust, Swift, C++, C#, Java and more by filename. It also looks for distinctive syntax in pasted snippets.
+
 ## 1.5.3
 
 - **Sidebar button on phones:** The sidebar button no longer disappears in Safari and the installed iPhone app.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0
+
+- This release keeps the extension version in sync with Dylen T2. Conversion recipes, file handling and the new Base64 & URL editor are available in the web app. The VS Code extension still provides Markdown and JSON editing.
+
 ## 1.6.1
 
 - **Keep JSON values intact.** Pasting preserves quoted strings. Format preserves large numbers and repeated fields. Tree View warns when it rounds numbers or hides repeated fields.

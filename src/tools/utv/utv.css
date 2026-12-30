@@ -1,12 +1,440 @@
-		body {
-			background-color: var(--bg-root);
-			color: var(--text-primary);
-		}
+.utv {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  accent-color: var(--accent);
+}
 
-		textarea {
-			font-family: var(--font-mono);
-		}
+.utv [hidden] { display: none !important; }
+.utv :is(button, a, select, input):focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
 
-		.utv-logo-badge {
-			background: linear-gradient(to bottom right, rgb(99, 102, 241), rgb(168, 85, 247));
-		}
+.utv .app-header { position: relative; z-index: 2; }
+.utv .app-header-row { display: flex; }
+.utv :is(.app-header, .utv-editors) button:disabled {
+  color: var(--text-disabled);
+  background: var(--bg-toolbar);
+  border-color: var(--border-subtle);
+  cursor: default;
+  transform: none;
+}
+.utv .ph { font-size: 1rem; }
+.utv-actions, .utv-toolbar, .utv-conversion, .utv-toggle, #editor-settings, .utv-pane-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.utv-actions { margin-left: auto; gap: 2px; }
+.utv-actions .btn-ghost { color: var(--text-secondary); }
+.utv-actions .btn-ghost:enabled:hover { color: var(--text-primary); }
+.utv-actions #clear-all:hover { color: var(--danger); }
+.utv-toolbar {
+  min-height: 40px;
+  padding: 5px 10px;
+  background: var(--bg-toolbar);
+  font-size: var(--font-size-sm);
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.utv-format { position: relative; }
+.utv-format .ph {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+#format, .utv-direction, .utv-zoom {
+  display: flex;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  height: 30px;
+  color: var(--text-primary);
+}
+#format {
+  width: 155px;
+  appearance: none;
+  padding: 0 26px 0 10px;
+  font: 500 var(--font-size-sm) var(--font-sans);
+  cursor: pointer;
+}
+#format:hover { border-color: var(--border-strong); }
+.utv-direction button, .utv-zoom button {
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font: 500 var(--font-size-sm) var(--font-sans);
+  white-space: nowrap;
+}
+.utv-direction button:enabled:hover, .utv-zoom button:enabled:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+.utv-direction button[aria-pressed="true"]:enabled {
+  background: var(--accent-muted);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.utv-toggle {
+  gap: 6px;
+  min-height: 30px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.utv-toggle input { width: 14px; height: 14px; cursor: inherit; }
+.utv-toggle:has(:disabled) { color: var(--text-disabled); cursor: default; }
+#run { min-width: 82px; }
+/* Keep the action name visible when shared mobile rules hide button labels. */
+.utv #run #run-label { display: inline !important; }
+#run[aria-busy="true"] .ph-play, #run:not([aria-busy="true"]) .ph-stop { display: none; }
+.utv-options { position: relative; margin-left: auto; }
+#editor-options { display: none; }
+#editor-settings { gap: 12px; }
+.utv-zoom button { width: 30px; display: grid; place-items: center; padding: 0; }
+#zoom-level { width: 50px; font-variant-numeric: tabular-nums; }
+
+/* One line when all controls fit, including the longest format name. */
+@media (min-width: 1610px) {
+  .utv .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-inline: 10px;
+    gap: 8px;
+  }
+  .utv .app-header-row { display: contents; }
+  .utv .app-header-row-center { margin-right: auto; }
+  .utv .app-header-row .utv-actions {
+    order: 1;
+    margin-left: 0;
+    padding-left: 8px;
+    border-left: 1px solid var(--border-default);
+  }
+  .utv-toolbar { padding-inline: 0; background: var(--bg-header-row); }
+  html.in-workspace .utv-toolbar { flex: 1; }
+}
+
+/* Editor surface */
+.utv-editors {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: calc(var(--input-share) - 9px) 18px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  background: var(--bg-content);
+}
+.utv-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.utv-pane-bar {
+  padding: 4px 10px 4px 14px;
+  background: var(--bg-toolbar);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.utv-pane-bar label {
+  font-size: var(--font-size-xs);
+  font-weight: 650;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.utv-pane:focus-within .utv-pane-bar label { color: var(--accent-text); }
+.utv-pane-bar .ph-x { font-size: 0.875rem; }
+.utv-pane-bar #copy:enabled { color: var(--accent-text); }
+.utv-pane textarea {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  resize: none;
+  padding: 14px 16px;
+  color: var(--text-primary);
+  background: var(--bg-content);
+  caret-color: var(--accent);
+  font: calc(var(--font-size-base) * var(--text-scale)) / 1.65 var(--font-mono);
+  tab-size: 4;
+}
+.utv-pane textarea[wrap="off"] { white-space: pre; overflow-wrap: normal; }
+.utv-pane textarea::placeholder { color: var(--text-secondary); }
+.utv-pane textarea:focus, .utv-pane:focus { outline: 1px solid var(--border-focus); outline-offset: -1px; }
+.utv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-toolbar);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+#output-state {
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  background: var(--accent-muted);
+  color: var(--text-primary);
+}
+#output-state:empty, #jump-input, #jump-output { display: none; }
+#output-state[data-state="previous"] { background: var(--warning-muted); }
+#output-state[data-state="current"] { background: var(--success-muted); }
+#output-state[data-state="error"], #input-error { background: var(--danger-muted); }
+#input-error {
+  border-left: 3px solid var(--danger);
+  padding: 8px 12px;
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+.utv #toast { width: max-content; max-width: calc(100% - 24px); }
+.utv #toast:not(.visible) { transform: translate(-50%, calc(100% + 24px)); }
+
+/* The draggable gutter and Swap are separate keyboard targets. */
+.utv-divider {
+  display: grid;
+  position: relative;
+  place-items: center;
+  background: var(--bg-toolbar);
+  border-inline: 1px solid var(--border-subtle);
+}
+#splitter {
+  position: absolute;
+  inset: 0;
+  cursor: col-resize;
+  touch-action: none;
+}
+#splitter::before {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 32px;
+  top: calc(50% - 64px);
+  left: calc(50% - 2px);
+  border-inline: 1px solid var(--border-strong);
+}
+#splitter:is(:hover, :focus-visible, :active) {
+  background: var(--accent-muted);
+  outline: 1px solid var(--border-focus);
+}
+.utv #swap {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-sm);
+}
+.utv #swap:disabled { color: var(--text-disabled); }
+.utv #swap:enabled:hover { border-color: var(--accent); background: var(--accent-muted); }
+
+@media (max-width: 1023px) {
+  .utv-editors {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(15rem, 1fr) 20px minmax(15rem, 1fr);
+    overflow-y: auto;
+  }
+  .utv-divider { border-inline: none; border-block: 1px solid var(--border-subtle); }
+  #splitter { display: none; }
+  #swap .ph { transform: rotate(90deg); }
+  #jump-input, #jump-output { display: inline-flex; color: var(--accent-text); font-size: var(--font-size-xs); }
+  .utv-meta { min-height: 38px; }
+}
+
+@media (max-width: 1099px) {
+  #editor-options { display: inline-flex; }
+  #editor-options[aria-expanded="false"] + #editor-settings { display: none; }
+  #editor-settings {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 1;
+    padding: 10px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    background: var(--bg-surface-raised);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  #format, .utv-direction, .utv-zoom, .utv-toggle { height: 36px; }
+  .utv-zoom button { width: 36px; }
+  .utv-pane textarea { font-size: calc(var(--font-size-lg) * var(--text-scale)); }
+  .utv .app-header-row { gap: 4px; }
+  .utv .app-header-row .utv-actions { gap: 0; }
+  .utv-toolbar { gap: 8px; }
+}
+@media (max-width: 799px) {
+  .utv-toolbar { flex-wrap: wrap; padding: 6px 8px; gap: 4px 12px; }
+  .utv-conversion { width: 100%; }
+  .utv-format { flex: 1; min-width: 0; }
+  #format { width: 100%; padding-left: 7px; }
+  .utv-direction button { padding-inline: 8px; }
+  #run { margin-left: auto; }
+  .utv-options { margin-left: 0; }
+  #add-step, #recipes { padding-inline: 6px; }
+  #add-step span, #recipes span { display: none; }
+  .utv-pane-bar { gap: 5px; padding-inline: 9px; }
+  .utv-meta { padding-inline: 9px; }
+}
+@media (max-width: 374px) {
+  .utv .app-header-logo-badge { display: none; }
+  .utv-toolbar { gap: 4px 8px; }
+  .utv-direction button { padding-inline: 6px; }
+}
+
+/* A sequence appears only when there are steps to manage. */
+#sequence, #step-actions, #steps, .hex-pages, .dialog-title, #recipe-form,
+#recipe-list > div, #operation-list > div, #destinations {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#sequence {
+  order: 2;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 10px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-header-row);
+  font-size: var(--font-size-sm);
+}
+#steps {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 2px;
+}
+#steps button {
+  display: block;
+  flex-shrink: 0;
+  max-width: min(21rem, 74vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-sm);
+}
+#steps button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-muted);
+  color: var(--accent-text);
+}
+#step-actions { padding-left: 8px; border-left: 1px solid var(--border-default); }
+#step-remove:enabled:hover { color: var(--danger); }
+.utv-pane { container-type: inline-size; }
+.utv-pane-bar { flex-wrap: wrap; gap: 4px 8px; }
+.utv-pane-bar .btn { padding-inline: 8px; }
+@container (max-width: 462px) {
+  .utv-pane-bar #send span, .utv-pane-bar #open-file span { display: none; }
+  .utv-pane-bar .utv-actions { gap: 0; }
+  .utv-pane-bar .btn { padding-inline: 4px; }
+  .utv-pane-bar #output-state { padding-inline: 4px; }
+}
+@container (max-width: 370px) {
+  .utv-pane-bar #output-state { order: 2; }
+}
+#file-info {
+  padding: 5px 12px;
+  background: var(--accent-muted);
+  font-size: var(--font-size-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.utv-editors.dragging { outline: 3px solid var(--accent); outline-offset: -3px; }
+.binary { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.hex-character { display: block; width: 1ch; height: 0; }
+.binary pre, #preview-content {
+  padding: 12px;
+  flex: 1;
+  overflow: auto;
+  font: calc(var(--font-size-sm) * var(--text-scale, 1)) / 1.7 var(--font-mono);
+  background: var(--bg-content);
+  color: var(--text-primary);
+}
+.hex-pages:not(:empty) {
+  padding: 5px 8px;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--font-size-xs);
+}
+.hex-pages .btn:disabled { color: var(--text-disabled); }
+.utv-dialog {
+  margin: auto;
+  padding: 18px;
+  width: min(31rem, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  font: var(--font-size-sm)/1.55 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.utv-dialog.wide { width: min(52rem, calc(100% - 24px)); }
+.utv-dialog::backdrop { background: var(--modal-backdrop); }
+.dialog-title { justify-content: space-between; margin-bottom: 12px; }
+.dialog-title button { flex-shrink: 0; }
+.utv-dialog h2 { font-size: var(--font-size-lg); font-weight: 650; }
+.utv-dialog h3 { margin: 16px 0 8px; font-weight: 650; }
+.utv-dialog p:not(:empty) { margin: 10px 0; color: var(--text-secondary); }
+.utv-dialog #recipe-error { color: var(--danger); }
+.utv-dialog input, .utv-dialog select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  background: var(--bg-root);
+  border-radius: var(--radius-md);
+}
+#recipe-name, #recipe-list strong, #operation-list strong { flex: 1; min-width: 0; }
+#recipe-list > div, #operation-list > div {
+  padding: 7px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+#recipe-summary { list-style: decimal inside; padding: 8px 0 14px; }
+#destinations { flex-wrap: wrap; }
+#preview-content { max-height: 60dvh; white-space: pre-wrap; }
+#preview-content:has(+ #preview-pages:not(:empty)) { white-space: pre; }
+.query-table { overflow: auto; max-height: 58dvh; }
+.query-table table { width: 100%; text-align: left; }
+.query-table :is(td, th) { padding: 6px; border-bottom: 1px solid var(--border-default); }
+.query-table th { position: sticky; top: 0; background: var(--bg-toolbar); }
+.query-table td { font-family: var(--font-mono); white-space: pre-wrap; }
+.query-table td:last-child { width: 1%; }
+@media (max-width: 799px) {
+  #sequence { flex-direction: column; gap: 2px; padding: 2px 8px; }
+  #steps { width: 100%; flex: auto; }
+  #step-actions { border: none; padding: 0; justify-content: center; }
+  .utv-toolbar { column-gap: 6px; }
+  .utv .app-header { max-height: 55dvh; overflow-y: auto; }
+  .utv .app-header:has(#editor-options[aria-expanded="true"], .theme-toggle-btn[aria-expanded="true"]) {
+    overflow: visible;
+  }
+  .utv-dialog { padding: 12px; }
+  .utv-dialog input, .utv-dialog select { font-size: var(--font-size-lg); }
+  #operation-list > div { flex-wrap: wrap; }
+}
+@media (max-width: 374px) {
+  #run { min-width: 0; }
+  #run .ph { display: none; }
+  .utv-toolbar { column-gap: 4px; }
+}

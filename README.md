@@ -21,7 +21,7 @@ A collection of lightweight, **fully client-side** tools to edit, view, and form
 | **PDF Splitter** | Split PDF files into smaller documents based on custom page ranges. Private and fast, runs in the browser. |
 | **PDF → Markdown** | Convert PDFs to clean Markdown with extracted images. Auto-detects headers, footers, tables, and lists. |
 | **Diff Explorer** | Compare two files or text snippets side-by-side with character-level highlighting, move detection, and a live symbol outline. |
-| **Base64 & URL** | Encode and decode Base64 strings and URIs, with support for special characters. |
+| **Base64 & URL** | Convert Base64, Base64url, hex, URLs, JSON and HTML entities. Inspect query fields, save recipes and download decoded files. |
 | **Embedding API** | Embed tools into host web applications via iframe with two-way `postMessage` synchronization and streaming. |
 
 ## Features
@@ -33,6 +33,14 @@ A collection of lightweight, **fully client-side** tools to edit, view, and form
 - **VS Code Extension** — open `.md`, `.markdown`, and `.json` files directly in MD Explorer and JSON Viewer inside your editor.
 - **No build step** — plain HTML/CSS/JS. Serve the directory and you're done.
 - **Responsive UI** — works on desktop and mobile, with light/dark theming and Dylen design tokens.
+
+## Base64 & URL
+
+Paste text or open one file, then choose a format and an action. **Run** repeats the selected steps. **Live** is optional for text. Choose **Add step** to chain conversions and select a step to preview, disable, move or remove it.
+
+For example, paste `?tag=a&payload=eyJpZCI6NDJ9&tag=b`, choose **Inspect query** and use the payload row. Add **Base64 → Decode** and choose **Run** to see `{"id":42}`. **Open in** can send that result to JSON Explorer, MD Explorer or Diff Explorer in a fresh tab.
+
+**Recipes** save operations and field choices locally. **Save draft** stores both text panes in this browser. Unsaved input disappears on reload. Files are processed in memory, so available browser memory determines the practical file size. Binary output has a paged hex preview and a download button.
 
 ## Getting started
 

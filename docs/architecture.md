@@ -34,12 +34,18 @@ Dylen T2 is a zero-build, 100% client-side web toolkit and VS Code custom-editor
 | PDF Splitter | `pdf.html` | `src/tools/pdf/*`, `pdf-lib`, `vendor/pdfjs/*` |
 | PDF → Markdown | `pdf2md.html` | `src/tools/pdf2md/*`, `vendor/pdfjs/*`, JSZip |
 | Diff Explorer | `diff.html` | `src/tools/diff/*`, CodeMirror 6 + `diff-match-patch` |
-| Base64 & URI | `utv.html` | `src/tools/utv/*` |
+| Base64 & URL | `utv.html` | `src/tools/utv/*` |
 | Embedding API | `embed.html` | `src/shell/embed.css`, `src/shell/embed.js` |
 
 ## Embedding & Two-Way Sync
 
 Tools embedded inside iframes communicate with host applications over `window.postMessage` (supporting streaming chunks, ready signals, asset exports, and full sync). See [`docs/mdv-two-way-sync.md`](mdv-two-way-sync.md) and the interactive sandbox in [`embed.html`](../embed.html).
+
+## Base64 & URL
+
+The editor runs one local worker per conversion, query inspection, file read or step preview. Cancelling terminates that worker. Values are strings or byte arrays. Files are read in full. Invalid UTF-8 and data containing a zero byte stay in the binary viewer, which displays 256 bytes per page. Recipes contain only step options and field selections. Named text drafts are independent and saved on request.
+
+**Open in** creates a new same-origin tab. Standalone pages use a unique window name for isolated storage. Workspace reserves a fresh tab and keeps the pending transfer in memory. After the expected destination sends `ready`, it receives one `loadContent` message for JSON or Markdown, or `loadComparison` with `left` and `right` strings for Diff. The sender waits for `loadContentAck` and stops waiting after ten seconds. Cancellation cannot recall a delivery already sent. The destination uses its own local document storage. Workspace saves a generic title for these tabs.
 
 ## VS Code Custom Editor Architecture
 

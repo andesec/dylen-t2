@@ -1178,6 +1178,29 @@ window.addEventListener('themechange', applyEditorTheme);
   if (!loadFromStorage()) createEditors('', '');
   applyZoom();
 
+  const fromWorkspace = window.parent !== window && new URLSearchParams(location.search).get('from') === 'utv';
+  const sender = fromWorkspace ? window.parent : window.name.startsWith('tab_utv_') && window.opener;
+  if (sender && location.origin !== 'null' && !editorL.state.doc.length && !editorR.state.doc.length) {
+    const receive = event => {
+      const msg = event.data;
+      if (event.source !== sender || event.origin !== location.origin || msg?.type !== 'loadComparison') return;
+      window.removeEventListener('message', receive);
+      if (typeof msg.left !== 'string' || typeof msg.right !== 'string' ||
+          editorL.state.doc.length || editorR.state.doc.length) {
+        sender.postMessage({ type: 'error', code: 'load_failed' }, location.origin);
+        return;
+      }
+      document.getElementById('lbl-left').textContent = 'Input';
+      document.getElementById('lbl-right').textContent = 'Output';
+      createEditors(msg.left, msg.right);
+      saveToStorage();
+      sender.postMessage({ type: 'loadContentAck' }, location.origin);
+    };
+    window.addEventListener('message', receive);
+    setTimeout(() => window.removeEventListener('message', receive), 10000);
+    sender.postMessage({ type: 'ready' }, location.origin);
+  }
+
   if (window.parent && window.parent !== window) {
     const targetOrigin = window.location.origin && window.location.origin !== 'null'
       ? window.location.origin : '*';

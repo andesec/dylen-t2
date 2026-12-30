@@ -2,7 +2,7 @@
   "name": "dylen-t2",
   "displayName": "Dylen T2 — MD & JSON Explorer",
   "description": "Beautiful, private Markdown and JSON viewers & editors right inside VS Code — live preview, math, diagrams, interactive JSON tree, one-click repair, and automatic theme sync.",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "publisher": "dylen",
   "author": {
     "name": "Nasir Devlani",

@@ -2,6 +2,13 @@
 
 All notable updates to Dylen T2 are listed here. Release notes focused on the VS Code extension are also available in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md).
 
+## 1.7.0
+
+- **Chain conversions in Base64 & URL.** Inspect a link, select a query field and add steps to decode or format its value. Preview, reorder and save steps as a reusable recipe.
+- **Convert text and files.** Work with Base64url, hex, HTML entities, JSON strings and distinct URL formats. Download decoded files and inspect binary data in a paged hex viewer.
+- **Open results in other tools.** Send text to JSON Explorer or MD Explorer, or compare it with the original in Diff Explorer. Each opens in a fresh tab.
+- **Control editing and storage.** Resize the panes, adjust zoom, enable Live conversion or run manually. Use Save draft to keep text across reloads. Earlier automatic saves are available under Drafts.
+
 ## 1.6.1
 
 - **Keep JSON values intact.** Pasting preserves quoted strings. Format preserves large numbers and repeated fields. Tree View warns when it rounds numbers or hides repeated fields.

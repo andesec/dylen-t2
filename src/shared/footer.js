@@ -1,4 +1,4 @@
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.7.0';
 
 function buildFooterVersion() {
 	const version = document.createElement('span');

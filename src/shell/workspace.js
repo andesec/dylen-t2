@@ -332,7 +332,13 @@
 
     function saveState() {
       const stateToSave = {
-        tabs: tabs.map(t => ({ id: t.id, url: t.url, title: t.title, assignedName: t.assignedName, icon: t.icon, bg: t.bg })),
+        // Viewers can derive live titles from the user's document. Keep
+        // converted values out of the saved list, even after a reload.
+        tabs: tabs.map(t => ({
+          id: t.id, url: t.url, assignedName: t.assignedName, icon: t.icon, bg: t.bg,
+          title: new URLSearchParams(t.url.split('?')[1]).get('from') === 'utv'
+            ? t.assignedName || getToolInfo(t.url)?.name : t.title
+        })),
         activeTabId: activeTabId
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
@@ -362,6 +368,11 @@
       const idx = tabs.findIndex(t => t.id === id);
       if (idx === -1) return;
       
+      finishConversion(id, 'The new tab closed. Retry or copy the output.');
+      for (const [target, job] of conversions) {
+        if (job.sourceId === id) finishConversion(target, 'Source closed.');
+      }
+
       // Cleanup localStorage for this tab's tool data
       const tabSuffix = `_tab_${id}`;
       for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -583,10 +594,92 @@
       });
     }
 
+    // Conversion handoffs live only in memory. Bind both ends to their exact
+    // iframe and document so navigation or delayed ready events cannot retarget them.
+    const conversions = new Map();
+
+    function frameAt(frame, page) {
+      return frame?.isConnected && frame.contentDocument?.location.pathname === new URL(page, location.href).pathname;
+    }
+
+    function finishConversion(id, error) {
+      const job = conversions.get(id);
+      if (!job) return;
+      clearTimeout(job.timer);
+      conversions.delete(id);
+      if (!frameAt(job.sender, 'utv.html')) return;
+      job.sender.contentWindow.postMessage({ type: 'conversionStatus', id: job.request, error }, POST_TARGET_ORIGIN);
+      if (!error && activeTabId === job.sourceId) activateTab(id);
+    }
+
+    function conversionMessage(event, data) {
+      const sender = Array.from(document.querySelectorAll('.workspace-iframe')).find(f => f.contentWindow === event.source);
+      if (!sender || event.origin === 'null') return;
+      const sourceId = Number(sender.id.slice('iframe-'.length));
+      if (data.type === 'openConversion') {
+        if (!frameAt(sender, 'utv.html') || !['jsv.html', 'mdv.html', 'diff.html'].includes(data.tool)) return;
+        if (data.payload?.type !== (data.tool === 'diff.html' ? 'loadComparison' : 'loadContent')) return;
+        if (tabs.length >= MAX_TABS) {
+          sender.contentWindow.postMessage({ type: 'conversionStatus', id: data.id,
+            error: 'Workspace is full. Close a tab and retry, or copy the output.' }, POST_TARGET_ORIGIN);
+          return;
+        }
+        let id;
+        try {
+          // Another window may have left documents above our highest tab ID.
+          const keys = Object.keys(localStorage);
+          while (keys.some(key => key.endsWith('_tab_' + tabIdCounter))) tabIdCounter++;
+          id = tabIdCounter;
+          const job = { sender, sourceId, request: data.id, tool: data.tool, payload: data.payload };
+          conversions.set(id, job);
+          job.timer = setTimeout(() => finishConversion(id, 'The new tab did not confirm. Check it before retrying.'), 10000);
+          createTab(data.tool + '?from=utv', TOOL_MAP[data.tool].name);
+          activateTab(sourceId);
+        } catch (err) {
+          console.error('[workspace] Could not open the conversion', err);
+          const error = 'Workspace could not open a tab. Check site storage or copy the result manually.';
+          if (id === undefined) {
+            sender.contentWindow.postMessage({ type: 'conversionStatus', id: data.id, error }, POST_TARGET_ORIGIN);
+          } else {
+            finishConversion(id, error);
+            if (!document.getElementById('iframe-' + id)) {
+              tabs = tabs.filter(t => t.id !== id);
+              activeTabId = sourceId;
+              renderTabs();
+            }
+          }
+        }
+        return;
+      }
+      if (data.type === 'cancelConversion') {
+        for (const [id, job] of conversions) {
+          if (job.sender === sender && job.request === data.id) {
+            clearTimeout(job.timer);
+            conversions.delete(id);
+          }
+        }
+        return;
+      }
+      const job = conversions.get(sourceId);
+      if (!job || !frameAt(sender, job.tool) || !frameAt(job.sender, 'utv.html')) return;
+      if (data.type === 'ready' && job.payload) {
+        event.source.postMessage(job.payload, POST_TARGET_ORIGIN);
+        job.payload = null;
+      } else if (data.type === 'loadContentAck' && !job.payload) {
+        finishConversion(sourceId);
+      } else if (data.type === 'error') {
+        finishConversion(sourceId, 'Could not load the result. Try again or copy it manually.');
+      }
+    }
+
     window.addEventListener('message', (event) => {
       if (event.origin !== window.location.origin) return;
       const data = event.data;
       if (!data || typeof data !== 'object') return;
+
+      if (['openConversion', 'cancelConversion', 'ready', 'loadContentAck', 'error'].includes(data.type)) {
+        conversionMessage(event, data);
+      }
 
       // ── openMdPreview: any iframe asking us to open a new mdv tab ──
       if (data.type === 'openMdPreview') {

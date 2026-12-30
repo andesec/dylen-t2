@@ -47,6 +47,8 @@
 					version: syncVersion
 				});
 			}, 50);
+		} else if (window.opener && window.name.startsWith('tab_utv_') && location.origin !== 'null') {
+			window.opener.postMessage({ type: 'ready' }, location.origin);
 		}
 
 		// Shared origin resolution for the postMessage sync API. Default syncTargetOrigin

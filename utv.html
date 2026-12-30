@@ -2,148 +2,226 @@
 <html lang="en">
 
 <head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-	<title>Base64 & URL — Dylen T2</title>
-	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-	<meta http-equiv="Pragma" content="no-cache" />
-	<meta http-equiv="Expires" content="0" />
-	<link rel="icon" type="image/png" href="assets/brand/favicon.png">
-	<link rel="icon" href="assets/brand/favicon.ico">
-	<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png?v=4">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="vendor/tailwind.min.css">
-	<link rel="stylesheet" href="src/shared/theme.css">
-	<script src="src/shared/theme.js"></script>
-	<link rel="stylesheet" href="src/tools/utv/utv.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Base64 &amp; URL — Dylen T2</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="icon" type="image/png" href="assets/brand/favicon.png">
+  <link rel="icon" href="assets/brand/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png?v=4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/tailwind.min.css">
+  <link rel="stylesheet" href="src/shared/theme.css">
+  <script src="src/shared/theme.js"></script>
+  <link rel="stylesheet" href="src/tools/utv/utv.css">
+  <link rel="stylesheet" href="src/tools/utv/utv-drafts.css">
+  <style id="utv-sizing">
+    .utv-editors { --input-share: 50%; --text-scale: 1; }
+  </style>
 </head>
 
-<body class="h-screen flex flex-col overflow-hidden transition-colors duration-200">
-	<header class="app-header z-50 shrink-0">
-		<div class="app-header-row">
-			<!-- Left Edge: Home navigation icon -->
-			<div class="flex items-center gap-2">
-				<a href="index.html" class="btn-icon" title="Home" aria-label="Home">
-					<i class="ph ph-house text-base"></i>
-				</a>
-			</div>
+<body class="utv">
+  <header class="app-header">
+    <div class="app-header-row">
+      <a href="index.html" class="btn-icon" title="Home" aria-label="Home">
+        <i class="ph ph-house" aria-hidden="true"></i>
+      </a>
+      <div class="app-header-row-center">
+        <div class="app-header-logo-badge tool-bg-utv"><i class="ph ph-arrows-left-right" aria-hidden="true"></i></div>
+        <h1>Base64 &amp; URL</h1>
+      </div>
+      <div class="utv-actions">
+        <button id="save-draft" class="btn btn-ghost" aria-label="Save draft" title="Save draft on this device">
+          <i class="ph ph-floppy-disk" aria-hidden="true"></i><span>Save draft</span>
+        </button>
+        <button id="drafts" class="btn btn-ghost" aria-label="Drafts" title="Restore or delete drafts">
+          <i class="ph ph-folder-open" aria-hidden="true"></i><span>Drafts</span>
+        </button>
+        <button id="clear-all" class="btn btn-ghost" aria-label="Clear all" title="Clear input and output">
+          <i class="ph ph-trash" aria-hidden="true"></i><span>Clear all</span>
+        </button>
+        <div class="theme-dropdown-wrapper">
+          <button class="theme-toggle-btn btn-icon" title="Change theme" aria-label="Change theme" aria-haspopup="menu" aria-expanded="false">
+            <i class="ph ph-palette" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
 
-			<!-- Center: Tool Logo Badge + Tool Title -->
-			<div class="app-header-row-center">
-				<div class="app-header-logo-badge utv-logo-badge">
-					<i class="ph ph-arrows-left-right text-lg text-white"></i>
-				</div>
-				<h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--text-primary)]">Base64 &amp; URL</h1>
-			</div>
+    <div class="utv-toolbar" role="group" aria-label="Conversion controls">
+      <div class="utv-conversion">
+        <div class="utv-format">
+          <select id="format" aria-label="Conversion format">
+            <optgroup label="Base64">
+              <option value="base64">Base64</option>
+              <option value="base64url">Base64url</option>
+            </optgroup>
+            <optgroup label="URL">
+              <option value="component">URL component</option>
+              <option value="full">Full URL</option>
+              <option value="form">Form field</option>
+              <option value="query">Inspect query</option>
+            </optgroup>
+            <optgroup label="Developer tools">
+              <option value="hex">Hex</option>
+              <option value="json">JSON</option>
+              <option value="string">JSON string</option>
+              <option value="html">HTML entities</option>
+            </optgroup>
+            <option value="escapes">Escapes</option>
+          </select>
+          <i class="ph ph-caret-down" aria-hidden="true"></i>
+        </div>
+        <div class="utv-direction">
+          <button id="encode" aria-pressed="false" disabled>Encode</button>
+          <button id="decode" aria-pressed="false" disabled>Decode</button>
+          <button id="resolve" hidden disabled>Resolve escapes</button>
+        </div>
+      </div>
+      <label id="padding-control" class="utv-toggle" title="Include trailing = signs when encoding Base64">
+        <input id="padding" type="checkbox" checked>Padding
+      </label>
+      <label class="utv-toggle" title="Run the selected conversion as you type">
+        <input id="live" type="checkbox">Live
+      </label>
+      <button id="run" class="btn btn-primary" title="Run conversion (Ctrl or ⌘ + Enter)" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>
+        <i class="ph ph-play" aria-hidden="true"></i><i class="ph ph-stop" aria-hidden="true"></i>
+        <span id="run-label">Run</span>
+      </button>
+      <button id="add-step" class="btn btn-ghost" title="Add step" aria-label="Add step"><i class="ph ph-plus" aria-hidden="true"></i><span>Add step</span></button>
+      <button id="recipes" class="btn btn-ghost" title="Save or load recipes" aria-label="Recipes"><i class="ph ph-bookmark" aria-hidden="true"></i><span>Recipes</span></button>
+      <div class="utv-options">
+        <button id="editor-options" class="btn-icon" title="Editor options" aria-label="Editor options" aria-expanded="false" aria-controls="editor-settings">
+          <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>
+        </button>
+        <div id="editor-settings" role="group" aria-label="Editor options">
+          <label class="utv-toggle"><input id="wrap" type="checkbox" checked>Word wrap</label>
+          <div class="utv-zoom" role="group" aria-label="Text size">
+            <button id="zoom-out" title="Zoom out" aria-label="Zoom out"><i class="ph ph-magnifying-glass-minus" aria-hidden="true"></i></button>
+            <button id="zoom-level" title="Reset text size to 100%">100%</button>
+            <button id="zoom-in" title="Zoom in" aria-label="Zoom in"><i class="ph ph-magnifying-glass-plus" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="sequence" hidden>
+      <div id="steps" role="group" aria-label="Select a step to edit"></div>
+      <div id="step-actions">
+        <label class="utv-toggle"><input type="checkbox" id="step-enabled">Enabled</label>
+        <button id="step-preview" class="btn btn-ghost" title="Preview through this step"><i class="ph ph-eye" aria-hidden="true"></i>Preview</button>
+        <button id="step-up" class="btn-icon" aria-label="Move step earlier" title="Move earlier"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+        <button id="step-down" class="btn-icon" aria-label="Move step later" title="Move later"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+        <button id="step-remove" class="btn-icon" aria-label="Remove step" title="Remove step"><i class="ph ph-trash" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </header>
 
-			<!-- Right Edge: Theme & Quick Actions -->
-			<div class="flex items-center gap-1.5 justify-end">
-				<div class="theme-dropdown-wrapper">
-					<button class="theme-toggle-btn btn-icon" title="Change theme" aria-label="Change theme">
-						<i class="ph ph-palette text-base"></i>
-					</button>
-				</div>
-				<button onclick="clearText('input'); clearText('output')" class="btn btn-sm" title="Clear all input and output fields">
-					<i class="ph ph-trash text-base"></i>
-					<span class="btn-text">Clear All</span>
-				</button>
-				<button onclick="copyOutput()" class="btn btn-primary btn-sm" title="Copy output text to clipboard">
-					<i class="ph ph-copy text-base"></i>
-					<span class="btn-text">Copy Output</span>
-				</button>
-			</div>
-		</div>
+  <main class="utv-editors">
+    <section id="input-pane" class="utv-pane" aria-labelledby="input-label" tabindex="-1">
+      <div class="utv-pane-bar">
+        <label id="input-label" for="input">Input</label>
+        <button id="jump-output" class="btn btn-ghost" aria-label="Jump to output" title="Jump to output">
+          <i class="ph ph-arrow-down" aria-hidden="true"></i><span>Output</span>
+        </button>
+        <div class="utv-actions">
+          <button id="clear-input" class="btn-icon" title="Clear input" aria-label="Clear input"><i class="ph ph-x" aria-hidden="true"></i></button>
+          <input type="file" id="source-file" hidden>
+          <button id="open-file" class="btn btn-ghost" title="Open one file" aria-label="Open file"><i class="ph ph-folder-open" aria-hidden="true"></i><span>Open</span></button>
+          <button id="paste" class="btn btn-ghost"><i class="ph ph-clipboard-text" aria-hidden="true"></i>Paste</button>
+        </div>
+      </div>
+      <div id="file-info" hidden></div>
+      <p id="input-error" role="alert" hidden></p>
+      <textarea id="input" wrap="soft" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"
+        aria-describedby="storage-note input-error" placeholder="Paste or type text here…"></textarea>
+      <div class="binary" id="input-binary" hidden>
+        <pre id="input-hex" tabindex="0" aria-label="Input hex preview"></pre>
+        <div class="hex-pages" id="input-pages"></div>
+      </div>
+      <div class="utv-meta">
+        <span id="input-count"></span>
+        <span id="storage-note">Unsaved text clears on reload</span>
+      </div>
+    </section>
 
-		<!-- Sub-Toolbar (Row 2) -->
-		<div class="app-header-toolbar">
-			<div class="toolbar-pinned-left">
-				<button onclick="swap()" class="btn-icon" title="Swap Input and Output" aria-label="Swap Input and Output">
-					<i class="ph ph-arrows-down-up text-base"></i>
-				</button>
-			</div>
+    <div class="utv-divider">
+      <div id="splitter" role="separator" tabindex="0" aria-label="Resize input pane" aria-controls="input-pane"
+        aria-orientation="vertical" aria-valuemin="30" aria-valuemax="70" aria-valuenow="50"
+        title="Drag or use the arrow keys to resize. Double-click to reset."></div>
+      <button id="swap" class="btn-icon" aria-label="Swap input and output" title="Swap input and output" disabled>
+        <i class="ph ph-arrows-left-right" aria-hidden="true"></i>
+      </button>
+    </div>
 
-			<div class="toolbar-middle-scroll">
-				<button onclick="transform('b64e')" class="btn btn-sm" title="Base64 Encode input text">
-					<i class="ph ph-lock-key text-base text-[var(--accent-text)]"></i>
-					<span class="btn-text">Base64 Encode</span>
-				</button>
-				<button onclick="transform('b64d')" class="btn btn-sm" title="Base64 Decode input text">
-					<i class="ph ph-lock-key-open text-base text-[var(--accent-text)]"></i>
-					<span class="btn-text">Base64 Decode</span>
-				</button>
-				<button onclick="transform('urie')" class="btn btn-sm" title="URI Encode input text">
-					<i class="ph ph-link text-base text-[var(--info)]"></i>
-					<span class="btn-text">URI Encode</span>
-				</button>
-				<button onclick="transform('urid')" class="btn btn-sm" title="URI Decode input text">
-					<i class="ph ph-link-break text-base text-[var(--info)]"></i>
-					<span class="btn-text">URI Decode</span>
-				</button>
-				<button onclick="transform('resolve')" class="btn btn-sm" title="Resolve Unicode and escape sequences">
-					<i class="ph ph-magic-wand text-base text-[var(--warning)]"></i>
-					<span class="btn-text">Resolve Escapes</span>
-				</button>
-			</div>
+    <section id="output-pane" class="utv-pane" aria-labelledby="output-label" tabindex="-1">
+      <div class="utv-pane-bar">
+        <label id="output-label" for="output">Output</label>
+        <span id="output-state" role="status" data-state="empty"></span>
+        <div class="utv-actions">
+          <button id="clear-output" class="btn-icon" title="Clear output" aria-label="Clear output"><i class="ph ph-x" aria-hidden="true"></i></button>
+          <button id="send" class="btn btn-ghost" title="Open in another tool" aria-label="Open in another tool" disabled><i class="ph ph-arrow-square-out" aria-hidden="true"></i><span>Open in</span></button>
+          <button id="download" class="btn-icon" aria-label="Download output" title="Download output" disabled><i class="ph ph-download-simple" aria-hidden="true"></i></button>
+          <button id="copy" class="btn btn-ghost" disabled><i class="ph ph-copy" aria-hidden="true"></i>Copy</button>
+        </div>
+      </div>
+      <textarea id="output" wrap="soft" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"
+        aria-describedby="output-state" placeholder="Your result will appear here…"></textarea>
+      <div class="binary" id="output-binary" hidden>
+        <pre id="output-hex" tabindex="0" aria-label="Output hex preview"></pre>
+        <div class="hex-pages" id="output-pages"></div>
+      </div>
+      <div class="utv-meta">
+        <span id="output-count"></span>
+        <button id="jump-input" class="btn btn-ghost"><i class="ph ph-arrow-up" aria-hidden="true"></i>Back to input</button>
+      </div>
+    </section>
+  </main>
 
-			<div class="toolbar-pinned-right">
-				<button onclick="pasteText('input')" class="btn btn-sm" title="Paste text from clipboard into input">
-					<i class="ph ph-clipboard-text text-base"></i>
-					<span class="btn-text">Paste</span>
-				</button>
-			</div>
-		</div>
-	</header>
+  <dialog id="inspect-dialog" class="utv-dialog wide" aria-labelledby="inspect-title">
+    <form method="dialog" class="dialog-title"><h2 id="inspect-title">Inspect query</h2><button aria-label="Close" class="btn-icon"><i class="ph ph-x" aria-hidden="true"></i></button></form>
+    <label>Decode fields as <select id="query-mode"><option value="form">Form field (+ means space)</option><option value="component">URL component (+ stays +)</option></select></label>
+    <p id="query-status" role="status"></p>
+    <div class="query-table"><table><thead><tr><th>Raw pair</th><th>Field</th><th>Decoded value</th><th>Action</th></tr></thead><tbody id="query-rows"></tbody></table></div>
+  </dialog>
+  <dialog id="recipe-dialog" class="utv-dialog" aria-labelledby="recipe-title">
+    <form method="dialog" class="dialog-title"><h2 id="recipe-title">Recipes</h2><button aria-label="Close" class="btn-icon"><i class="ph ph-x" aria-hidden="true"></i></button></form>
+    <p>Save steps and options in this browser. Input, output and file names stay out of the recipe.</p>
+    <ol id="recipe-summary"></ol>
+    <form id="recipe-form"><input type="text" id="recipe-name" placeholder="Recipe name" aria-label="Recipe name" autocomplete="off" required><button class="btn btn-primary">Save recipe</button></form>
+    <p role="alert" id="recipe-error"></p>
+    <h3>Saved recipes</h3><div id="recipe-list"></div>
+  </dialog>
+  <dialog id="add-dialog" class="utv-dialog" aria-labelledby="add-title">
+    <form method="dialog" class="dialog-title"><h2 id="add-title">Add a step</h2><button aria-label="Close" class="btn-icon"><i class="ph ph-x" aria-hidden="true"></i></button></form>
+    <div id="operation-list"></div>
+  </dialog>
+  <dialog id="preview-dialog" class="utv-dialog wide" aria-labelledby="preview-title">
+    <form method="dialog" class="dialog-title"><h2 id="preview-title">Step preview</h2><button aria-label="Close" class="btn-icon"><i class="ph ph-x" aria-hidden="true"></i></button></form>
+    <p id="preview-status" role="status"></p><pre id="preview-content"></pre><div id="preview-pages" class="hex-pages"></div>
+  </dialog>
+  <dialog id="send-dialog" class="utv-dialog" aria-labelledby="send-title">
+    <form method="dialog" class="dialog-title"><h2 id="send-title">Open in a new tab</h2><button aria-label="Close" class="btn-icon"><i class="ph ph-x" aria-hidden="true"></i></button></form>
+    <p>The destination saves a copy in this browser. Existing documents stay open.</p>
+    <div id="destinations">
+      <button class="btn" data-tool="jsv.html">JSON Explorer</button>
+      <button class="btn" data-tool="mdv.html">MD Explorer</button>
+      <button class="btn" data-tool="diff.html">Compare with input</button>
+    </div>
+    <p id="send-status" role="status"></p>
+    <button id="cancel-send" class="btn" hidden>Cancel</button>
+  </dialog>
 
-	<!-- Main Layout -->
-	<main class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[var(--bg-root)]">
-		<div class="max-w-6xl mx-auto space-y-6">
-			<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 relative">
-				<!-- Input Panel -->
-				<section class="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl p-4 sm:p-5 flex flex-col gap-3">
-					<div class="flex items-center justify-between">
-						<div class="flex items-center gap-2">
-							<i class="ph ph-text-align-left text-sm text-[var(--text-tertiary)]"></i>
-							<h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Input</h2>
-						</div>
-						<div class="flex items-center gap-2">
-							<button onclick="clearText('input')" class="btn btn-ghost btn-sm text-xs text-[var(--text-tertiary)] hover:text-[var(--danger)]">Clear</button>
-							<button onclick="pasteText('input')" class="btn btn-ghost btn-sm text-xs text-[var(--accent-text)]">Paste</button>
-						</div>
-					</div>
-					<textarea id="input" class="w-full h-80 sm:h-[calc(100vh-280px)] p-3 rounded-lg font-mono text-sm leading-relaxed bg-[var(--code-bg)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none" placeholder="Paste or type text here..."></textarea>
-				</section>
-
-				<!-- Swap Overlay Button -->
-				<div class="flex lg:flex-col items-center justify-center gap-4 lg:absolute lg:inset-y-0 lg:left-1/2 lg:-translate-x-1/2 z-10 py-2 lg:py-0 pointer-events-none">
-					<button onclick="swap()" class="pointer-events-auto btn-icon bg-[var(--bg-surface-raised)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] shadow-lg rounded-full w-10 h-10 text-[var(--accent-text)] transition-transform active:scale-95 flex items-center justify-center" title="Swap Input and Output">
-						<i class="ph ph-arrows-down-up text-lg"></i>
-					</button>
-				</div>
-
-				<!-- Output Panel -->
-				<section class="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl p-4 sm:p-5 flex flex-col gap-3">
-					<div class="flex items-center justify-between">
-						<div class="flex items-center gap-2">
-							<i class="ph ph-check-circle text-sm text-[var(--text-tertiary)]"></i>
-							<h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Output</h2>
-						</div>
-						<div class="flex items-center gap-2">
-							<button onclick="clearText('output')" class="btn btn-ghost btn-sm text-xs text-[var(--text-tertiary)] hover:text-[var(--danger)]">Clear</button>
-							<button onclick="copyOutput()" class="btn btn-ghost btn-sm text-xs text-[var(--accent-text)]">Copy</button>
-						</div>
-					</div>
-					<textarea id="output" class="w-full h-80 sm:h-[calc(100vh-280px)] p-3 rounded-lg font-mono text-sm leading-relaxed bg-[var(--code-bg)] border border-[var(--border-default)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] transition-colors resize-none" placeholder="Result will appear here..."></textarea>
-				</section>
-			</div>
-		</div>
-	</main>
-
-	<div id="toast" class="toast">Copied to clipboard!</div>
-
-	<script src="src/tools/utv/utv-app.js"></script>
-	<script src="src/shared/footer.js"></script>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="src/tools/utv/utv-layout.js"></script>
+  <script src="src/tools/utv/utv-drafts.js"></script>
+  <script src="src/tools/utv/utv-steps.js"></script>
+  <script src="src/tools/utv/utv-files.js"></script>
+  <script src="src/tools/utv/utv-send.js"></script>
+  <script src="src/tools/utv/utv-app.js"></script>
+  <script src="src/shared/footer.js"></script>
 </body>
-
 </html>

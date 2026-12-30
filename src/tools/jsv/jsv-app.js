@@ -1588,6 +1588,8 @@
 						version: syncVersion
 					});
 				}, 50);
+			} else if (window.opener && window.name.startsWith('tab_utv_') && location.origin !== 'null') {
+				window.opener.postMessage({ type: 'ready' }, location.origin);
 			}
 			updateTabTitle();
 			updateFooterInfo();
@@ -1795,8 +1797,8 @@
 			try {
 				// Update state
 				currentFileName = filename;
-				const normalizedText = unwrapEmbeddedContent(text);
-				const cleanedText = cleanLiteralNewlinesIfJson(normalizedText, filename);
+				const cleanedText = msg.options?.preserveText && event.origin === location.origin
+					? text : cleanLiteralNewlinesIfJson(unwrapEmbeddedContent(text), filename);
 				instances[currentInstance].content = cleanedText;
 				instances[currentInstance].fileName = filename;
 

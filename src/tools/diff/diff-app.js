@@ -2,7 +2,8 @@
 
 const {
   EditorView, EditorState, basicSetup, Compartment,
-  oneDark,
+  oneDark, defaultHighlightStyle, oneDarkHighlightStyle,
+  language: languageFacet, syntaxTree, highlightTree,
   javascript, json, python, markdown, css, html, sql, xml,
   diff_match_patch,
   Decoration, WidgetType, StateEffect, StateField, StreamLanguage,
@@ -393,7 +394,7 @@ function runDiff() {
 
 function showLayout(layout, docs) {
   const old = review?.changes[active];
-  review = { ...layout, docs, marks: [new Map(), new Map()] };
+  review = { ...layout, docs, marks: [new Map(), new Map()], syntax: [] };
   active = 0;
   if (old) {
     const distance = block => Math.abs(block.start[0] - old.start[0]) + Math.abs(block.start[1] - old.start[1]);
@@ -493,8 +494,56 @@ function paint() {
   queueAlignment();
 }
 
-function renderUnified() {
+// Parse each source independently so removed lines and folds never change
+// the syntax of the other side. Reuse tokens across worker batches and folds.
+function unifiedTokens(view, side) {
+  const { state } = view;
+  const language = state.facet(languageFacet);
+  if (!language) return [];
+  const style = state.facet(EditorView.darkTheme) ? oneDarkHighlightStyle : defaultHighlightStyle;
+  const cached = review.syntax[side];
+  if (cached?.language === language && cached.style === style) return cached.tokens;
+
+  const tokens = [];
+  try {
+    const doc = review.docs[side];
+    // Stream modes may skip offscreen ranges even in a full-length editor tree.
+    let tree = syntaxTree(state);
+    if (language instanceof StreamLanguage || tree.length !== doc.length) {
+      tree = language.parser.parse(doc.toString());
+    }
+    highlightTree(tree, style, (from, to, cls) => tokens.push({ from, to, cls }));
+  } catch (error) {
+    console.error('Unified syntax highlighting failed', error);
+    tokens.length = 0;
+    showToast('Could not highlight the code. Your changes are still visible.');
+  }
+  review.syntax[side] = { language, style, tokens };
+  return tokens;
+}
+
+// Each side is rendered in document order. Clip tokens at line and edit
+// boundaries so a single edit can wrap several colors or split a token.
+function unifiedText(tokens) {
   const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let index = 0;
+  return (line, from, to) => {
+    let html = '';
+    while (from < to) {
+      while (index < tokens.length && tokens[index].to <= from) index++;
+      const token = tokens[index];
+      const styled = token && token.from <= from;
+      const end = Math.min(to, styled ? token.to : token?.from ?? to);
+      const text = escape(line.text.slice(from - line.from, end - line.from));
+      html += styled ? `<span class="${token.cls}">${text}</span>` : text;
+      from = end;
+    }
+    return html;
+  };
+}
+
+function renderUnified() {
+  const writers = [editorL, editorR].map((view, side) => unifiedText(unifiedTokens(view, side)));
   let html = '';
   for (const block of review.blocks) {
     if (block.changed) html += `<section data-change="${block.index}">`;
@@ -509,13 +558,14 @@ function renderUnified() {
         const line = review.docs[side].line(n);
         const prefix = !block.changed ? ' ' : review.moved[side].has(n) ? '⇕' : side ? '+' : '−';
         html += `<div data-line="${side}-${n}" class="diff-row ${lineClass(block, side, n)}"><span class="diff-prefix">${prefix}</span>`;
-        let pos = 0;
+        const write = writers[side];
+        let pos = line.from;
         for (const [from, to] of review.marks[side].get(n) || []) {
-          html += escape(line.text.slice(pos, from - line.from));
-          html += `<span class="${markClass(side, from, to)}">${escape(line.text.slice(from - line.from, to - line.from))}</span>`;
-          pos = to - line.from;
+          html += write(line, pos, from);
+          html += `<span class="${markClass(side, from, to)}">${write(line, from, to)}</span>`;
+          pos = to;
         }
-        html += escape(line.text.slice(pos)) + '</div>';
+        html += write(line, pos, line.to) + '</div>';
       }
     }
     if (block.changed) html += '</section>';
@@ -1008,6 +1058,7 @@ document.getElementById('btn-typeset').onclick = () => {
 languageSelect.onchange = () => {
   currentLang = languageSelect.value;
   updateLanguages(editorL.state.doc.toString(), editorR.state.doc.toString());
+  if (viewMode === 'unified' && review && !pending) renderUnified();
   saveToStorage();
 };
 
@@ -1159,6 +1210,7 @@ function applyEditorTheme() {
   const t = theme();
   editorL?.dispatch({ effects: themeL.reconfigure(t) });
   editorR?.dispatch({ effects: themeR.reconfigure(t) });
+  if (viewMode === 'unified' && review && !pending) renderUnified();
   
   const isDarkMode = isDark();
   [editorL, editorR].forEach(ed => {

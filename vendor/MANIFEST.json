@@ -198,9 +198,9 @@
         "vendor/codemirror/cm-md-bundle.js": "f594cba9fad6be88192e4e2887ec04e7d8726d85f7ef9963cc977367a3a2ec87",
         "vendor/codemirror/cm-js-bundle.js": "2ff7daf68eec4993e346705c53d6d241ad12f91ccc3158695554a5a8af238924",
         "vendor/codemirror/diff-match-patch.min.js": "88e517aa97abc60fd6b0f836b74ded8c7d72f945498c8f91c8c1cb115e767fb5",
-        "vendor/codemirror/cm-diff-bundle.js": "e4875e96c9ea57f7e9b52b6338ef9e9f398a380aae005b7ef91bf4d707a0133e"
+        "vendor/codemirror/cm-diff-bundle.js": "8df155b4b5ad4e9f0095f4f42fe85aee68992be8393746c931d47a7a51ee83ba"
       },
-      "notes": "Rebuilt with esbuild@0.28.2 (--bundle --minify --format=iife --target=es2020) preserving exact window.CM_MD (4 keys), window.CM_JS (13 keys), and window.CM_DIFF (30 keys) global interfaces with single @codemirror/state and @codemirror/view instances. The diff worker uses a separate build of diff-match-patch@1.0.5 index.js with the same flags and --global-name=DiffMatchPatch."
+      "notes": "Rebuilt with esbuild@0.28.2 (--bundle --minify --format=iife --target=es2020) exposing window.CM_MD (4 keys), window.CM_JS (13 keys), and window.CM_DIFF (35 keys) with single @codemirror/state and @codemirror/view instances. For Unified view, the diff bundle also exports language, syntaxTree and defaultHighlightStyle from @codemirror/language, highlightTree from @lezer/highlight and oneDarkHighlightStyle from @codemirror/theme-one-dark. The diff worker uses a separate build of diff-match-patch@1.0.5 index.js with the same flags and --global-name=DiffMatchPatch."
     },
     {
       "name": "@codemirror/legacy-modes",

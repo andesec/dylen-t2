@@ -2,6 +2,10 @@
 
 All notable updates to Dylen T2 are listed here. Release notes focused on the VS Code extension are also available in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md).
 
+## 1.7.1
+
+- **Syntax highlighting in Unified view.** Diff Explorer now colors code using the automatically detected language or your manual selection. Line and word changes stay highlighted in both light and dark themes.
+
 ## 1.7.0
 
 - **Chain conversions in Base64 & URL.** Inspect a link, select a query field and add steps to decode or format its value. Preview, reorder and save steps as a reusable recipe.

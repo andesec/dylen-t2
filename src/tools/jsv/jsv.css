@@ -403,7 +403,36 @@
 	background: linear-gradient(to bottom right, rgb(234, 179, 8), rgb(234, 88, 12));
 }
 
-.jsv-btn-source {
+#editor.wrap-lines .cm-content {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+#json-review {
+	max-width: 760px;
+}
+
+#json-review pre {
+	max-height: 28vh;
+	overflow: auto;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	background: var(--bg-root);
+	color: var(--text-primary);
+	padding: 1rem;
+	border: 1px solid var(--border-default);
+	border-radius: var(--radius-md);
+}
+
+#json-review mark {
+	background: var(--bg-surface-hover);
+	color: var(--text-primary);
+	text-decoration: underline var(--accent) 2px;
+}
+
+.json-tree-warning {
+	padding: 0.75rem;
 	color: var(--warning);
 }
 

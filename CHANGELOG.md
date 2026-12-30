@@ -2,6 +2,14 @@
 
 All notable updates to Dylen T2 are listed here. Release notes focused on the VS Code extension are also available in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md).
 
+## 1.6.1
+
+- **Keep JSON values intact.** Pasting preserves quoted strings. Format preserves large numbers and repeated fields. Tree View warns when it rounds numbers or hides repeated fields.
+- **Review repairs before applying them.** Format flags invalid JSON. Fix/Clean JSON previews the proposed change and leaves the original untouched if repair fails.
+- **Keep edits and undo history.** Unescape Newlines opens a read-only preview. Switching word wrap or themes preserves Undo.
+- **Browse large collections.** Tree View displays up to 200 entries at a time in each branch. Choose Show more to load the next group.
+- **Reset scratchpads safely.** New asks before clearing a nonempty scratchpad and resets the tree with the editor.
+
 ## 1.6.0
 
 - **Review changes in Diff Explorer.** Jump between edits with the arrow buttons, F7 or Shift+F7. Fold unchanged lines and expand any section to see more context.

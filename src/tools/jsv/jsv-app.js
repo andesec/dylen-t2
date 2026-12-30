@@ -16,7 +16,7 @@
 		const saveChevronBtn = document.getElementById("save-chevron-btn");
 		const saveDropdownMenu = document.getElementById("save-dropdown-menu");
 		const copyToast = document.getElementById("copy-toast");
-		const sourceBtn = document.getElementById("source-view-btn");
+		const review = document.getElementById('json-review');
 		const sidebar = document.getElementById("sidebar");
 
 		const openBtn = document.getElementById("open-btn");
@@ -30,21 +30,17 @@
 					if (!navigator.clipboard || !window.isSecureContext) {
 						throw new Error('Clipboard API unavailable');
 					}
-					const text = normalizePastedText(await navigator.clipboard.readText());
-					if (text !== undefined && text !== null) {
-						if (!editor) {
-							initEditor(text, isJsonFile() ? "json" : "javascript");
-						} else {
-							const transaction = editor.state.update({
-								changes: { from: 0, to: editor.state.doc.length, insert: text },
-								selection: { anchor: text.length }
-							});
-							editor.dispatch(transaction);
-							setTimeout(() => editor.focus(), 10);
-						}
-
-						toast("Pasted from clipboard!");
-					}
+					const doc = editor.state.doc;
+					const text = await navigator.clipboard.readText();
+					if (!text) return toast('Clipboard is empty.');
+					if (doc !== editor.state.doc) return toast('The document changed. Paste again.');
+					const insert = editor.state.toText(text);
+					editor.dispatch({
+						changes: { from: 0, to: doc.length, insert },
+						selection: { anchor: insert.length }
+					});
+					editor.focus();
+					toast("Pasted from clipboard!");
 				} catch (err) {
 					console.error('Failed to read clipboard contents: ', err);
 					toast("Use Ctrl+V / Cmd+V to paste", 'error', 3000);
@@ -59,7 +55,7 @@
 		let loadedFiles = new Map();
 		let currentFileName = null;
 		let editor = null;
-		let sourceJSON = null; // Store the original JSON when in resolved view
+		let fileRequest = 0;
 		let viewMode = "editor"; // 'editor' or 'tree'
 		let lineWrap = true;
 		// ── Tree View (extracted to json-tree.js) ─────────────────────
@@ -71,11 +67,12 @@
 
 		const NON_JSON_TREE_HTML = '<div class="text-gray-400 p-8 text-center italic">Not currently showing tree for non-JSON content.</div>';
 		function showNonJsonTreeMessage() {
+			treeView.buildTree("");
 			if (treeRoot) treeRoot.innerHTML = NON_JSON_TREE_HTML;
 			if (treeMobile) treeMobile.innerHTML = NON_JSON_TREE_HTML;
 		}
 		function debouncedBuildTree(text) { treeView.debouncedBuildTree(text); }
-		function buildTree(text) { treeView.buildTree(text); }
+		function buildTree() { treeView.buildTree(editor.state.doc.toString()); }
 
 		// ── Two-way sync state ─────────────────────────────────────────────
 		let syncVersion = 0;           // Monotonically increasing counter
@@ -263,7 +260,10 @@
 					if (data.instances) instances = data.instances;
 					if (data.currentInstance !== undefined) currentInstance = data.currentInstance;
 				}
-			} catch (e) { }
+			} catch (error) {
+				console.error('[JSV] Restore failed', error);
+				setTimeout(() => toast('Could not restore your scratchpads.', 'error', 5000), 0);
+			}
 		}
 
 		function saveJsvState() {
@@ -273,7 +273,10 @@
 					instances: instances,
 					currentInstance: currentInstance
 				}));
-			} catch (e) { }
+			} catch (error) {
+				console.error('[JSV] Draft save failed', error);
+				toast('Draft not saved. Use Save to download a copy.', 'error', 5000);
+			}
 		}
 
 		function extractStringValue(val) {
@@ -303,18 +306,7 @@
 
 			const candidateKeys = ['header', 'title', 'chapter', 'main'];
 
-			// 1. Try standard JSON parse
-			let data = null;
-			try {
-				data = JSON.parse(trimmed);
-			} catch (e) {
-				// 2. Try safeJsonParse from json-repair.js
-				try {
-					if (window.JsonRepair && typeof window.JsonRepair.safeJsonParse === 'function') {
-						data = window.JsonRepair.safeJsonParse(trimmed);
-					}
-				} catch (e2) { }
-			}
+			const { data } = window.JsonRepair.analyze(text);
 
 			if (data && typeof data === 'object') {
 				const target = Array.isArray(data) ? data[0] : data;
@@ -330,7 +322,7 @@
 				}
 			}
 
-			// 3. Fallback regex scan in exact sequence for in-progress typing / malformed syntax
+			// Fallback regex scan in exact sequence for in-progress typing / malformed syntax
 			for (const key of candidateKeys) {
 				const re = new RegExp(`["']?${key}["']?\\s*:\\s*["']?([^"',\r\n\\[\\]\\{\\}]+)["']?`, 'i');
 				const match = trimmed.match(re);
@@ -441,14 +433,7 @@
 			{ tag: tags.invalid, color: "var(--danger)" }
 		]);
 
-		function isDarkMode() {
-			const mode = document.documentElement.getAttribute('data-mode');
-			if (mode === 'dark') return true;
-			if (mode === 'light') return false;
-			return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-		}
-
-		function buildEditorThemeExtensions(isDark) {
+		function buildEditorThemeExtensions() {
 			return [
 				syntaxHighlighting(themeHighlightStyle),
 				EditorView.theme({
@@ -470,16 +455,9 @@
 					".cm-activeLineGutter": { backgroundColor: "var(--bg-surface-hover)" },
 					".cm-activeLine": { backgroundColor: "var(--bg-surface-hover)" },
 					".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--accent)", borderLeftWidth: "2px" },
-					"&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground": {
-						backgroundColor: isDark ? "rgb(79, 70, 229) !important" : "rgb(199, 210, 254) !important"
-					},
-					".cm-content ::selection": {
-						backgroundColor: isDark ? "rgb(79, 70, 229) !important" : "rgb(199, 210, 254) !important",
-						color: isDark ? "rgb(255, 255, 255) !important" : "rgb(15, 23, 42) !important"
-					},
 					".cm-panels": { backgroundColor: "var(--bg-surface-raised)", color: "var(--text-primary)" },
 					".cm-searchMatch": { backgroundColor: "var(--accent-muted)", outline: "1px solid var(--accent)" }
-				}, { dark: isDark })
+				})
 			];
 		}
 
@@ -582,26 +560,16 @@
 		}) : [];
 
 		// Initialize CodeMirror
-		function initEditor(initialValue, language = (isJsonFile() ? "json" : "javascript"), readOnly = false) {
-			let currentDoc;
-			if (initialValue !== undefined && initialValue !== null) {
-				currentDoc = initialValue;
-			} else if (editor) {
-				currentDoc = editor.state.doc.toString();
-			} else {
-				currentDoc = "";
-			}
-			if (editor) {
-				editor.destroy();
-			}
-			const isDark = isDarkMode();
+		function initEditor(initialValue, language = (isJsonFile() ? "json" : "javascript")) {
+			review.close();
+			if (editor) editor.destroy();
 			const isJson = language === "json" || (!language && isJsonFile());
 			const langExtension = isJson ? json() : javascript();
 			const extensions = [
 				basicSetup,
 				bracketFoldService,
 				langExtension,
-				...buildEditorThemeExtensions(isDark),
+				...buildEditorThemeExtensions(),
 				keymap.of(foldKeymap),
 				keymap.of([{
 					key: 'Tab',
@@ -641,24 +609,9 @@
 						return true;
 					}
 				}]),
-				EditorView.editable.of(!readOnly),
-				EditorView.domEventHandlers({
-					paste(event, view) {
-						const raw = event.clipboardData?.getData('text');
-						if (typeof raw !== 'string') return false;
-						const normalized = normalizePastedText(raw);
-						if (normalized === raw) return false;
-						event.preventDefault();
-						const { from, to } = view.state.selection.main;
-						view.dispatch({
-							changes: { from, to, insert: normalized },
-							selection: { anchor: from + normalized.length }
-						});
-						return true;
-					}
-				}),
 				EditorView.updateListener.of((update) => {
 					if (update.docChanged) {
+						review.close();
 						// Skip changes that originated from our own loadContent
 						if (_syncLoadingContent) return;
 						// Schedule a contentChange (debounced)
@@ -677,9 +630,7 @@
 				})
 			];
 
-			if (lineWrap) {
-				extensions.push(EditorView.lineWrapping);
-			}
+			editorEl.classList.toggle('wrap-lines', lineWrap);
 
 			editor = new EditorView({
 				doc: initialValue,
@@ -695,27 +646,8 @@
 				if (editor) editor.requestMeasure();
 			});
 
-			if (!readOnly) {
-				setTimeout(() => editor.focus(), 10);
-			}
+			setTimeout(() => editor.focus(), 10);
 		}
-
-		window.revertToSource = function () {
-			if (sourceJSON !== null) {
-				initEditor(sourceJSON, isJsonFile() ? "json" : "javascript", false);
-				sourceJSON = null;
-				sourceBtn.classList.add("hidden");
-			}
-		};
-
-		function onJsvThemeUpdate() {
-			if (editor) {
-				const currentDoc = editor.state.doc.toString();
-				initEditor(currentDoc, isJsonFile() ? "json" : "javascript");
-			}
-		}
-		window.addEventListener("themechange", onJsvThemeUpdate);
-		window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", onJsvThemeUpdate);
 
 		window.toggleWrap = function () {
 			lineWrap = !lineWrap;
@@ -723,10 +655,8 @@
 			if (btn) {
 				btn.classList.toggle("active", lineWrap);
 			}
-			if (editor) {
-				const currentDoc = editor.state.doc.toString();
-				initEditor(currentDoc, isJsonFile() ? "json" : "javascript");
-			}
+			editorEl.classList.toggle('wrap-lines', lineWrap);
+			editor.requestMeasure();
 		};
 
 		window.switchInstance = function (index) {
@@ -740,8 +670,7 @@
 			// Switch to new instance
 			currentInstance = index;
 			currentFileName = instances[index].fileName;
-			sourceJSON = null;
-			sourceBtn.classList.add("hidden");
+			saveJsvState();
 
 			// Update UI
 			document.getElementById("instance-label").textContent = `JSON ${index + 1}`;
@@ -761,7 +690,7 @@
 			updateTabTitle();
 
 			if (isJson || !instances[index].content.trim() || instances[index].content.trim().startsWith("{") || instances[index].content.trim().startsWith("[")) {
-				buildTree(instances[index].content);
+				buildTree();
 			} else {
 				showNonJsonTreeMessage();
 			}
@@ -770,7 +699,8 @@
 		// Initialize wrap button state
 		document.getElementById("wrap-toggle-btn").classList.add("active");
 
-		async function handleFileSelect(files) {
+		function handleFileSelect(files) {
+			fileRequest++;
 			fileListContainer.innerHTML = "";
 			loadedFiles.clear();
 			Array.from(files).forEach((file) => {
@@ -781,7 +711,8 @@
 				fileListContainer.innerHTML = '<div class="text-gray-400 text-xs italic p-8 text-center">Open files to begin.</div>';
 			} else {
 				document.body.classList.remove('sidebar-collapsed');
-				localStorage.setItem('sidebar_collapsed', 'false');
+				try { localStorage.setItem('sidebar_collapsed', 'false'); }
+				catch (error) { console.error('[JSV] Sidebar preference failed', error); }
 				const filesPanel = document.getElementById("files-panel");
 				if (filesPanel) filesPanel.classList.remove("collapsed");
 				if (loadedFiles.size === 1) {
@@ -841,7 +772,7 @@
 			return str.slice(start, end);
 		}
 
-		function normalizePastedText(text) {
+		function unwrapEmbeddedContent(text) {
 			if (typeof text !== 'string') return text;
 			let result = text.trim();
 			if (!result) return result;
@@ -893,17 +824,19 @@
 
 		async function displayFile(name, element) {
 			const file = loadedFiles.get(name);
-			const text = await (file.text ? file.text() : readFileAsText(file));
+			const request = ++fileRequest;
+			const doc = editor.state.doc;
+			let text;
+			try {
+				text = await (file.text ? file.text() : readFileAsText(file));
+			} catch (error) {
+				console.error('[JSV] Open failed', error);
+				return toast('Could not open this file. Your document is unchanged.', 'error');
+			}
+			if (request !== fileRequest || doc !== editor.state.doc) return;
 			currentFileName = name;
-			sourceJSON = null; // Reset sourceJSON when a new file is displayed
-			sourceBtn.classList.add("hidden"); // Hide source button
-
-			const normalizedText = normalizePastedText(text);
-			const cleanedText = cleanLiteralNewlinesIfJson(normalizedText, name);
-
-			// Save to current instance
-			instances[currentInstance].content = cleanedText;
-			instances[currentInstance].fileName = name;
+			instances[currentInstance] = { content: text, fileName: name };
+			saveJsvState();
 
 			document.querySelectorAll(".file-item").forEach((el) => el.classList.remove("active", "bg-blue-100", "dark:bg-blue-900/30"));
 			if (element) element.classList.add("active", "bg-blue-100", "dark:bg-blue-900/30");
@@ -911,23 +844,15 @@
 			if (window.innerWidth < 768 && document.body.classList.contains("mobile-sidebar-active")) toggleSidebar();
 
 			const isJson = name.toLowerCase().endsWith(".json");
-			initEditor(cleanedText, isJson ? "json" : "javascript");
+			initEditor(text, isJson ? "json" : "javascript");
 			updateTabTitle();
 
-			if (isJson || !cleanedText.trim() || cleanedText.trim().startsWith("{") || cleanedText.trim().startsWith("[")) {
-				buildTree(cleanedText);
+			if (isJson || !text.trim() || text.trim().startsWith("{") || text.trim().startsWith("[")) {
+				buildTree();
 			} else {
 				showNonJsonTreeMessage();
 			}
 		}
-
-		function safeJsonParse(text) {
-			return window.JsonRepair.safeJsonParse(text);
-		}
-
-		// tokenize and buildOffsetMap are now in json-repair.js
-
-		// buildTree and renderNode are now in json-tree.js
 
 		function copyToClipboard(text) {
 			if (navigator.clipboard && window.isSecureContext) {
@@ -943,13 +868,13 @@
 			if (!editor) return;
 			try {
 				const content = editor.state.doc.toString();
-				const parsed = safeJsonParse(content);
-				const formatted = JSON.stringify(parsed, null, 2);
+				const formatted = window.JsonRepair.formatJson(content);
 				editor.dispatch({
 					changes: { from: 0, to: editor.state.doc.length, insert: formatted }
 				});
 			} catch (e) {
-				alert("Only valid JSON (or almost valid JSON) can be prettified.");
+				console.error('[JSV] Format failed', e);
+				toast('Invalid JSON. Use Fix/Clean JSON to review a repair.', 'error', 4000);
 			}
 		};
 
@@ -979,61 +904,82 @@
 						}
 					}
 				} else if (type === "resolveNewlines") {
-					sourceJSON = content; // Save the original
-					result = resolveEscapes(content);
-					initEditor(result, "javascript", false); // Show in editor, NOT read-only
-					sourceBtn.classList.remove("hidden");
+					showReview(content, resolveEscapes(content), false);
 					return;
-				} else if (type === "cleanJSON") {
-					try {
-						const parsed = safeJsonParse(content);
-						result = JSON.stringify(parsed, null, 2);
-					} catch (e) {
-						// Final fallback
-						result = content.replace(/\\n/g, "\n").replace(/\\"/g, '"');
-					}
+				} else {
+					return;
 				}
 
 				editor.dispatch({
 					changes: { from: 0, to: editor.state.doc.length, insert: result }
 				});
-				// Removed manual buildTree call as updateListener handles it
 			} catch (e) {
 				console.error("[JSV] Transformation failed:", e);
 				toast("Transformation failed. Check that the JSON is valid.", 'error', 3000);
 			}
 		};
 
+		function showReview(original, candidate, repair) {
+			const doc = editor.state.doc;
+			const action = document.getElementById('review-action');
+			const close = document.getElementById('review-close');
+			document.getElementById('review-title').textContent = repair ? 'Review JSON repair' : 'Unescaped text (read-only)';
+			document.getElementById('review-original').hidden = !repair;
+			const before = document.getElementById('review-before');
+			const after = document.getElementById('review-after');
+			if (repair) {
+				let start = 0, end = 0;
+				const limit = Math.min(original.length, candidate.length);
+				while (start < limit && original[start] === candidate[start]) start++;
+				while (end < limit - start && original.at(-end - 1) === candidate.at(-end - 1)) end++;
+				for (const [box, text] of [[before, original], [after, candidate]]) {
+					const mark = document.createElement('mark');
+					mark.textContent = text.slice(start, text.length - end);
+					box.replaceChildren(text.slice(0, start), mark, text.slice(text.length - end));
+				}
+			} else {
+				after.textContent = candidate;
+			}
+			close.textContent = repair ? 'Cancel' : 'Source';
+			close.onclick = () => review.close();
+			action.textContent = repair ? 'Apply repair' : 'Copy preview';
+			action.onclick = () => {
+				if (!review.open || editor.state.doc !== doc) return;
+				review.close();
+				if (repair) {
+					editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: candidate } });
+				} else {
+					copyToClipboard(candidate);
+				}
+			};
+			review.onclose = () => {
+				if (review.open) return;
+				action.onclick = null;
+				before.replaceChildren();
+				after.replaceChildren();
+			};
+			review.showModal();
+			before.scrollTop = after.scrollTop = 0;
+			if (repair) {
+				for (const box of [before, after]) {
+					box.querySelector('mark').scrollIntoView({ block: 'nearest' });
+				}
+			}
+		}
+
 		window.repairJsonAction = () => {
-			if (!editor) return;
+			if (!editor || review.open) return;
+			if (_streaming) return toast('Wait for the document to finish loading.');
 			const content = editor.state.doc.toString();
-			if (!content.trim()) {
-				toast("Editor is empty — nothing to repair.");
-				return;
-			}
+			if (!content.trim()) return toast('Editor is empty. Nothing to repair.');
+			const analysis = window.JsonRepair.analyze(content);
+			if (!analysis.error) return toast('JSON is already valid.');
 			try {
-				const parsed = safeJsonParse(content);
-				const formatted = JSON.stringify(parsed, null, 2);
-				editor.dispatch({
-					changes: { from: 0, to: editor.state.doc.length, insert: formatted }
-				});
-				toast("JSON successfully repaired and formatted!");
-			} catch (e) {
-				console.error("[repairJsonAction] failed:", e);
-				toast("Could not repair this JSON automatically.", 'error', 3000);
+				showReview(content, window.JsonRepair.proposeRepair(content), true);
+			} catch (error) {
+				console.error('[JSV] Repair failed', analysis.error, error);
+				toast('Could not repair this document. ' + analysis.message, 'error', 5000);
 			}
-		};
-
-		window.showPreview = (content) => {
-			// Legacy function, no longer used as we show in main editor
-		};
-
-		window.closePreview = () => {
-			// Legacy function
-		};
-
-		window.copyResolved = () => {
-			// Legacy function
 		};
 
 		// ── JSON → Markdown transformer (extracted to json-to-markdown.js) ──
@@ -1045,14 +991,13 @@
 				toast('Editor is empty — nothing to transform.');
 				return null;
 			}
-			let data;
-			try {
-				data = safeJsonParse(content);
-			} catch (e) {
-				console.error('[JSV] Invalid JSON:', e);
-				toast('Invalid JSON — check for syntax issues or try Auto-Fix.', 'error', 3000);
+			const { data, error, warning } = window.JsonRepair.analyze(content);
+			if (error) {
+				console.error('[JSV] Invalid JSON', error);
+				toast('Invalid JSON. Review a repair first.', 'error', 3000);
 				return null;
 			}
+			if (warning && !window.confirm(warning + ' Continue with Markdown export?')) return null;
 			const markdown = window.J2MD.toMarkdown(data);
 			if (!markdown) {
 				toast('JSON produced empty markdown.');
@@ -1318,7 +1263,7 @@
 		}
 
 		function getSuggestedJsonFilename(defaultExt = '.json') {
-			const text = (sourceJSON !== null ? sourceJSON : (editor ? editor.state.doc.toString() : '')).trim();
+			const text = editor.state.doc.toString().trim();
 			let name = null;
 
 			try {
@@ -1442,7 +1387,7 @@
 			updateFooterInfo();
 			saveJsvState();
 
-			const text = sourceJSON !== null ? sourceJSON : editor.state.doc.toString();
+			const text = editor.state.doc.toString();
 			download(text, filename);
 			toast("Saved as " + filename);
 		};
@@ -1452,8 +1397,8 @@
 			saveDropdownMenu.classList.remove('visible');
 			if (vscodeHost) {
 				try {
-					const text = sourceJSON !== null ? sourceJSON : editor.state.doc.toString();
-					const formatted = JSON.stringify(JSON.parse(text), null, 2);
+					const text = editor.state.doc.toString();
+					const formatted = window.JsonRepair.formatJson(text);
 					if (formatted !== editor.state.doc.toString()) {
 						editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: formatted } });
 					}
@@ -1474,8 +1419,8 @@
 			}
 
 			try {
-				const text = sourceJSON !== null ? sourceJSON : editor.state.doc.toString();
-				const formatted = JSON.stringify(JSON.parse(text), null, 2);
+				const text = editor.state.doc.toString();
+				const formatted = window.JsonRepair.formatJson(text);
 				download(formatted, filename);
 				toast("Saved as " + filename);
 			} catch (e) {
@@ -1486,7 +1431,7 @@
 
 		window.copyRawJson = () => {
 			if (!editor) return;
-			const text = sourceJSON !== null ? sourceJSON : editor.state.doc.toString();
+			const text = editor.state.doc.toString();
 			if (navigator.clipboard && window.isSecureContext) {
 				navigator.clipboard.writeText(text).then(() => toast("RAW JSON copied to clipboard")).catch(() => fallbackCopy(text));
 			} else {
@@ -1498,15 +1443,16 @@
 		window.copyFormattedJson = () => {
 			if (!editor) return;
 			try {
-				const text = sourceJSON !== null ? sourceJSON : editor.state.doc.toString();
-				const formatted = JSON.stringify(JSON.parse(text), null, 2);
+				const text = editor.state.doc.toString();
+				const formatted = window.JsonRepair.formatJson(text);
 				if (navigator.clipboard && window.isSecureContext) {
 					navigator.clipboard.writeText(formatted).then(() => toast("Formatted JSON copied to clipboard")).catch(() => fallbackCopy(formatted));
 				} else {
 					fallbackCopy(formatted);
 				}
 			} catch (e) {
-				alert("Invalid JSON - cannot format for copy");
+				console.error('[JSV] Format for copy failed', e);
+				toast('Invalid JSON. Review a repair before copying formatted JSON.', 'error');
 			}
 			saveDropdownMenu.classList.remove('visible');
 		};
@@ -1570,15 +1516,13 @@
 		};
 
 		window.createNewScratchpad = function () {
-			// Save current content before creating new
-			// State is automatically saved via updateListener
+			if (editor.state.doc.length && !window.confirm('Replace this scratchpad with an empty one? Unsaved edits will be lost.')) return;
 			currentFileName = "scratchpad.json";
 			instances[currentInstance].fileName = "scratchpad.json";
 			instances[currentInstance].content = "";
-			sourceJSON = null; // Clear source JSON
-			sourceBtn.classList.add("hidden"); // Hide source button
 			initEditor("", "json");
-			updateTabTitle();
+			buildTree();
+			saveJsvState();
 			if (window.innerWidth < 768 && document.body.classList.contains("mobile-sidebar-active")) toggleSidebar();
 		};
 
@@ -1602,7 +1546,7 @@
 								editor.dispatch({ changes: { from: 0, to: current.length, insert: next } });
 							}
 						}
-						buildTree(editor.state.doc.toString());
+						buildTree();
 						updateTabTitle();
 						updateFooterInfo();
 					} finally {
@@ -1614,16 +1558,11 @@
 			currentFileName = instances[currentInstance].fileName;
 			const isJson = currentFileName.toLowerCase().endsWith(".json");
 
-			const normalizedContent = normalizePastedText(instances[currentInstance].content);
-			const cleanedContent = cleanLiteralNewlinesIfJson(normalizedContent, currentFileName);
-			instances[currentInstance].content = cleanedContent;
-			initEditor(cleanedContent, isJson ? "json" : "javascript");
-
-			if (cleanedContent.trim()) {
-				buildTree(cleanedContent);
-			} else {
-				showNonJsonTreeMessage();
-			}
+			const content = instances[currentInstance].content;
+			initEditor(content, isJson ? "json" : "javascript");
+			const trimmed = content.trim();
+			if (isJson || !trimmed || trimmed.startsWith('{') || trimmed.startsWith('[')) buildTree();
+			else showNonJsonTreeMessage();
 
 			// Update UI
 			document.getElementById("instance-label").textContent = `JSON ${currentInstance + 1}`;
@@ -1703,6 +1642,7 @@
 			}
 
 			if (msg.type === 'appendContent') {
+				review.close();
 				syncTargetOrigin = _syncResolveTargetOrigin(event, msg);
 
 				// Drop any pending contentChange: it holds a pre-stream snapshot
@@ -1767,7 +1707,7 @@
 				// has to happen once here — an LLM streaming ```json fences
 				// would otherwise fail to parse.
 				const rawFinal = editor ? editor.state.doc.toString() : '';
-				const finalText = cleanLiteralNewlinesIfJson(normalizePastedText(rawFinal), currentFileName || '');
+				const finalText = cleanLiteralNewlinesIfJson(unwrapEmbeddedContent(rawFinal), currentFileName || '');
 				if (editor && finalText !== rawFinal) {
 					_syncLoadingContent = true;
 					try {
@@ -1779,7 +1719,7 @@
 				const isJson = (currentFileName || '').toLowerCase().endsWith('.json');
 				const trimmed = finalText.trim();
 				if (isJson || !trimmed || trimmed.startsWith('{') || trimmed.startsWith('[')) {
-					buildTree(finalText);
+					buildTree();
 				} else {
 					showNonJsonTreeMessage();
 				}
@@ -1814,7 +1754,7 @@
 					const isJson = (currentFileName || '').toLowerCase().endsWith('.json');
 					const trimmed = currentText.trim();
 					if (isJson || !trimmed || trimmed.startsWith('{') || trimmed.startsWith('[')) {
-						buildTree(currentText);
+						buildTree();
 					} else {
 						showNonJsonTreeMessage();
 					}
@@ -1855,9 +1795,7 @@
 			try {
 				// Update state
 				currentFileName = filename;
-				sourceJSON = null;
-				sourceBtn.classList.add('hidden');
-				const normalizedText = normalizePastedText(text);
+				const normalizedText = unwrapEmbeddedContent(text);
 				const cleanedText = cleanLiteralNewlinesIfJson(normalizedText, filename);
 				instances[currentInstance].content = cleanedText;
 				instances[currentInstance].fileName = filename;
@@ -1874,7 +1812,7 @@
 				// existing "not JSON" hint used in displayFile()
 				const trimmed = cleanedText.trim();
 				if (isJson || !trimmed || trimmed.startsWith('{') || trimmed.startsWith('[')) {
-					buildTree(cleanedText);
+					buildTree();
 				} else {
 					showNonJsonTreeMessage();
 				}

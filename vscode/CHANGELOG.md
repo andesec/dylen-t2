@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1
+
+- **Keep JSON values intact.** Pasting preserves quoted strings. Format preserves large numbers and repeated fields. Tree View warns when it rounds numbers or hides repeated fields.
+- **Review repairs before applying them.** Format flags invalid JSON. Fix/Clean JSON previews the proposed change and leaves the original untouched if repair fails.
+- **Keep edits and undo history.** Unescape Newlines opens a read-only preview. Switching word wrap or themes preserves Undo.
+- **Browse large collections.** Tree View displays up to 200 entries at a time in each branch. Choose Show more to load the next group.
+
 ## 1.6.0
 
 - This release keeps the extension version in sync with Dylen T2. The new Diff Explorer features are available in the web app. The extension's Markdown and JSON tools are unchanged.

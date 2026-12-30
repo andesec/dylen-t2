@@ -1,15 +1,6 @@
 /**
  * json-repair.js — Robust JSON repair, cleaning, tokenizing and offset mapping.
  *
- * Exposes window.JsonRepair with:
- *   escapeLiteralNewlinesInStrings(text)
- *   cleanLiteralNewlinesIfJson(text, filename)
- *   safeJsonParse(text)
- *   robustCleanJson(text)
- *   performSophisticatedClean(text)
- *   tokenize(text)
- *   buildOffsetMap(text)
- *
  * Depends on: vendor/jsonrepair.min.js (optional, used when available)
  */
 (function () {
@@ -468,67 +459,6 @@
 		return result;
 	}
 
-	// ── performSophisticatedClean ─────────────────────────────────────
-
-	/**
-	 * Fallback cleaner applied when robustCleanJson + jsonrepair fails.
-	 * Uses regex-based heuristics — more aggressive but covers many
-	 * common hand-typed JSON patterns.
-	 */
-	function performSophisticatedClean(text) {
-		let cleaned = text.trim();
-
-		// 0. Wrap bare key: value at top level
-		cleaned = wrapBareKeyValue(cleaned);
-
-		// 1. Remove JavaScript-style comments (linear regex, avoids backtracking on unclosed /*)
-		cleaned = cleaned.replace(/\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/|([^:]|^)\/\/.*$/gm, '$1');
-
-		// 2. Normalize single quotes to double quotes is now handled safely by robustCleanJson state machine.
-
-		// 3. Fix missing quotes on keys:
-		// 3a. Key with missing leading quote:  name":  ->  "name":
-		cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_$]+)"\s*:/g, '$1"$2":');
-		// 3b. Key with missing trailing quote:  "name:  ->  "name":
-		cleaned = cleaned.replace(/([{,]\s*)"([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":');
-		// 3c. Totally unquoted keys:  name:  ->  "name":
-		cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":');
-		// 3d. Key is quoted but missing the colon:  "name"  ->  "name":
-		cleaned = cleaned.replace(/([{,]\s*)("?[a-zA-Z0-9_$]+"??)\s+([{\["'\d])/g, '$1$2: $3');
-
-		// 4. Python-style booleans & None, and JS undefined → null
-		//    (only outside of double-quoted strings — simple heuristic:
-		//    these are bare words after : or , or [ so they won't be
-		//    inside properly-quoted strings at this point)
-		cleaned = cleaned.replace(/:\s*True\b/g, ': true');
-		cleaned = cleaned.replace(/:\s*False\b/g, ': false');
-		cleaned = cleaned.replace(/:\s*None\b/g, ': null');
-		cleaned = cleaned.replace(/:\s*undefined\b/g, ': null');
-		// Also in array positions
-		cleaned = cleaned.replace(/([,\[]\s*)True\b/g, '$1true');
-		cleaned = cleaned.replace(/([,\[]\s*)False\b/g, '$1false');
-		cleaned = cleaned.replace(/([,\[]\s*)None\b/g, '$1null');
-		cleaned = cleaned.replace(/([,\[]\s*)undefined\b/g, '$1null');
-
-		// 5. Handle escaped quotes that might be broken
-		cleaned = cleaned.replace(/\\'/g, "'");
-
-		// 6. Remove trailing commas before } or ]
-		cleaned = cleaned.replace(/,\s*([\]}])/g, '$1');
-
-		// 7. Add missing commas between adjacent values/objects
-		//    e.g.  } {  or  } "  or  ] {  etc.
-		cleaned = cleaned.replace(/(\})\s*(\{)/g, '$1, $2');
-		cleaned = cleaned.replace(/(\})\s*(")/g, '$1, $2');
-		cleaned = cleaned.replace(/(\])\s*(\[)/g, '$1, $2');
-		cleaned = cleaned.replace(/(true|false|null|\d+)\s+(")/g, '$1, $2');
-
-		// 8. Handle literal newlines in strings
-		cleaned = escapeLiteralNewlinesInStrings(cleaned);
-
-		return cleaned;
-	}
-
 	// ── fixMissingBracketOpeners ──────────────────────────────────────
 
 	/**
@@ -671,128 +601,102 @@
 		return result;
 	}
 
-	// ── safeJsonParse ────────────────────────────────────────────────
-
-	/**
-	 * Parse JSON, applying progressively more aggressive repair if
-	 * standard JSON.parse fails.
-	 *
-	 * Pipeline:
-	 *  1. JSON.parse(text)
-	 *  2. wrapBareKeyValue → fixMismatchedBrackets → robustCleanJson
-	 *     → jsonrepair → JSON.parse
-	 *  3. wrapBareKeyValue → performSophisticatedClean →
-	 *     fixMissingBracketOpeners → fixMismatchedBrackets → JSON.parse
-	 */
-	function safeJsonParse(text) {
+	// Keep source tokens separate from the lossy values used for display.
+	let lastAnalysis;
+	function analyze(text) {
+		if (lastAnalysis?.text === text) return lastAnalysis;
+		let data;
 		try {
-			return JSON.parse(text);
-		} catch (e) {
-			// Try a simple escape of literal newlines first, since it's extremely common and safe if the JSON is otherwise valid.
-			try {
-				return JSON.parse(escapeLiteralNewlinesInStrings(text));
-			} catch (ee) {
-				// Proceed with full repair pipeline if that fails
+			data = JSON.parse(text);
+		} catch (error) {
+			const location = error.message.match(/line \d+ column \d+|position \d+/i);
+			const message = location ? 'Check the syntax near ' + location[0] + '.' : 'Check the JSON syntax.';
+			return lastAnalysis = { text, error, message };
+		}
+		const keys = [];
+		const warnings = new Set();
+		for (const { type, value: raw } of tokenize(text)) {
+			if (raw === '{') keys.push(new Set());
+			else if (raw === '}') keys.pop();
+			else if (type === 'key') {
+				const key = JSON.parse(raw);
+				const set = keys[keys.length - 1];
+				if (set.has(key)) warnings.add('Repeated field names may hide earlier values.');
+				set.add(key);
+			} else if (type === 'number' && String(Number(raw)) !== raw) {
+				warnings.add('Some numbers may be rounded or displayed differently.');
 			}
-			// Pass 2: pre-process + jsonrepair
+			if (warnings.size === 2) break;
+		}
+		return lastAnalysis = { text, data, warning: [...warnings].join(' ') };
+	}
+
+	function formatJson(text) {
+		const { error } = analyze(text);
+		if (error) throw error;
+		let result = '', indent = '', previous = '';
+		for (const token of tokenize(text)) {
+			const ch = token.value;
+			const closing = ch === '}' || ch === ']';
+			const afterOpen = previous === '{' || previous === '[';
+			if (closing) indent = indent.slice(2);
+			if (closing !== afterOpen || previous === ',') {
+				result += '\n' + indent;
+			}
+			result += ch === ':' ? ': ' : ch;
+			if (ch === '{' || ch === '[') indent += '  ';
+			previous = ch;
+		}
+		return result;
+	}
+
+	// Only explicit repair can infer syntax. Never round-trip a proposal through JS values.
+	function proposeRepair(text) {
+		const attempts = [
+			() => escapeLiteralNewlinesInStrings(text),
+			() => window.JSONRepair.jsonrepair(text),
+			() => {
+				const brackets = fixMismatchedBrackets(fixMissingBracketOpeners(wrapBareKeyValue(text)));
+				const cleaned = escapeLiteralNewlinesInStrings(robustCleanJson(brackets));
+				return window.JSONRepair ? window.JSONRepair.jsonrepair(cleaned) : cleaned;
+			}
+		];
+		let failure;
+		for (const attempt of attempts) {
 			try {
-				let preprocessed = wrapBareKeyValue(text);
-				preprocessed = fixMismatchedBrackets(preprocessed);
-				let cleaned = robustCleanJson(preprocessed);
-				cleaned = escapeLiteralNewlinesInStrings(cleaned);
-				const repaired = window.JSONRepair
-					? window.JSONRepair.jsonrepair(cleaned)
-					: cleaned;
-				return JSON.parse(repaired);
-			} catch (e2) {
-				// Pass 3: sophisticated regex clean + bracket opener fix
-				try {
-					let preprocessed = wrapBareKeyValue(text);
-					let cleaned = performSophisticatedClean(preprocessed);
-					cleaned = fixMissingBracketOpeners(cleaned);
-					cleaned = fixMismatchedBrackets(cleaned);
-					return JSON.parse(cleaned);
-				} catch (e3) {
-					throw e3;
-				}
+				const candidate = attempt();
+				JSON.parse(candidate);
+				return candidate;
+			} catch (error) {
+				failure = error;
 			}
 		}
+		throw failure;
 	}
 
 	// ── Tokenizer ────────────────────────────────────────────────────
 
-	function tokenize(text) {
-		const tokens = [];
-		let i = 0;
-		while (i < text.length) {
-			// Skip whitespace
-			if (/\s/.test(text[i])) { i++; continue; }
-
-			// Skip single-line comments
-			if (text[i] === '/' && text[i + 1] === '/') {
-				i += 2;
-				while (i < text.length && text[i] !== '\n' && text[i] !== '\r') i++;
-				continue;
-			}
-			// Skip multi-line comments
-			if (text[i] === '/' && text[i + 1] === '*') {
-				i += 2;
-				while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) i++;
-				if (i < text.length) i += 2;
-				continue;
-			}
-
-			// Single character tokens
-			if ('{}[]:,'.includes(text[i])) {
-				tokens.push({ type: text[i], value: text[i], start: i, end: i + 1 });
-				i++; continue;
-			}
-
-			// Double-quoted string
-			if (text[i] === '"') {
-				const start = i; i++;
-				while (i < text.length && text[i] !== '"') {
-					if (text[i] === '\\') i += 2; else i++;
-				}
-				if (i < text.length) i++;
-				tokens.push({ type: 'string', value: text.slice(start, i), start, end: i });
-				continue;
-			}
-
-			// Single-quoted string
-			if (text[i] === "'") {
-				const start = i; i++;
-				while (i < text.length && text[i] !== "'") {
-					if (text[i] === '\\') i += 2; else i++;
-				}
-				if (i < text.length) i++;
-				tokens.push({ type: 'string', value: text.slice(start, i), start, end: i });
-				continue;
-			}
-
-			// Identifier / Word / Number
-			if (/[a-zA-Z0-9_\-\.+]/.test(text[i])) {
-				const start = i;
-				while (i < text.length && /[a-zA-Z0-9_\-\.+]/.test(text[i])) i++;
-				tokens.push({ type: 'word', value: text.slice(start, i), start, end: i });
-				continue;
-			}
-
-			// Catch-all
-			i++;
+	// Call only after strict validation. Keep every lexeme verbatim for formatting.
+	function* tokenize(text) {
+		for (const match of text.matchAll(/"(?:\\.|[^"\\])*"(?=\s*(:)?)|[^\s{}\[\],:"]+|[{}\[\],:]/g)) {
+			const value = match[0];
+			let type = value;
+			if (value[0] === '"') type = match[1] ? 'key' : 'string';
+			else if (/^[-\d]/.test(value)) type = 'number';
+			yield { type, value, start: match.index };
 		}
-		return tokens;
 	}
-
-	// ── Offset map builder ───────────────────────────────────────────
 
 	function buildOffsetMap(text) {
 		const map = new Map();
 		const tokens = tokenize(text);
-		let tokenIndex = 0;
-
-		function peek() { return tokens[tokenIndex] || null; }
-		function consume() { return tokens[tokenIndex++]; }
+		let current = tokens.next().value;
+		function peek() { return current; }
+		function consume() {
+			const token = current;
+			current = tokens.next().value;
+			return token;
+		}
 
 		const path = [];
 
@@ -813,19 +717,7 @@
 					const keyTok = peek();
 					if (!keyTok || keyTok.type === '}') break;
 
-					let key = '';
-					if (keyTok.type === 'string') {
-						const rawStr = consume().value;
-						try {
-							key = JSON.parse(rawStr.startsWith("'")
-								? `"${rawStr.slice(1, -1).replace(/"/g, '\\"')}"` : rawStr);
-						} catch (e) { key = rawStr.slice(1, -1); }
-					} else if (keyTok.type === 'word') {
-						key = consume().value;
-					} else {
-						consume(); continue;
-					}
-
+					const key = JSON.parse(consume().value);
 					const colonTok = peek();
 					if (colonTok && colonTok.type === ':') consume();
 
@@ -862,16 +754,5 @@
 
 	// ── Public API ───────────────────────────────────────────────────
 
-	window.JsonRepair = {
-		escapeLiteralNewlinesInStrings,
-		cleanLiteralNewlinesIfJson,
-		fixMismatchedBrackets,
-		fixMissingBracketOpeners,
-		wrapBareKeyValue,
-		safeJsonParse,
-		robustCleanJson,
-		performSophisticatedClean,
-		tokenize,
-		buildOffsetMap
-	};
+	window.JsonRepair = { analyze, formatJson, proposeRepair, cleanLiteralNewlinesIfJson, buildOffsetMap };
 })();

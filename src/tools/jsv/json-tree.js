@@ -21,6 +21,7 @@
 	window.createJsonTreeView = function (config) {
 		const { roots, getEditor, EditorView } = config;
 		const MAX_TREE_DEPTH = 64;
+		const BATCH_SIZE = 200;
 
 		let currentOffsetMap = null;
 		let currentTreeText = null;
@@ -77,6 +78,13 @@
 			activeRoot = targetRoot;
 			nodeMetaMap = new WeakMap();
 			if (!targetRoot) return;
+			const { warning } = window.JsonRepair.analyze(currentTreeText);
+			if (warning) {
+				const note = document.createElement('div');
+				note.className = 'json-tree-warning';
+				note.textContent = warning;
+				targetRoot.appendChild(note);
+			}
 			targetRoot.appendChild(renderNode(null, data, true, null, [], new WeakSet()));
 		}
 
@@ -100,40 +108,45 @@
 				return;
 			}
 
-			try {
-				const data = window.JsonRepair.safeJsonParse(text);
+			const { data, error, message: diagnostic } = window.JsonRepair.analyze(text);
+			if (!error) {
 				currentTreeText = text;
 				lastData = data;
 				lastHasData = true;
-				renderIntoRoot(pickActiveRoot(), data);
-			} catch (e) {
-				console.error('[JSON Tree] Parse failed:', e);
-				currentTreeText = null;
-				lastData = null;
-				lastHasData = false;
-				activeRoot = null;
-				nodeMetaMap = new WeakMap();
-				roots.forEach(r => {
-					if (!r) return;
-					const container = document.createElement('div');
-					container.className = 'json-error-container';
-					const title = document.createElement('div');
-					title.className = 'json-error-title';
-					title.textContent = 'Invalid JSON';
-					const message = document.createElement('div');
-					message.className = 'json-error-message';
-					message.textContent = 'Could not parse this JSON document. Check for syntax issues or try Auto-Fix.';
-					const button = document.createElement('button');
-					button.type = 'button';
-					button.className = 'json-error-btn';
-					button.textContent = 'Try to Auto-Fix JSON';
-					button.addEventListener('click', () => {
-						if (typeof window.repairJsonAction === 'function') window.repairJsonAction();
-					});
-					container.append(title, message, button);
-					r.replaceChildren(container);
-				});
+				try {
+					renderIntoRoot(pickActiveRoot(), data);
+					return;
+				} catch (renderError) {
+					console.error('[JSON Tree] Render failed', renderError);
+				}
 			}
+			currentTreeText = null;
+			lastData = null;
+			lastHasData = false;
+			activeRoot = null;
+			nodeMetaMap = new WeakMap();
+			roots.forEach(r => {
+				if (!r) return;
+				const container = document.createElement('div');
+				container.className = 'json-error-container';
+				const title = document.createElement('div');
+				title.className = 'json-error-title';
+				title.textContent = error ? 'Invalid JSON' : 'Tree unavailable';
+				const message = document.createElement('div');
+				message.className = 'json-error-message';
+				message.textContent = diagnostic || 'Could not display this tree. Your text is still available.';
+				container.append(title, message);
+				r.replaceChildren(container);
+				if (!error) return;
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.className = 'json-error-btn';
+				button.textContent = 'Review repair';
+				button.addEventListener('click', () => {
+					if (typeof window.repairJsonAction === 'function') window.repairJsonAction();
+				});
+				container.appendChild(button);
+			});
 		}
 
 		function debouncedBuildTree(text) {
@@ -154,20 +167,29 @@
 				childrenEl.appendChild(note);
 				return;
 			}
-			const activeSeen = seen || new WeakSet();
-			const keys = Object.keys(value);
-			const frag = document.createDocumentFragment();
-			keys.forEach((k, i) => {
-				frag.appendChild(renderNode(
-					isArray ? null : k,
-					value[k],
-					i === keys.length - 1,
-					isArray ? i : null,
-					currentPath,
-					activeSeen
-				));
-			});
-			childrenEl.appendChild(frag);
+			const keys = isArray ? null : Object.keys(value);
+			const count = isArray ? value.length : keys.length;
+			let next = 0;
+			const more = document.createElement('button');
+			more.className = 'json-error-btn';
+			more.type = 'button';
+			function appendBatch(activeSeen) {
+				more.remove();
+				const frag = document.createDocumentFragment();
+				const end = Math.min(next + BATCH_SIZE, count);
+				for (; next < end; next++) {
+					const key = isArray ? next : keys[next];
+					frag.appendChild(renderNode(isArray ? null : key, value[key], next === count - 1,
+						isArray ? next : null, currentPath, activeSeen));
+				}
+				if (next < count) {
+					more.textContent = 'Show more (' + (count - next) + ' remaining)';
+					frag.appendChild(more);
+				}
+				childrenEl.appendChild(frag);
+			}
+			more.onclick = () => appendBatch(new WeakSet());
+			appendBatch(seen || new WeakSet());
 		}
 
 		function jumpToNode(node) {
@@ -178,11 +200,11 @@
 
 			const editorText = editor.state.doc.toString();
 			let activeMap = currentOffsetMap;
-			if (!activeMap || currentTreeText !== editorText) {
+			if (currentTreeText !== editorText) return;
+			if (!activeMap) {
 				try {
 					activeMap = window.JsonRepair.buildOffsetMap(editorText);
 					currentOffsetMap = activeMap;
-					currentTreeText = editorText;
 				} catch (err) {
 					console.error('[JSON Tree] Failed to build offset map:', err);
 					return;
@@ -249,7 +271,7 @@
 			if (key !== null) {
 				const keySpan = document.createElement('span');
 				keySpan.className = 'json-key';
-				keySpan.textContent = `"${key}": `;
+				keySpan.textContent = JSON.stringify(key) + ": ";
 				content.appendChild(keySpan);
 			}
 
@@ -314,7 +336,7 @@
 				valSpan.textContent = isCircular
 					? '(circular)'
 					: (type === 'string'
-						? (value.length > 200 ? `"${value.substring(0, 200)}..."` : `"${value}"`)
+						? (JSON.stringify(value.length > 200 ? value.substring(0, 200) + '...' : value))
 						: String(value));
 				content.appendChild(valSpan);
 

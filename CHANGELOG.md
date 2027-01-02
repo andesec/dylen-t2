@@ -2,6 +2,10 @@
 
 All notable updates to Dylen T2 are listed here. Release notes focused on the VS Code extension are also available in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md).
 
+## 1.7.2
+
+- **Prevent iOS focus zoom.** Restored viewport zoom lock (`maximum-scale=1.0, user-scalable=no`) alongside `viewport-fit=cover` across web app pages so tapping into editors or inputs no longer zooms the view on iOS Safari and the installed iOS PWA.
+
 ## 1.7.1
 
 - **Syntax highlighting in Unified view.** Diff Explorer now colors code using the automatically detected language or your manual selection. Line and word changes stay highlighted in both light and dark themes.

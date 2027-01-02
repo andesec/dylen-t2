@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2
+
+- This release keeps the extension version in sync with Dylen T2. The iOS viewport focus-zoom fix applies to the web app. The extension's Markdown and JSON tools are unchanged.
+
 ## 1.7.1
 
 - This release keeps the extension version in sync with Dylen T2. The syntax highlighting fix applies to Diff Explorer in the web app. The extension's Markdown and JSON tools are unchanged.
